@@ -1,0 +1,83 @@
+import subprocess
+
+
+class AdbLib:
+    ROBOT_LIBRARY_SCOPE = 'GLOBAL'
+    
+    def __init__(self):
+        self.device_id = None
+
+    def set_device_id(self, device_id):
+        """
+        设置要操作的设备ID
+        """
+        self.device_id = device_id
+
+    def run_adb_command(self, command):
+        """
+        执行ADB命令
+        """
+        if self.device_id:
+            command = f'adb -s {self.device_id} {command}'
+        else:
+            command = f'adb {command}'
+        result = subprocess.run(command, shell=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+        if result.returncode != 0:
+            raise Exception(f"ADB command failed: {result.stderr}")
+        return result.stdout
+
+    def adb_shell(self, command):
+        """
+        执行 adb shell 命令
+        
+        :param command: 待执行的命令
+        """
+        return self.run_adb_command(f'shell {command}')
+
+    def install_app(self, apk_path):
+        """
+        安装APK
+        
+        :param apk_path: 待安装的apk的完整路径
+        """
+        return self.run_adb_command(f'install {apk_path}')
+
+    def uninstall_app(self, package_name):
+        """
+        卸载应用
+        
+        :param package_name: 待卸载的包名
+        """
+        return self.run_adb_command(f'uninstall {package_name}')
+
+    def pull_file(self, remote_path, local_path):
+        """
+        从设备拉取文件
+        
+        :param remote_path: 待拉取的设备中的文件完整路径
+        
+        :param local_path: 保存到本地的文件完整路径
+        """
+        return self.run_adb_command(f'pull {remote_path} {local_path}')
+
+    def push_file(self, local_path, remote_path):
+        """
+        推送文件到设备
+        
+        :param local_path: 待推送的本地文件的完整路径
+        
+        :param remote_path: 保存到设备的文件完整路径
+        """
+        return self.run_adb_command(f'push {local_path} {remote_path}')
+
+    def reboot_device(self):
+        """
+        重启设备
+        """
+        return self.run_adb_command('reboot')
+
+
+if __name__ == "__main__":
+    pass
+    
+
