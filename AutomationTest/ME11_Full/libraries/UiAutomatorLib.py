@@ -1,0 +1,379 @@
+import uiautomator2 as u2
+import os
+import time
+import math
+
+
+class UiAutomatorLib:
+    ROBOT_LIBRARY_SCOPE = 'GLOBAL'
+    
+    def __init__(self):
+        """
+        初始化设备连接，默认连接第一个通过ADB线直连的设备
+        """
+        try:
+            self.device = u2.connect()
+        except Exception as e:
+            print(f"初始化设备失败: {e}")
+
+    def start_app(self, package_name):
+        """
+        启动指定应用
+        
+        :param package_name: 应用包名
+        """
+        try:
+            self.device.app_start(package_name)
+            print(f"成功启动应用: {package_name}")
+        except Exception as e:
+            print(f"启动应用失败: {e}")
+
+    def stop_app(self, package_name):
+        """
+        停止指定应用
+        
+        :param package_name: 应用包名
+        """
+        try:
+            self.device.app_stop(package_name)
+            print(f"成功停止应用: {package_name}")
+        except Exception as e:
+            print(f"停止应用失败: {e}")
+
+    def _wrapper_element_locator(self, locator):
+        """
+        解析元素定位器的格式，目前仅支持resourceId和Text
+        
+        :param locator: 元素定位器
+        """
+        if ":id" in locator:
+            return self.device(resourceId = locator)
+        else:
+            return self.device(text = locator)
+
+    def click_element(self, locator):
+        """
+        查找元素并点击
+        
+        :param locator: 元素定位器，如resourceId或text
+        """
+        try:
+            element = self._wrapper_element_locator(locator)
+            if element.exists(timeout=2):
+                element.click()
+                print(f"成功点击元素: {locator}")
+            else:
+                print(f"元素不存在: {locator}")
+        except Exception as e:
+            print(f"点击元素失败: {e}")
+
+    def click_coordinate(self, x, y):
+        """
+        点击坐标
+        
+        :param x, y: 要点击的坐标
+        """
+        self.device.click(int(x), int(y))
+
+    def long_click_element(self, locator, duration=1.0):
+        """
+        长按元素
+        
+        :param locator: 元素定位器，如resourceId或text
+        
+        :param duration: 长按持续时间，默认为1.0秒
+        """
+        try:
+            element = self._wrapper_element_locator(locator)
+            if element.exists(timeout=2):
+                element.long_click(duration=duration)
+                print(f"成功长按元素: {locator}")
+            else:
+                print(f"元素不存在: {locator}")
+        except Exception as e:
+            print(f"长按元素失败: {e}")
+
+    def swipe_coordinates(self, x1, y1, x2, y2, duration=0.1):
+        """
+        从 (x1, y1) 滑动到 (x2, y2)
+        
+        :param x1, y1: 要移动的初始坐标
+
+        :param x2, y2: 初始坐标要移动到的位置
+        
+        :param duration: 长按持续时间，默认为0.1秒
+        """
+        self.device.swipe(int(x1), int(y1), int(x2), int(y2), float(duration))
+
+    def slide_seekbar_to_position(self, locator, min_value, max_value, pos_value):
+        """
+        横向滑动滑动条到随机位置。
+        滑块Cusor无法定位时，只能通过点击实现
+        
+        :param locator: Seekbar元素定位器，如resourceId
+        
+        :param min_value: Seekbar元素可以显示的最小值，比如1~8，那么这个值就是1
+        
+        :param max_value: Seekbar元素可以显示的最大值，比如1~8，那么这个值就是8
+        
+        :param pos_value: 滑动到要显示的值的位置，比如从1~8中选一个数
+        """
+        min_value = int(min_value)
+        max_value = int(max_value)
+        pos_value = int(pos_value)
+        
+        try:
+            element = self._wrapper_element_locator(locator)
+            if element.exists(timeout=2):
+                bounds = element.info['bounds']
+                x1, y1, x2, y2 = bounds['left'], bounds['top'], bounds['right'], bounds['bottom']
+                width = x2 - x1
+                if min_value <= 1:
+                    step = math.ceil(width / (max_value - min_value + 1))
+                else:
+                    step = round(width / (max_value - min_value + 1))
+                # print(f"step is: {step}")
+                center_y = (y1 + y2) // 2
+                if pos_value >= min_value and pos_value <= max_value:
+                    if pos_value >= 15 and pos_value < 50:
+                        delta_step = 6
+                    elif pos_value >= 50:
+                        delta_step = 12
+                    else:
+                        delta_step = 16
+                    self.device.click(x1 + delta_step + step * (pos_value - min_value), center_y)
+                    # print(f"成功点击元素: {locator}")
+                else:
+                    raise ValueError("要设置的位置数据错误")
+            else:
+                print(f"元素不存在: {locator}")
+        except Exception as e:
+            print(f"点击元素失败: {e}")
+
+    def input_text(self, locator, text):
+        """
+        查找元素并输入文本
+        
+        :param locator: 元素定位器，如resourceId或text
+        
+        :param text: 要输入的文本
+        """
+        try:
+            element = self._wrapper_element_locator(locator)
+            if element.exists(timeout=2):
+                element.set_text(text)
+                print(f"成功输入文本: {text}")
+            else:
+                print(f"元素不存在: {locator}")
+        except Exception as e:
+            print(f"输入文本失败: {e}")
+
+    def wait_for_element(self, locator, timeout=3):
+        """
+        等待元素出现
+        
+        :param locator: 元素定位器，如resourceId或text
+        
+        :param timeout: 超时时间，默认为3秒
+        
+        :return: 元素对象，如果超时返回None
+        """
+        try:
+            element = self._wrapper_element_locator(locator)
+            if element.wait(timeout=timeout):
+                print(f"元素已出现: {locator}")
+                return element
+            else:
+                print(f"元素未在{timeout}秒内出现: {locator}")
+                return None
+        except Exception as e:
+            print(f"等待元素出现失败: {e}")
+            return None
+
+    def take_screenshot(self, dir_path):
+        """
+        截图并保存到指定路径
+        
+        :param dir_path: 截图要保存到的文件夹路径
+
+        :return: 截图保存的完整路径名称
+        """
+        now = time.strftime("%m%d%H%M%S", time.localtime(time.time()))
+        file_name = f"screenshot_{now}.png"
+        try:
+            if not os.path.exists(dir_path):
+                os.makedirs(dir_path)
+            screenshot_local_path = dir_path + file_name
+            self.device.screenshot(screenshot_local_path)
+            time.sleep(0.5)
+            print(f"截图已保存为: {screenshot_local_path}")
+            return screenshot_local_path
+        except Exception as e:
+            print(f"截图失败: {e}")
+
+    def is_element_exist(self, locator):
+        """
+        判断元素是否存在
+        
+        :param locator: 元素定位器，如resourceId或text
+        
+        :return: 存在返回True，否则返回False
+        """
+        try:
+            element = self._wrapper_element_locator(locator)
+            if element.exists(timeout=2): #在2s内出现
+                print(f"元素存在: {locator}")
+                return True
+            else:
+                print(f"元素不存在: {locator}")
+                return False
+        except Exception as e:
+            print(f"判断元素存在失败: {e}")
+            return False
+
+    def get_element_text(self, locator):
+        """
+        获取元素的文本内容
+        
+        :param locator: 元素定位器，如resourceId或text
+        
+        :return: 元素的文本内容
+        """
+        try:
+            element = self._wrapper_element_locator(locator)
+            if element.exists(timeout=2):
+                text = element.get_text()
+                print(f"元素的文本内容: {text}")
+                return text
+            else:
+                print(f"元素不存在: {locator}")
+                return None
+        except Exception as e:
+            print(f"获取元素文本内容失败: {e}")
+            return None
+
+    def is_element_checked(self, locator):
+        """
+        获取元素的勾选状态
+        
+        :param locator: 元素定位器，如resourceId或text
+        
+        :return: 元素被选中返回True，否则返回False
+        """
+        try:
+            element = self._wrapper_element_locator(locator)
+            if element.exists(timeout=2):
+                checked = element.info['checked']
+                print(f"元素的选中状态: {checked}")
+                return checked
+            else:
+                print(f"元素不存在: {locator}")
+                return False
+        except Exception as e:
+            print(f"获取元素选中状态失败: {e}")
+            return False
+
+    def get_child_elements(self, locator):
+        """
+        获取元素的子元素
+        
+        :param locator: 元素定位器，如resourceId或text
+        
+        :return: 子元素列表
+        """
+        try:
+            element = self._wrapper_element_locator(locator)
+            if element.exists(timeout=2):
+                children = element.child(index=0)
+                print(f"获取到{len(children)}个子元素")
+                return children
+            else:
+                print(f"元素不存在: {locator}")
+                return []
+        except Exception as e:
+            print(f"获取子元素失败: {e}")
+            return []
+
+    def get_sibling_elements(self, locator):
+        """
+        获取元素的兄弟元素
+        
+        :param locator: 元素定位器，如resourceId或text
+        
+        :return: 兄弟元素列表
+        """
+        try:
+            element = self._wrapper_element_locator(locator)
+            if element.exists(timeout=2):
+                siblings = element.sibling()
+                print(f"获取到{len(siblings)}个兄弟元素")
+                return siblings
+            else:
+                print(f"元素不存在: {locator}")
+                return []
+        except Exception as e:
+            print(f"获取兄弟元素失败: {e}")
+            return []
+
+    def get_element_description(self, locator):
+        """
+        获取元素的描述信息
+        
+        :param locator: 元素定位器，如resourceId或text
+        
+        :return: 元素的描述信息
+        """
+        try:
+            element = self._wrapper_element_locator(locator)
+            if element.exists(timeout=2):
+                description = element.info['contentDescription']
+                print(f"元素的描述信息: {description}")
+                return description
+            else:
+                print(f"元素不存在: {locator}")
+                return None
+        except Exception as e:
+            print(f"获取元素描述信息失败: {e}")
+            return None
+
+    def get_element_class_name(self, locator):
+        """
+        获取元素的类名
+        
+        :param locator: 元素定位器，如resourceId或text
+        
+        :return: 元素的类名
+        """
+        try:
+            element = self._wrapper_element_locator(locator)
+            if element.exists(timeout=2):
+                class_name = element.info['className']
+                print(f"元素的类名: {class_name}")
+                return class_name
+            else:
+                print(f"元素不存在: {locator}")
+                return None
+        except Exception as e:
+            print(f"获取元素类名失败: {e}")
+            return None
+
+
+if __name__ == "__main__":
+    pass
+    dev = UiAutomatorLib()
+##    slide = "com.bihu.carcontrol:id/seek_bar_charging_current"
+##    currentvalue = "com.bihu.carcontrol:id/tv_seek_progress_charging_current"
+##    
+##    slide = "com.bihu.carcontrol:id/seek_bar_target"
+##    currentvalue = "com.bihu.carcontrol:id/tv_seek_progress_target"
+##
+##    slide = "com.ub.settings:id/seek_multimedia"
+##    currentvalue = "com.ub.settings:id/tv_media_volume"
+##    slide = "com.ub.settings:id/seekBar"
+##    for pos in range(0, 11):
+##        print(f"pos is: {pos}")
+##        dev.slide_seekbar_to_position(slide, 0, 10, pos)
+##        #dev.get_element_text(currentvalue)
+
+    
+

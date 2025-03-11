@@ -1,0 +1,23 @@
+*** Keywords ***
+Connect TSMaster Load DBC And Set PowerMode On
+    Set Log Level    DEBUG
+    Connect Tsmaster
+    Load Dbc    ${DbcFilePath}
+    ${message}=    Generate Can Message By Signal Name    BCM_SysPwrMode    2
+    send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+    Sleep    2s
+    ${res}=    Is Element Exist    ${Btn_OtaCloseResId}
+    IF    ${res}==${True}
+        Click Element    ${Btn_OtaCloseResId}
+        Sleep    0.5s
+    END
+
+Stop All Signals And Disconnect TSMaster
+    Stop Tsmaster Cyclic Can Message
+    Disconnect Tsmaster
+    Sleep    2s
+
+*** Settings ***
+Library           ../libraries/TSMasterController.py
+Library           ../libraries/DbcParser.py
+Variables         ../variables/common.py

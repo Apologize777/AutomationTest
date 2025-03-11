@@ -1,0 +1,338 @@
+*** Keywords ***
+Stop Capture Logs and Back To Home
+    Log    退出车辆控制页面
+    Stop Logcat
+    Back To Home
+
+*** Settings ***
+Default Tags      SystemSettings
+Resource          resources/CommonUsed.robot
+
+*** Test Cases ***
+1.1 显示设置_自动亮度开关调节
+    [Setup]    Start Capture Logs
+    Log    打开应用列表
+    Click Element    ${Btn_AppResId}
+    Sleep    0.5s
+    Log    点击系统设置（文本点击无效，使用坐标）
+    # Click Element    ${Txt_SysSettings}
+    Click Coordinate    950    357
+    Sleep    0.5s
+    Log    点击显示设置
+    Click Element    ${Txt_DispSettings}
+    Sleep    0.5s
+    Log    点击自动亮度调节开关
+    FOR    ${i}    IN RANGE    3
+        ${res}=    Is Element Checked    ${Swt_AutoBrightnessResId}
+        IF    ${res}==${True}
+            Click Element    ${Swt_AutoBrightnessResId}
+            ${res}=    Is Element Checked    ${Swt_AutoBrightnessResId}
+            Should Not Be True    ${res}
+        ELSE
+            Click Element    ${Swt_AutoBrightnessResId}
+            ${res}=    Is Element Checked    ${Swt_AutoBrightnessResId}
+            Should Be True    ${res}
+        END
+        ${srcimage}    Take Screenshot    ${ScreenshotPath}
+        Log    <img src=${srcimage} heigth=80% width=80%>    HTML
+    END
+    [Teardown]    Stop Capture Logs and Back To Home
+
+1.2 显示设置_自动亮度开关开时手动调节亮度
+    [Setup]    Start Capture Logs
+    Log    打开应用列表
+    Click Element    ${Btn_AppResId}
+    Sleep    0.5s
+    Log    点击系统设置（文本点击无效，使用坐标）
+    Click Coordinate    950    357
+    Sleep    0.5s
+    Log    点击显示设置
+    Click Element    ${Txt_DispSettings}
+    Sleep    0.5s
+    Log    打开自动亮度调节开关
+    ${res}=    Is Element Checked    ${Swt_AutoBrightnessResId}
+    IF    ${res}==${False}
+        Click Element    ${Swt_AutoBrightnessResId}
+        ${res}=    Is Element Checked    ${Swt_AutoBrightnessResId}
+        Should Be True    ${res}
+    END
+    ${srcimage}    Take Screenshot    ${ScreenshotPath}
+    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
+    Log    在0~4之间随机产生一个数然后滑动滑动条到该数值位置并检查自动亮度调节开关状态
+    ${val}=    Evaluate    random.randint(0,4)    random
+    Slide Seekbar To Position    ${Slide_AutoBrightnessResId}    0    10    ${val}
+    ${res}=    Is Element Checked    ${Swt_AutoBrightnessResId}
+    Should Not Be True    ${res}
+    ${srcimage}    Take Screenshot    ${ScreenshotPath}
+    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
+    Sleep    1s
+    Log    再次打开自动亮度调节开关
+    Click Element    ${Swt_AutoBrightnessResId}
+    ${res}=    Is Element Checked    ${Swt_AutoBrightnessResId}
+    Should Be True    ${res}
+    Log    在6~10之间随机产生一个数然后滑动滑动条到该数值位置并检查自动亮度调节开关状态
+    ${val}=    Evaluate    random.randint(6,10)    random
+    Slide Seekbar To Position    ${Slide_AutoBrightnessResId}    0    10    ${val}
+    ${res}=    Is Element Checked    ${Swt_AutoBrightnessResId}
+    Should Not Be True    ${res}
+    ${srcimage}    Take Screenshot    ${ScreenshotPath}
+    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
+    [Teardown]    Stop Capture Logs and Back To Home
+
+3.1 网络连接_重启车机检查运营商
+    [Setup]    Start Capture Logs
+    Log    重启车机后等待60s
+    Reboot Device
+    Sleep    60s
+    Log    打开应用列表
+    Click Element    ${Btn_AppResId}
+    Sleep    0.5s
+    Log    点击系统设置（文本点击无效，使用坐标）
+    Click Coordinate    950    357
+    Sleep    0.5s
+    Log    点击网络连接
+    Click Element    ${Txt_NetConnection}
+    Sleep    0.5s
+    ${res}=    Get Element Text    ${Txt_OperatorResId}
+    Should Be Equal    ${res}    ${Txt_ChinaUnicom}
+    ${srcimage}    Take Screenshot    ${ScreenshotPath}
+    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
+    [Teardown]    Stop Capture Logs and Back To Home
+
+4.1 网络连接_WIFI开关调节
+    [Setup]    Start Capture Logs
+    Log    打开应用列表
+    Click Element    ${Btn_AppResId}
+    Sleep    0.5s
+    Log    点击系统设置（文本点击无效，使用坐标）
+    Click Coordinate    950    357
+    Sleep    0.5s
+    Log    点击网络连接
+    Click Element    ${Txt_NetConnection}
+    Sleep    0.5s
+    Log    点击WiFi开关
+    FOR    ${i}    IN RANGE    3
+        ${res}=    Is Element Checked    ${Swt_WiFiResId}
+        ${srcimage}    Take Screenshot    ${ScreenshotPath}
+        Log    <img src=${srcimage} heigth=80% width=80%>    HTML
+        IF    ${res}==${True}
+            Click Element    ${Swt_WiFiResId}
+            ${res}=    Is Element Checked    ${Swt_WiFiResId}
+            Should Not Be True    ${res}
+        ELSE
+            Click Element    ${Swt_WiFiResId}
+            ${res}=    Is Element Checked    ${Swt_WiFiResId}
+            Should Be True    ${res}
+        END
+        ${srcimage}    Take Screenshot    ${ScreenshotPath}
+        Log    <img src=${srcimage} heigth=80% width=80%>    HTML
+    END
+    [Teardown]    Stop Capture Logs and Back To Home
+
+4.2 网络连接_WIFI列表检查
+    [Setup]    Start Capture Logs
+    Log    打开应用列表
+    Click Element    ${Btn_AppResId}
+    Sleep    0.5s
+    Log    点击系统设置（文本点击无效，使用坐标）
+    Click Coordinate    950    357
+    Sleep    0.5s
+    Log    点击网络连接
+    Click Element    ${Txt_NetConnection}
+    Sleep    0.5s
+    Log    根据WiFi开关状态检查全部网络列表
+    ${res}=    Is Element Checked    ${Swt_WiFiResId}
+    ${res1}=    Is Element Exist    ${List_VisibleWiFiResId}
+    ${res2}=    Is Element Exist    ${Txt_JH24G}
+    IF    ${res}==${True}
+        Log    WiFi开关打开，全部网络中WiFi名称可见
+        Should Be True    ${res1}
+        Should Be True    ${res2}
+    ELSE
+        Log    WiFi开关关闭，全部网络中WiFi名称不可见
+        Should Not Be True    ${res1}
+        Should Not Be True    ${res2}
+    END
+    ${srcimage}    Take Screenshot    ${ScreenshotPath}
+    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
+    FOR    ${i}    IN RANGE    2
+        Log    点击WiFi开关，并根据WiFi开关状态检查全部网络列表
+        Click Element    ${Swt_WiFiResId}
+        Sleep    2s
+        ${srcimage}    Take Screenshot    ${ScreenshotPath}
+        Log    <img src=${srcimage} heigth=80% width=80%>    HTML
+        ${res}=    Is Element Checked    ${Swt_WiFiResId}
+        ${res1}=    Is Element Exist    ${List_VisibleWiFiResId}
+        ${res2}=    Is Element Exist    ${Txt_JH24G}
+        IF    ${res}==${True}
+            Log    WiFi开关打开，全部网络中WiFi名称可见
+            Should Be True    ${res1}
+            Should Be True    ${res2}
+        ELSE
+            Log    WiFi开关关闭，全部网络中WiFi名称不可见
+            Should Not Be True    ${res1}
+            Should Not Be True    ${res2}
+        END
+        Sleep    1s
+    END
+    [Teardown]    Stop Capture Logs and Back To Home
+
+4.3 网络连接_WIFI连接断开和忽略
+    [Setup]    Start Capture Logs
+    Log    打开应用列表
+    Click Element    ${Btn_AppResId}
+    Sleep    0.5s
+    Log    点击系统设置（文本点击无效，使用坐标）
+    Click Coordinate    950    357
+    Sleep    0.5s
+    Log    点击网络连接
+    Click Element    ${Txt_NetConnection}
+    Sleep    0.5s
+    Log    打开WiFi开关
+    ${res}=    Is Element Checked    ${Swt_WiFiResId}
+    IF    ${res}==${False}
+        Click Element    ${Swt_WiFiResId}
+        Sleep    2s
+    END
+    ${srcimage}    Take Screenshot    ${ScreenshotPath}
+    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
+    ${res1}=    Is Element Exist    ${List_VisibleWiFiResId}
+    ${res2}=    Is Element Exist    ${Txt_JH24G}
+    Should Be True    ${res1}
+    Should Be True    ${res2}
+    Log    点击WiFi名称JH2.4，输入密码后连接
+    Click Element    ${Txt_JH24G}
+    Sleep    0.5s
+    Input Text    ${Edt_WiFiPwdResId}    ${Txt_WiFiPwd}
+    Sleep    0.5s
+    Click Element    ${Btn_WiFiAddResId}
+    Sleep    2s
+    ${srcimage}    Take Screenshot    ${ScreenshotPath}
+    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
+    ${res}=    Is Element Exist    ${Img_ConnectedResId}
+    ${res1}=    Get Element Text    ${Txt_WiFiConnectStsResId}
+    ${res2}=    Is Element Exist    ${Img_WiFiConnectedResId}
+    Should Be True    ${res}
+    Should Be Equal    ${res1}    ${Txt_AlreadyConnected}
+    Should Be True    ${res2}
+    Log    断开已连接开WiFi
+    Click Element    ${Txt_JH24G}
+    Sleep    0.5s
+    Click Element    ${Btn_ForgetWiFiResId}
+    Sleep    1s
+    ${srcimage}    Take Screenshot    ${ScreenshotPath}
+    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
+    ${res}=    Is Element Exist    ${Img_ConnectedResId}
+    ${res1}=    Get Element Text    ${Txt_WiFiConnectStsResId}
+    ${res2}=    Is Element Exist    ${Img_WiFiConnectedResId}
+    Should Not Be True    ${res}
+    Should Be Equal    ${res1}    ${Txt_AlreadySaved}
+    Should Not Be True    ${res2}
+    Log    清除已连接WiFi
+    Click Element    ${Txt_JH24G}
+    Sleep    1s
+    ${res}=    Is Element Exist    ${Btn_ForgetWiFiResId}
+    IF    ${res}==${False}
+        Click Element    ${Txt_JH24G}
+        Sleep    1s
+    END
+    Click Element    ${Btn_ForgetWiFiResId}
+    Sleep    1s
+    Click Element    ${Btn_ForgetWiFiConfirmResId}
+    ${srcimage}    Take Screenshot    ${ScreenshotPath}
+    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
+    ${res1}=    Is Element Exist    ${Txt_WiFiConnectStsResId}
+    ${res2}=    Is Element Exist    ${Img_WiFiConnectedResId}
+    Should Not Be True    ${res1}
+    Should Not Be True    ${res2}
+    Log    关闭WiFi
+    Click Element    ${Swt_WiFiResId}
+    Sleep    0.5s
+    [Teardown]    Stop Capture Logs and Back To Home
+
+6.1 蓝牙_蓝牙开关调节
+    [Setup]    Start Capture Logs
+    Log    打开应用列表
+    Click Element    ${Btn_AppResId}
+    Sleep    0.5s
+    Log    点击系统设置（文本点击无效，使用坐标）
+    Click Coordinate    950    357
+    Sleep    0.5s
+    Log    点击蓝牙
+    Click Element    ${Txt_Bluetooth}
+    Sleep    0.5s
+    Log    通过蓝牙开关状态判断图标
+    FOR    ${i}    IN RANGE    3
+        ${res}    Find Target Image    ${Img_BTOn}
+        Log    <img src=${srcimage} heigth=80% width=80%>    HTML
+        Log    <img src=${tarimage}>    HTML
+        IF    ${res}==${True}
+            ${res1}=    Is Element Exist    ${Img_BTCloseResId}
+            ${res2}=    Is Element Exist    ${Img_BTOnResId}
+            Should Not Be True    ${res1}
+            Should Be True    ${res2}
+            Log    点击蓝牙开关
+            Click Element    ${Swt_BtResId}
+            Sleep    2s
+        ELSE
+            ${res1}=    Is Element Exist    ${Img_BTCloseResId}
+            ${res2}=    Is Element Exist    ${Img_BTOnResId}
+            Should Be True    ${res1}
+            Should Not Be True    ${res2}
+            Click Element    ${Swt_BtResId}
+            Sleep    5s
+        END
+    END
+    [Teardown]    Stop Capture Logs and Back To Home
+
+6.2 蓝牙_蓝牙连接和断开
+    [Setup]    Start Capture Logs
+    Log    需要提前连接过一个蓝牙设备
+    Log    打开应用列表
+    Click Element    ${Btn_AppResId}
+    Sleep    0.5s
+    Log    点击系统设置（文本点击无效，使用坐标）
+    Click Coordinate    950    357
+    Sleep    0.5s
+    Log    点击蓝牙
+    Click Element    ${Txt_Bluetooth}
+    Sleep    0.5s
+    Log    打开蓝牙开关
+    ${res}    Find Target Image    ${Img_BTOn}
+    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
+    Log    <img src=${tarimage}>    HTML
+    IF    ${res}==${False}
+        Click Element    ${Swt_BtResId}
+        Sleep    10s
+    END
+    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
+    Log    <img src=${tarimage}>    HTML
+    ${res}=    Is Element Exist    ${Txt_DevcieMgmt}
+    IF    ${res}==${False}
+        Fail    没有连接过的蓝牙设备
+    END
+    ${res}    Find Target Image    ${Img_StatusBarBTConnected}
+    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
+    Log    <img src=${tarimage}>    HTML
+    Should Be True    ${res}
+    ${res1}=    Is Element Exist    ${Img_BTConnectedResId}
+    ${res2}=    Is Element Exist    ${Txt_BTConnectStsResId}
+    Should Be True    ${res1}
+    Should Be True    ${res2}
+    Log    断开已连接开BT设备
+    Click Element    ${Img_BTMenuResId}
+    Sleep    0.5s
+    Click Element    ${Btn_DisconnectBTResId}
+    Sleep    1s
+    ${res}    Find Target Image    ${Img_StatusBarBTOn}
+    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
+    Log    <img src=${tarimage}>    HTML
+    Should Be True    ${res}
+    ${res1}=    Is Element Exist    ${Img_BTConnectedResId}
+    ${res2}=    Get Element Text    ${Txt_BTConnectStsResId}
+    Should Not Be True    ${res1}
+    Should Not Be True    ${res2}
+    Log    关闭蓝牙
+    Click Element    ${Swt_BtResId}
+    Sleep    0.5s
+    [Teardown]    Stop Capture Logs and Back To Home
