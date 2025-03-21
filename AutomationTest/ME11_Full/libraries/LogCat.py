@@ -10,7 +10,7 @@ class LogCat:
     def __init__(self):
         self.process = None
 
-    def start_logcat(self, file_path, test_name):
+    def start_logcat(self, file_path, test_name, method = "w"):
         """
         启动logcat日志抓取
 
@@ -22,7 +22,7 @@ class LogCat:
         print(output_file)
         try:
             # 打开文件用于写入日志
-            with open(output_file, "w") as log_file:
+            with open(output_file, method) as log_file:
                 # 启动logcat进程
                 self.process = subprocess.Popen(
                     ["adb", "logcat"],

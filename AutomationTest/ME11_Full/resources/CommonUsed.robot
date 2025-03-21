@@ -1,17 +1,62 @@
 *** Keywords ***
 Back To Home
     Log    检查系统是否回到主界面
-    FOR    ${var}    IN RANGE    2
-        ${return1}=    Is Element Exist    ${Btn_ExitResId}
-        ${return2}=    Is Element Exist    ${Btn_CloseResId}
-        IF    ${return1}==${True}
-            Click Element    ${Btn_ExitResId}
-        END
-        IF    ${return2}==${True}
-            Click Element    ${Btn_CloseResId}
-        END
+    FOR    ${i}    IN RANGE    2
+            Click Element    ${Btn_HomeResId}
     END
 
+Open BT Settings
+    Wait For Element    ${Btn_AppResId}    timeout=10
+    Log    打开应用列表并进入蓝牙设置
+    Click Element    ${Btn_AppResId}
+    Sleep    0.5s
+    Log    点击系统设置（文本点击无效，使用坐标）
+    Click Coordinate    950    357
+    Sleep    1s
+    Wait For Element    ${Txt_Bluetooth}    timeout=3
+    Click Element    ${Txt_Bluetooth}
+    Sleep    0.5s
+     
+Open Music
+    Wait For Element    ${Btn_AppResId}    timeout=10
+    Log    打开应用列表
+    Click Element    ${Btn_AppResId}
+    Sleep    0.5s
+    Wait For Element    ${Txt_AppListMusic}    timeout=3
+    Click Coordinate    509    198
+    Sleep    0.5s
+ 
+Mute Music
+    SWIPE SEEK BAR    ${SeekBar_Vertical_Media}    ${seek_down}    ${5}
+     
+Mute Phone
+    SWIPE SEEK BAR   ${SeekBar_Vertical_Phone}    ${seek_down}    ${5}    
+
+Open WIFI Settings
+    Wait For Element    ${Btn_AppResId}    timeout=10
+    Log    打开应用列表
+    Click Element    ${Btn_AppResId}
+    Sleep    0.5s
+    Log    点击系统设置（文本点击无效，使用坐标）
+    Click Coordinate    950    357
+    Sleep    1s
+    Wait For Element    ${Txt_NetConnection}    timeout=3
+    Click Element    ${Txt_NetConnection}
+    Sleep    0.5s
+Soft Reboot
+    Wait For Element    ${Btn_AppResId}    timeout=10
+    Log    打开应用列表并进入系统设置-系统
+    Click Element    ${Btn_AppResId}
+    Sleep    0.5s
+    Click Element    ${Txt_SysSettings}
+    Sleep    1s
+    Click Element    ${Txt_SysSettingsSys}
+    Sleep    0.5s
+    swipe_coordinates    1248    560    1248    350
+    Click Element    ${Img_btn_reboot}
+    Sleep    0.5s
+    Click Element    ${Img_AffirmId}
+    
 Close SIM Card Tip
     Set Log Level    DEBUG
     ${return}=    Is Element Exist    ${Tip_SimCardResId}
@@ -27,9 +72,23 @@ Find Target Image
     Set Global Variable    ${srcimage}
     Set Global Variable    ${tarimage}
     Run Keyword And Return    Match Image    ${srcimage}    ${tarimage}    ${tolerance}
+    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
+    Log    <img src=${tarimage}>    HTML
+
+WAIT FOR ELEMENT APPER
+    [Arguments]    ${locator}  
+    ${res}=    wait for element    ${locator}
+    IF    $res==$None
+        RETURN    ${True}
+    ELSE
+        RETURN    ${False}
+    END
 
 Start Capture Logs
-    Start Logcat    ${CaseLogsPath}    ${TEST_NAME}
+    Start Logcat    ${CaseLogsPath}    ${TEST_NAME} 
+    
+Start Capture Logs AND APPEND
+    Start Logcat    ${CaseLogsPath}    ${TEST_NAME}       a
 
 Swipe Cluster View To Last Page
     FOR    ${val}    IN RANGE    5
@@ -59,3 +118,4 @@ Library           ../libraries/AdbLib.py
 Library           ../libraries/ImageCompare.py
 Library           ../libraries/LogCat.py
 Library           ../libraries/UiAutomatorLib.py
+Library           ../libraries/Common.py

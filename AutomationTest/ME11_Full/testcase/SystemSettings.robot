@@ -6,7 +6,8 @@ Stop Capture Logs and Back To Home
 
 *** Settings ***
 Default Tags      SystemSettings
-Resource          resources/CommonUsed.robot
+Resource          ../resources/CanCommunication.robot
+Resource          ../resources/CommonUsed.robot
 
 *** Test Cases ***
 1.1 显示设置_自动亮度开关调节
@@ -79,6 +80,71 @@ Resource          resources/CommonUsed.robot
     Log    <img src=${srcimage} heigth=80% width=80%>    HTML
     [Teardown]    Stop Capture Logs and Back To Home
 
+2.1音量调节_调节范围
+    [Setup]    Start Capture Logs
+    Log    打开应用列表
+    Click Element    ${Btn_AppResId}
+    Sleep    0.5s
+    Log    点击系统设置（文本点击无效，使用坐标）
+    Click Coordinate    950    357
+    Sleep    0.5s
+    Log    点击显示设置
+    Click Element    ${Txt_VolumeSettings}
+    Sleep    0.5s
+    ${srcimage}    Take Screenshot    ${ScreenshotPath}
+    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
+    ${res}=    Is Element Exist    ${SeekBar_Horizontal_multimedia}
+    Should Be True    ${res}
+    ${res}=    Is Element Exist    ${SeekBar_Horizontal_phone}
+    Should Be True    ${res}
+    ${res}=    Is Element Exist    ${SeekBar_Horizontal_alarm}
+    Should Be True    ${res}
+    ${res}=    Is Element Exist    ${SeekBar_Horizontal_nav}
+    Should Be True    ${res}
+    ${res}=    Is Element Exist    ${SeekBar_Horizontal_key}
+    Should Be True    ${res}
+
+    Log    Adjust volume to each maxium then check
+    SWIPE SEEK BAR    ${SeekBar_Horizontal_multimedia}    ${seek_right}    ${10}
+    SWIPE SEEK BAR    ${SeekBar_Horizontal_phone}    ${seek_right}    ${10}
+    SWIPE SEEK BAR    ${SeekBar_Horizontal_alarm}    ${seek_right}    ${10}
+    SWIPE SEEK BAR    ${SeekBar_Horizontal_nav}    ${seek_right}    ${10}
+    SWIPE SEEK BAR    ${SeekBar_Horizontal_key}    ${seek_right}    ${10}
+    ${media_volume_max}=    GET ELEMENT TEXT    ${Txt_media_volumeId}
+    ${phone_volume_max}=    GET ELEMENT TEXT    ${Txt_call_volumeId}
+    ${alarm_volume_max}=    GET ELEMENT TEXT    ${Txt_alarm_volumeId}
+    ${nav_volume_max}=    GET ELEMENT TEXT    ${Txt_navigation_volumeId}
+    ${key_volume_max}=    GET ELEMENT TEXT    ${Txt_key_volumeId}
+    Should Be Equal   ${media_volume_max}    15
+    Should Be Equal   ${phone_volume_max}    15
+    Should Be Equal   ${alarm_volume_max}    15
+    Should Be Equal   ${nav_volume_max}    15
+    Should Be Equal   ${key_volume_max}    5
+
+    Log    Adjust volume to each minium then check
+    SWIPE SEEK BAR    ${SeekBar_Horizontal_multimedia}    ${seek_left}    ${10}
+    SWIPE SEEK BAR    ${SeekBar_Horizontal_phone}    ${seek_left}    ${10}
+    SWIPE SEEK BAR    ${SeekBar_Horizontal_alarm}    ${seek_left}    ${10}
+    SWIPE SEEK BAR    ${SeekBar_Horizontal_nav}    ${seek_left}    ${10}
+    SWIPE SEEK BAR    ${SeekBar_Horizontal_key}    ${seek_left}    ${10}
+    ${media_volume_min}=    GET ELEMENT TEXT    ${Txt_media_volumeId}
+    ${phone_volume_min}=    GET ELEMENT TEXT    ${Txt_call_volumeId}
+    ${alarm_volume_min}=    GET ELEMENT TEXT    ${Txt_alarm_volumeId}
+    ${nav_volume_min}=    GET ELEMENT TEXT    ${Txt_navigation_volumeId}
+    ${key_volume_min}=    GET ELEMENT TEXT    ${Txt_key_volumeId}
+    Should Be Equal   ${media_volume_min}    0
+    Should Be Equal   ${phone_volume_min}    0
+    Should Be Equal   ${alarm_volume_min}    5
+    Should Be Equal   ${nav_volume_min}    2
+    Should Be Equal   ${key_volume_min}    0
+
+    Log    set volume as each default value
+    Slide Seekbar To Position    ${SeekBar_Horizontal_multimedia}    0    15    7
+    Slide Seekbar To Position    ${SeekBar_Horizontal_phone}    0    15    7
+    Slide Seekbar To Position    ${SeekBar_Horizontal_alarm}    0    15    7
+    Slide Seekbar To Position    ${SeekBar_Horizontal_nav}    0    15    7
+    Slide Seekbar To Position    ${SeekBar_Horizontal_key}    0    5    3
+    [Teardown]    Stop Capture Logs and Back To Home
 3.1 网络连接_重启车机检查运营商
     [Setup]    Start Capture Logs
     Log    重启车机后等待60s
@@ -264,8 +330,6 @@ Resource          resources/CommonUsed.robot
     Log    通过蓝牙开关状态判断图标
     FOR    ${i}    IN RANGE    3
         ${res}    Find Target Image    ${Img_BTOn}
-        Log    <img src=${srcimage} heigth=80% width=80%>    HTML
-        Log    <img src=${tarimage}>    HTML
         IF    ${res}==${True}
             ${res1}=    Is Element Exist    ${Img_BTCloseResId}
             ${res2}=    Is Element Exist    ${Img_BTOnResId}
@@ -285,7 +349,7 @@ Resource          resources/CommonUsed.robot
     END
     [Teardown]    Stop Capture Logs and Back To Home
 
-6.2 蓝牙_蓝牙连接和断开
+6.2 蓝牙_蓝牙自动连接和断开
     [Setup]    Start Capture Logs
     Log    需要提前连接过一个蓝牙设备
     Log    打开应用列表
@@ -297,23 +361,35 @@ Resource          resources/CommonUsed.robot
     Log    点击蓝牙
     Click Element    ${Txt_Bluetooth}
     Sleep    0.5s
-    Log    打开蓝牙开关
-    ${res}    Find Target Image    ${Img_BTOn}
-    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
-    Log    <img src=${tarimage}>    HTML
+    Log     swipe down to ensure BT switch button appear
+    Swipe Coordinates    1251    199    1251    500
+    Log    reopen BT switch
+    ${res}=    Find Target Image    ${Img_BTOn}
     IF    ${res}==${False}
         Click Element    ${Swt_BtResId}
-        Sleep    10s
+        Sleep    1s
+        ${res}=    Find Target Image    ${Img_BTOn}
+        Should Be True    ${res}
+    ELSE
+        Log    reopen BT switch to ensure autoconnected
+        Click Element    ${Swt_BtResId}
+        Sleep    1s
+        Click Element    ${Swt_BtResId}
+        Sleep    4s
+        ${res}=    Find Target Image    ${Img_BTOn}
+        Should Be True    ${res}
     END
+    Sleep    3s
+    Log    蓝牙开机3秒内需要100%重连成功
     Log    <img src=${srcimage} heigth=80% width=80%>    HTML
     Log    <img src=${tarimage}>    HTML
     ${res}=    Is Element Exist    ${Txt_DevcieMgmt}
     IF    ${res}==${False}
+        Log    关闭蓝牙
+        Click Element    ${Swt_BtResId}
         Fail    没有连接过的蓝牙设备
     END
     ${res}    Find Target Image    ${Img_StatusBarBTConnected}
-    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
-    Log    <img src=${tarimage}>    HTML
     Should Be True    ${res}
     ${res1}=    Is Element Exist    ${Img_BTConnectedResId}
     ${res2}=    Is Element Exist    ${Txt_BTConnectStsResId}
@@ -325,8 +401,6 @@ Resource          resources/CommonUsed.robot
     Click Element    ${Btn_DisconnectBTResId}
     Sleep    1s
     ${res}    Find Target Image    ${Img_StatusBarBTOn}
-    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
-    Log    <img src=${tarimage}>    HTML
     Should Be True    ${res}
     ${res1}=    Is Element Exist    ${Img_BTConnectedResId}
     ${res2}=    Get Element Text    ${Txt_BTConnectStsResId}
@@ -335,4 +409,126 @@ Resource          resources/CommonUsed.robot
     Log    关闭蓝牙
     Click Element    ${Swt_BtResId}
     Sleep    0.5s
+    [Teardown]    Stop Capture Logs and Back To Home
+
+7 互联设备_设备名称
+    [Setup]    Start Capture Logs
+    Log    打开应用列表
+    Click Element    ${Btn_AppResId}
+    Sleep    0.5s
+    Log    点击系统设置（文本点击无效，使用坐标）
+    Click Coordinate    950    357
+    Sleep    0.5s
+    Log    点击互联设备
+    Click Element    ${Txt_SystemSettingsHiCar}
+    Sleep    0.5s
+    ${res}=    Get Element Text    ${Txt_SystemSettingsHiCarLable}
+    Should Be Equal    ${res}    GECKO-AUTO
+    [Teardown]    Stop Capture Logs and Back To Home
+   
+8.1 系统_版本号
+    [Setup]    Start Capture Logs
+    Log    打开应用列表
+    Click Element    ${Btn_AppResId}
+    Sleep    0.5s
+    Log    点击系统设置（文本点击无效，使用坐标）
+    Click Coordinate    950    357
+    Sleep    0.5s
+    Log    点击系统
+    Click Element    ${Txt_SysSettingsSys}
+    Sleep    0.5s
+    ${res1}=    Get Element Text    ${Txt_SystemSettingsMCUVersion}
+    ${res2}=    Get Element Text    ${Txt_SystemSettingsMCUVersion}
+    Should Contain    ${res1}    SW
+    Should Contain    ${res2}    SW
+    [Teardown]    Stop Capture Logs and Back To Home
+
+8.2 系统_车架编号
+    [Setup]    Start Capture Logs
+    Log    打开应用列表
+    Click Element    ${Btn_AppResId}
+    Sleep    0.5s
+    Log    点击系统设置（文本点击无效，使用坐标）
+    Click Coordinate    950    357
+    Sleep    0.5s
+    Log    点击系统
+    Click Element    ${Txt_SysSettingsSys}
+    Sleep    0.5s
+    ${res}=    Get Element Text    ${Txt_SystemSettingsVIN}
+    Should Match Regexp    ${res}    ^[A-Z]|[0-9]
+    [Teardown]    Stop Capture Logs and Back To Home
+
+8.3 系统_SIM卡ICCID号
+    [Setup]    Start Capture Logs
+    Log    打开应用列表
+    Click Element    ${Btn_AppResId}
+    Sleep    0.5s
+    Log    点击系统设置（文本点击无效，使用坐标）
+    Click Coordinate    950    357
+    Sleep    0.5s
+    Log    点击系统
+    Click Element    ${Txt_SysSettingsSys}
+    Sleep    0.5s
+    ${res}=    Get Element Text    ${Txt_SystemSettingsICCID}
+    Should Match Regexp    ${res}    ^[0-9]+
+    [Teardown]    Stop Capture Logs and Back To Home
+
+8.4 系统_系统重启
+    [Setup]    Start Capture Logs
+    Connect TSMaster Load DBC And Set PowerMode On
+    Log    周期发送VCU_VhclActlGearPos为0x1
+    ${message}=    Generate Can Message By Signal Name    VCU_VhclActlGearPos    1    VCU_VhclActlGearPosV    1
+    Log    打开应用列表
+    Click Element    ${Btn_AppResId}
+    Sleep    0.5s
+    Log    点击系统设置（文本点击无效，使用坐标）
+    Click Coordinate    950    357
+    Sleep    0.5s
+    Log    点击系统
+    Click Element    ${Txt_SysSettingsSys}
+    Sleep    0.5s
+    Log     swipe down to ensure BT switch button appear
+    Swipe Coordinates    1251    500    1251    199
+    Click Element    ${Img_btn_reboot}
+    Sleep    0.5s
+    ${res}=    Is Element Exist   ${Txt_SystemSettingsSysReboot}
+    Should Not Be True    ${res}
+    Log    周期发送VCU_VhclActlGearPos为0x0
+    ${message}=    Generate Can Message By Signal Name    VCU_VhclActlGearPos    0    VCU_VhclActlGearPosV    1
+    send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+    Log    检查仪表显示
+    Sleep    1s
+    ${srcimage}    Take Screenshot    ${ScreenshotPath}
+    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
+    ${res}=    Get Element Text    ${Txt_GearPosResId}
+    Should Be Equal    ${res}    P
+    Click Element    ${Img_btn_reboot}
+    Sleep    0.5s
+    ${res}=    Is Element Exist   ${Txt_SystemSettingsSysReboot}
+    Should Be True    ${res}
+    Click Element    ${Txt_SystemSettingsSysRebootCancel}
+    Stop All Signals And Disconnect TSMaster
+    [Teardown]    Stop Capture Logs and Back To Home
+
+8.5 系统_时间
+    [Setup]    Start Capture Logs
+    Log    打开应用列表
+    Click Element    ${Btn_AppResId}
+    Sleep    0.5s
+    Log    点击系统设置（文本点击无效，使用坐标）
+    Click Coordinate    950    357
+    Sleep    0.5s
+    Log    点击系统
+    Click Element    ${Txt_SysSettingsSys}
+    Sleep    0.5s
+    Log     swipe down to ensure BT switch button appear
+    Swipe Coordinates    1251    500    1251    199
+    Click Element    ${Txt_SystemSettingsTimeFormat12}
+    Sleep    1s
+    ${res}=    Get Element Text   ${Txt_ClockId}
+    Should Match Regexp    ${res}    ^.*(AM|PM)$
+    Click Element    ${Txt_SystemSettingsTimeFormat24}
+    Sleep    0.5s
+    ${res}=    Get Element Text   ${Txt_ClockId}
+    Should Not Match Regexp    ${res}    ^.*(AM|PM)$
     [Teardown]    Stop Capture Logs and Back To Home

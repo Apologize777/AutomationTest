@@ -32,8 +32,8 @@ Documentation     车辆控制测试
 Suite Setup       Connect TSMaster Load DBC And Set PowerMode On
 Suite Teardown    Stop All Signals And Disconnect TSMaster
 Default Tags      VehicleControl
-Resource          resources/CommonUsed.robot
-Resource          resources/CanCommunication.robot
+Resource          ../resources/CommonUsed.robot
+Resource          ../resources/CanCommunication.robot
 
 *** Test Cases ***
 3.2 雨刮间歇时间设置
@@ -74,8 +74,6 @@ Resource          resources/CanCommunication.robot
     Log    检查雨刮间歇时间设置状态
     Sleep    1s
     ${res}    Find Target Image    ${Img_WiperIntervalNone}
-    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
-    Log    <img src=${tarimage}>    HTML
     Should Be True    ${res}
     [Teardown]    Exit CarControl Screen and Stop Capture Logs
 
@@ -140,8 +138,6 @@ Resource          resources/CanCommunication.robot
     Log    检查伴我回家设置状态
     Sleep    1s
     ${res}    Find Target Image    ${Img_FollowMeHmNone}
-    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
-    Log    <img src=${tarimage}>    HTML
     Should Be True    ${res}
     [Teardown]    Exit CarControl Screen and Stop Capture Logs
 
@@ -206,8 +202,6 @@ Resource          resources/CanCommunication.robot
     Log    检查按键背光亮度设置状态
     Sleep    1s
     ${res}    Find Target Image    ${Img_KeyBkgLightNone}
-    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
-    Log    <img src=${tarimage}>    HTML
     Should Be True    ${res}
     [Teardown]    Exit CarControl Screen and Stop Capture Logs
 
@@ -251,8 +245,6 @@ Resource          resources/CanCommunication.robot
     Log    检查驻车自动解锁开关状态
     Sleep    1s
     ${res}    Find Target Image    ${Img_ParkingUnlockOff}
-    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
-    Log    <img src=${tarimage}>    HTML
     Should Be True    ${res}
     Log    周期发送BCM_BackLadjvalFb为0x0
     ${message}=    Generate Can Message By Signal Name    BCM_ParkAutoUnlockSetFb    0
@@ -260,8 +252,6 @@ Resource          resources/CanCommunication.robot
     Log    检查驻车自动解锁开关状态
     Sleep    1s
     ${res}    Find Target Image    ${Img_ParkingUnlockOn}
-    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
-    Log    <img src=${tarimage}>    HTML
     Should Be True    ${res}
     [Teardown]    Exit CarControl Screen and Stop Capture Logs
 
@@ -309,8 +299,6 @@ Resource          resources/CanCommunication.robot
     Log    检查迎宾解锁开关状态
     Sleep    1s
     ${res}    Find Target Image    ${Img_WelcomeUnlockOn}
-    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
-    Log    <img src=${tarimage}>    HTML
     Should Be True    ${res}
     Log    周期发送BCM_IllmndUnlockStsFb为0x0
     ${message}=    Generate Can Message By Signal Name    BCM_IllmndUnlockStsFb    0
@@ -318,8 +306,6 @@ Resource          resources/CanCommunication.robot
     Log    检查迎宾解锁开关状态
     Sleep    1s
     ${res}    Find Target Image    ${Img_WelcomeUnlockOff}
-    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
-    Log    <img src=${tarimage}>    HTML
     Should Be True    ${res}
     [Teardown]    Exit CarControl Screen and Stop Capture Logs
 
@@ -365,8 +351,6 @@ Resource          resources/CanCommunication.robot
     Log    检查远离闭锁开关状态
     Sleep    1s
     ${res}    Find Target Image    ${Img_AwayLockOn}
-    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
-    Log    <img src=${tarimage}>    HTML
     Should Be True    ${res}
     Log    周期发送BCM_IllmndLockStsFb为0x0
     ${message}=    Generate Can Message By Signal Name    BCM_IllmndLockStsFb    0
@@ -374,8 +358,6 @@ Resource          resources/CanCommunication.robot
     Log    检查远离闭锁开关状态
     Sleep    1s
     ${res}    Find Target Image    ${Img_AwayLockOff}
-    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
-    Log    <img src=${tarimage}>    HTML
     Should Be True    ${res}
     [Teardown]    Exit CarControl Screen and Stop Capture Logs
 
@@ -421,8 +403,6 @@ Resource          resources/CanCommunication.robot
     Log    检查闭锁喇叭开关状态
     Sleep    1s
     ${res}    Find Target Image    ${Img_LockHornOn}
-    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
-    Log    <img src=${tarimage}>    HTML
     Should Be True    ${res}
     Log    周期发送BCM_LockHornOnStFb为0x0
     ${message}=    Generate Can Message By Signal Name    BCM_LockHornOnStFb    0
@@ -430,8 +410,6 @@ Resource          resources/CanCommunication.robot
     Log    检查闭锁喇叭开关状态
     Sleep    1s
     ${res}    Find Target Image    ${Img_LockHornOff}
-    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
-    Log    <img src=${tarimage}>    HTML
     Should Be True    ${res}
     [Teardown]    Exit CarControl Screen and Stop Capture Logs
 
@@ -477,8 +455,6 @@ Resource          resources/CanCommunication.robot
     Log    检查低速行人报警开关状态
     Sleep    1s
     ${res}    Find Target Image    ${Img_LowSpdWarnOn}
-    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
-    Log    <img src=${tarimage}>    HTML
     Should Be True    ${res}
     Log    周期发送AVAS_State为0x0
     ${message}=    Generate Can Message By Signal Name    AVAS_State    0
@@ -486,8 +462,6 @@ Resource          resources/CanCommunication.robot
     Log    检查低速行人报警开关状态
     Sleep    1s
     ${res}    Find Target Image    ${Img_LowSpdWarnOff}
-    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
-    Log    <img src=${tarimage}>    HTML
     Should Be True    ${res}
     [Teardown]    Exit CarControl Screen and Stop Capture Logs
 
@@ -533,8 +507,6 @@ Resource          resources/CanCommunication.robot
     Log    检查解锁主动通风关状态
     Sleep    1s
     ${res}    Find Target Image    ${Img_UnlockActVentOn}
-    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
-    Log    <img src=${tarimage}>    HTML
     Should Be True    ${res}
     Log    周期发送AC_ACUnlockVentSetFB为0x1
     ${message}=    Generate Can Message By Signal Name    AC_ACUnlockVentSetFB    1
@@ -542,8 +514,6 @@ Resource          resources/CanCommunication.robot
     Log    检查解锁主动通风开关状态
     Sleep    1s
     ${res}    Find Target Image    ${Img_UnlockActVentOff}
-    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
-    Log    <img src=${tarimage}>    HTML
     Should Be True    ${res}
     [Teardown]    Exit CarControl Screen and Stop Capture Logs
 
@@ -586,8 +556,6 @@ Resource          resources/CanCommunication.robot
     Log    检查智能远光灯开关状态
     Sleep    1s
     ${res}    Find Target Image    ${Img_SmartHighBeamOn}
-    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
-    Log    <img src=${tarimage}>    HTML
     Should Be True    ${res}
     Log    周期发送FCM_HMASetFb为0x0
     ${message}=    Generate Can Message By Signal Name    FCM_HMASetFb    0
@@ -595,8 +563,6 @@ Resource          resources/CanCommunication.robot
     Log    检查智能远光灯开关状态
     Sleep    1s
     ${res}    Find Target Image    ${Img_SmartHighBeamOff}
-    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
-    Log    <img src=${tarimage}>    HTML
     Should Be True    ${res}
     [Teardown]    Exit CarControl Screen and Stop Capture Logs
 
@@ -636,8 +602,6 @@ Resource          resources/CanCommunication.robot
     Log    检查驾驶模式显示
     Sleep    1s
     ${res}    Find Target Image    ${Img_ECOModeOn}
-    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
-    Log    <img src=${tarimage}>    HTML
     Should Be True    ${res}
     Log    周期发送VCU_VehActDrvMod1为0x0
     ${message}=    Generate Can Message By Signal Name    VCU_VehActDrvMod1    0
@@ -645,8 +609,6 @@ Resource          resources/CanCommunication.robot
     Log    检查驾驶模式显示
     Sleep    1s
     ${res}    Find Target Image    ${Img_ECOModeOff}
-    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
-    Log    <img src=${tarimage}>    HTML
     Should Be True    ${res}
     [Teardown]    Exit CarControl Screen and Stop Capture Logs
 
@@ -687,8 +649,6 @@ Resource          resources/CanCommunication.robot
     Log    检查驾驶模式显示
     Sleep    1s
     ${res}    Find Target Image    ${Img_AIModeOn}
-    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
-    Log    <img src=${tarimage}>    HTML
     Should Be True    ${res}
     Log    周期发送VCU_VehActDrvMod1为0x0
     ${message}=    Generate Can Message By Signal Name    VCU_VehActDrvMod1    0
@@ -696,8 +656,6 @@ Resource          resources/CanCommunication.robot
     Log    检查驾驶模式显示
     Sleep    1s
     ${res}    Find Target Image    ${Img_AIModeOff}
-    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
-    Log    <img src=${tarimage}>    HTML
     Should Be True    ${res}
     [Teardown]    Exit CarControl Screen and Stop Capture Logs
 
@@ -738,8 +696,6 @@ Resource          resources/CanCommunication.robot
     Log    检查驾驶模式显示
     Sleep    1s
     ${res}    Find Target Image    ${Img_PersonalizedModeOn}
-    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
-    Log    <img src=${tarimage}>    HTML
     Should Be True    ${res}
     Log    周期发送VCU_VehActDrvMod1为0x0
     ${message}=    Generate Can Message By Signal Name    VCU_VehActDrvMod1    0
@@ -747,8 +703,6 @@ Resource          resources/CanCommunication.robot
     Log    检查驾驶模式显示
     Sleep    1s
     ${res}    Find Target Image    ${Img_PersonalizedModeOff}
-    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
-    Log    <img src=${tarimage}>    HTML
     Should Be True    ${res}
     [Teardown]    Exit CarControl Screen and Stop Capture Logs
 
@@ -865,8 +819,6 @@ Resource          resources/CanCommunication.robot
         Log    检查自动驻车开关状态
         Sleep    1s
         ${res}    Find Target Image    ${Img_AutoParkingOn}
-        Log    <img src=${srcimage} heigth=80% width=80%>    HTML
-        Log    <img src=${tarimage}>    HTML
         Should Be True    ${res}
         Log    周期发送EHB_AVHAppldSt为0x0
         ${message}=    Generate Can Message By Signal Name    EHB_AVHAppldSt    0
@@ -874,8 +826,6 @@ Resource          resources/CanCommunication.robot
         Log    检查自动驻车开关状态
         Sleep    1s
         ${res}    Find Target Image    ${Img_AutoParkingOff}
-        Log    <img src=${srcimage} heigth=80% width=80%>    HTML
-        Log    <img src=${tarimage}>    HTML
         Should Be True    ${res}
     END
     [Teardown]    Exit CarControl Screen and Stop Capture Logs
@@ -916,8 +866,6 @@ Resource          resources/CanCommunication.robot
     Log    检查蠕行模式开关状态
     Sleep    1s
     ${res}    Find Target Image    ${Img_WormModeOff}
-    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
-    Log    <img src=${tarimage}>    HTML
     Should Be True    ${res}
     Log    周期发送VCU_PrstlsStaFb为0x0
     ${message}=    Generate Can Message By Signal Name    VCU_PrstlsStaFb    0
@@ -925,8 +873,6 @@ Resource          resources/CanCommunication.robot
     Log    检查蠕行模式开关状态
     Sleep    1s
     ${res}    Find Target Image    ${Img_WormModeOn}
-    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
-    Log    <img src=${tarimage}>    HTML
     Should Be True    ${res}
     [Teardown]    Exit CarControl Screen and Stop Capture Logs
 
@@ -968,8 +914,6 @@ Resource          resources/CanCommunication.robot
     Log    检查制动盘擦拭开关状态
     Sleep    0.5s
     ${res}    Find Target Image    ${Img_BrkDiscWipeOn}
-    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
-    Log    <img src=${tarimage}>    HTML
     Should Be True    ${res}
     Log    点击制动盘擦拭开关并检查CDC下发信号0x1EB HU_BrkDisWipSw的值
     Capture Can Messages And Click Element Parallel    1EB    ${Swt_BrakeDiscWipResId}
@@ -979,8 +923,6 @@ Resource          resources/CanCommunication.robot
     Log    检查制动盘擦拭开关状态
     Sleep    0.5s
     ${res}    Find Target Image    ${Img_BrkDiscWipeOff}
-    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
-    Log    <img src=${tarimage}>    HTML
     Should Be True    ${res}
     [Teardown]    Exit CarControl Screen and Stop Capture Logs
 
@@ -1003,8 +945,6 @@ Resource          resources/CanCommunication.robot
     ${srcimage}    Take Screenshot    ${ScreenshotPath}
     Log    <img src=${srcimage} heigth=80% width=80%>    HTML
     ${res}    Find Target Image    ${Img_NormalModeOn}
-    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
-    Log    <img src=${tarimage}>    HTML
     Should Be True    ${res}
     Log    周期发送EHB_EPB_SystemState为0x6
     ${message}=    Generate Can Message By Signal Name    EHB_EPB_SystemState    6
@@ -1014,8 +954,6 @@ Resource          resources/CanCommunication.robot
     ${srcimage}    Take Screenshot    ${ScreenshotPath}
     Log    <img src=${srcimage} heigth=80% width=80%>    HTML
     ${res}    Find Target Image    ${Img_TractionModeOn}
-    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
-    Log    <img src=${tarimage}>    HTML
     Should Be True    ${res}
     Log    周期发送EHB_EPB_SystemState为0x7
     ${message}=    Generate Can Message By Signal Name    EHB_EPB_SystemState    7
@@ -1025,8 +963,6 @@ Resource          resources/CanCommunication.robot
     ${srcimage}    Take Screenshot    ${ScreenshotPath}
     Log    <img src=${srcimage} heigth=80% width=80%>    HTML
     ${res}    Find Target Image    ${Img_RepairModeOn}
-    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
-    Log    <img src=${tarimage}>    HTML
     Should Be True    ${res}
     Log    周期发送EHB_EPB_SystemState为0x1~0x5中的一个
     ${value}=    Evaluate    random.randint(1,5)    random
@@ -1037,8 +973,6 @@ Resource          resources/CanCommunication.robot
     ${srcimage}    Take Screenshot    ${ScreenshotPath}
     Log    <img src=${srcimage} heigth=80% width=80%>    HTML
     ${res}    Find Target Image    ${Img_NormalModeOn}
-    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
-    Log    <img src=${tarimage}>    HTML
     Should Be True    ${res}
     Log    周期发送EHB_EPB_SystemState为0x8
     ${message}=    Generate Can Message By Signal Name    EHB_EPB_SystemState    8
@@ -1048,8 +982,6 @@ Resource          resources/CanCommunication.robot
     ${srcimage}    Take Screenshot    ${ScreenshotPath}
     Log    <img src=${srcimage} heigth=80% width=80%>    HTML
     ${res}    Find Target Image    ${Img_RepairModeOn}
-    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
-    Log    <img src=${tarimage}>    HTML
     Should Be True    ${res}
     Log    周期发送EHB_EPB_SystemState为0x9
     ${message}=    Generate Can Message By Signal Name    EHB_EPB_SystemState    9
@@ -1059,8 +991,6 @@ Resource          resources/CanCommunication.robot
     ${srcimage}    Take Screenshot    ${ScreenshotPath}
     Log    <img src=${srcimage} heigth=80% width=80%>    HTML
     ${res}    Find Target Image    ${Img_NormalModeOn}
-    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
-    Log    <img src=${tarimage}>    HTML
     Should Be True    ${res}
     [Teardown]    Exit CarControl Screen and Stop Capture Logs
 
@@ -1118,8 +1048,6 @@ Resource          resources/CanCommunication.robot
     Log    检查续航里程显示状态
     Sleep    0.5s
     ${res}    Find Target Image    ${Img_CLTCModeOn}
-    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
-    Log    <img src=${tarimage}>    HTML
     Should Be True    ${res}
     Log    检查状态栏显示
     ${res}=    Get Element Text    ${Txt_StatusMilResId}
@@ -1129,8 +1057,6 @@ Resource          resources/CanCommunication.robot
     Log    检查续航里程显示状态
     Sleep    0.5s
     ${res}    Find Target Image    ${Img_WLTPModeOn}
-    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
-    Log    <img src=${tarimage}>    HTML
     Should Be True    ${res}
     Log    检查状态栏显示
     ${res}=    Get Element Text    ${Txt_StatusMilResId}
@@ -1140,8 +1066,6 @@ Resource          resources/CanCommunication.robot
     Log    检查续航里程显示状态
     Sleep    0.5s
     ${res}    Find Target Image    ${Img_CLTCModeOn}
-    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
-    Log    <img src=${tarimage}>    HTML
     Should Be True    ${res}
     Log    检查状态栏显示
     ${res}=    Get Element Text    ${Txt_StatusMilResId}
@@ -1222,8 +1146,6 @@ Resource          resources/CanCommunication.robot
     Should Be True    ${res}
     Log    检查预约充电按钮状态
     ${res}    Find Target Image    ${Img_ReserveChargeOn}
-    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
-    Log    <img src=${tarimage}>    HTML
     Should Be True    ${res}
     ${res}=    Is Element Exist    ${Txt_ReserveInfo}
     Should Be True    ${res}
@@ -1248,8 +1170,6 @@ Resource          resources/CanCommunication.robot
     Should Be True    ${res}
     Log    检查立即充电按钮状态
     ${res}    Find Target Image    ${Img_ImmediateChargeOn}
-    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
-    Log    <img src=${tarimage}>    HTML
     Should Be True    ${res}
     ${res}=    Is Element Exist    ${Txt_ReserveInfo}
     Should Not Be True    ${res}
@@ -1280,8 +1200,6 @@ Resource          resources/CanCommunication.robot
     Click Element    ${Btn_SingleResId}
     Sleep    0.5s
     ${res}    Find Target Image    ${Img_SingleOn}
-    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
-    Log    <img src=${tarimage}>    HTML
     Should Be True    ${res}
     Log    随机选择充电开始日期并检查状态
     ${day}=    Evaluate    random.randint(1,7)    random
@@ -1348,8 +1266,6 @@ Resource          resources/CanCommunication.robot
     Click Element    ${Btn_LoopResId}
     Sleep    0.5s
     ${res}    Find Target Image    ${Img_LoopOn}
-    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
-    Log    <img src=${tarimage}>    HTML
     Should Be True    ${res}
     Log    随机选择充电开始日期并检查状态
     ${daynum}=    Evaluate    random.randint(1,7)    random
@@ -1417,8 +1333,6 @@ Resource          resources/CanCommunication.robot
     Click Element    ${Btn_SingleResId}
     Sleep    0.5s
     ${res}    Find Target Image    ${Img_SingleOn}
-    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
-    Log    <img src=${tarimage}>    HTML
     Should Be True    ${res}
     Log    随机选择充电开始日期并检查状态
     ${day}=    Evaluate    random.randint(1,7)    random
@@ -1541,8 +1455,6 @@ Resource          resources/CanCommunication.robot
     Click Element    ${Btn_ShortMemoryResId}
     Sleep    0.5s
     ${res}    Find Target Image    ${Img_ShortMemOn}
-    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
-    Log    <img src=${tarimage}>    HTML
     Should Be True    ${res}
     ${oldval}=    Get Element Text    ${Txt_MileShortResId}
     Should Be Equal    ${oldval}    --
@@ -1585,8 +1497,6 @@ Resource          resources/CanCommunication.robot
     Click Element    ${Btn_ShortMemoryResId}
     Sleep    0.5s
     ${res}    Find Target Image    ${Img_ShortMemOn}
-    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
-    Log    <img src=${tarimage}>    HTML
     Should Be True    ${res}
     ${srcimage}    Take Screenshot    ${ScreenshotPath}
     Log    <img src=${srcimage} heigth=80% width=80%>    HTML
@@ -1636,8 +1546,6 @@ Resource          resources/CanCommunication.robot
     Click Element    ${Btn_ShortMemoryResId}
     Sleep    0.5s
     ${res}    Find Target Image    ${Img_ShortMemOn}
-    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
-    Log    <img src=${tarimage}>    HTML
     Should Be True    ${res}
     Log    设置车速ESC_VehicleSpeed在30~199km/h之间
     ${value}=    Evaluate    random.randint(30,199)    random
@@ -1682,8 +1590,6 @@ Resource          resources/CanCommunication.robot
     Click Element    ${Btn_ShortMemoryResId}
     Sleep    0.5s
     ${res}    Find Target Image    ${Img_ShortMemOn}
-    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
-    Log    <img src=${tarimage}>    HTML
     Should Be True    ${res}
     Log    周期发送VCU_VhclPwrCnsmpAvrg为0.1~51.1中的一个值
     ${value}=    Evaluate    random.uniform(0.1,51.1)    random
@@ -1723,8 +1629,6 @@ Resource          resources/CanCommunication.robot
     Click Element    ${Btn_LongMemoryResId}
     Sleep    0.5s
     ${res}    Find Target Image    ${Img_LongMemOn}
-    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
-    Log    <img src=${tarimage}>    HTML
     Should Be True    ${res}
     ${oldval}=    Get Element Text    ${Txt_MileLongResId}
     Should Not Be Equal    ${oldval}    --
@@ -1767,8 +1671,6 @@ Resource          resources/CanCommunication.robot
     Click Element    ${Btn_LongMemoryResId}
     Sleep    0.5s
     ${res}    Find Target Image    ${Img_LongMemOn}
-    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
-    Log    <img src=${tarimage}>    HTML
     Should Be True    ${res}
     ${srcimage}    Take Screenshot    ${ScreenshotPath}
     Log    <img src=${srcimage} heigth=80% width=80%>    HTML
@@ -1816,8 +1718,6 @@ Resource          resources/CanCommunication.robot
     Click Element    ${Btn_LongMemoryResId}
     Sleep    0.5s
     ${res}    Find Target Image    ${Img_LongMemOn}
-    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
-    Log    <img src=${tarimage}>    HTML
     Should Be True    ${res}
     Log    数据重置并等待9s后再操作
     Click Element    ${Btn_DataResetResId}
@@ -1864,12 +1764,10 @@ Resource          resources/CanCommunication.robot
     Click Element    ${Btn_LongMemoryResId}
     Sleep    0.5s
     ${res}    Find Target Image    ${Img_LongMemOn}
-    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
-    Log    <img src=${tarimage}>    HTML
     Should Be True    ${res}
     ${srcimage}    Take Screenshot    ${ScreenshotPath}
     Log    <img src=${srcimage} heigth=80% width=80%>    HTML
-    Log 确保车速为0
+    Log    确保车速为0
     ${message}=    Generate Can Message By Signal Name    ESC_VehicleSpeed    0    ESC_VehicleSpeedV    1
     send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
     Sleep    0.5s

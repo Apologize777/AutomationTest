@@ -28,8 +28,6 @@ Img_ReadyLamp = "ReadyLamp.png"
 Img_ECOMode = "ECOMode.png"
 Img_AIMode = "AIMode.png"
 Img_SelfDefineMode = "SelfDefineMode.png"
-Img_ESCOff = "ESCOff.png"
-Img_ESCFault = "ESCFault.png"
 
 Img_ACSwitchOn = "ACSwitchOn.png"
 Img_ACSwitchOff = "ACSwitchOff.png"
@@ -135,3 +133,58 @@ Img_StatusBarBTConnected = "StatusBarBTConnected.png"
 Img_AntithftAuthRslt = "AntithftAuthRslt.png"
 Img_WarnKeyOutReminder = "WarnKeyOutReminder.png"
 Img_WarnNoKeyFound = "WarnNoKeyFound.png"
+Img_12VBatLowVolSta = "12VBattLow.png"
+
+
+
+Img_SensorFaultStsRL = "SensorFaultStsRL.png" #TODO
+Img_SensorFaultStsRLM = "SensorFaultStsRLM.png" #TODO
+Img_SensorFaultStsRRM = "SensorFaultStsRRM.png" #TODO
+Img_SensorFaultStsRR = "SensorFaultStsRR.png" #TODO
+Img_PPSystemFailure = "PPSystemFailure.png" #TODO
+Img_PPNOWaring = "PPNOWaring.png" #TODO
+Img_PPOneGreenLine = "PPOneGreenLine.png" #TODO
+Img_PPTwoGreenLine = "PPTwoGreenLine.png" #TODO
+Img_PPThreeGreenLine = "PPThreeGreenLine.png" #TODO
+Img_PPFourGreenLine = "PPFourGreenLine.png" #TODO
+Img_PPOneOrangeLine = "PPOneOrangeLine.png" #TODO
+Img_PPTwoOrangeLine = "PPTwoOrangeLine.png" #TODO
+Img_PPRedLine = "PPRedLine.png" #TODO
+Img_SDWRSLDistInvalid = "SDWRSLDistInvalid.png" #TODO
+Img_SDWRSRDistInvalid = "SDWRSRDistInvalid.png" #TODO
+Img_SDWRSLMidDistInvalid = "SDWRSLMidDistInvalid.png" #TODO
+Img_SDWRSRMidDistInvalid = "SDWRSLMidDistInvalid.png" #TODO
+Img_EPS_Fault = "SDWRSLMidDistInvalid.png" #TODO
+
+
+Img_VCU_PCUFailSta = "VCU_PCUFailSta.png"
+Img_VCU_DrvMotorSta = "VCU_DrvMotorSta.png"
+Img_VCU_CruiseCtrlStaGreen = "VCU_DrvMotorSta.png" #TODO
+Img_VCU_CruiseCtrlStaGray = "VCU_DrvMotorSta.png" #TODO
+Img_VCU_LimpHomeSta = "VCU_LimpHomeSta.png"
+Img_VCU_MotorHighTempWrning = "VCU_MotorHighTempWrning.png"
+Img_VCU_HDCStatus = "VCU_HDCStatus.png"
+Img_TMPS_AbnmPrsrWarn = "TMPS_AbnmPrsrWarn.png"
+Img_SRS_AirbagWarningLampSts = "SRS_AirbagWarningLampSts.png"
+Img_SRS_PassengerAirbagSta_Rsvr = "SRS_PassengerAirbagSta_Rsvr.png"
+Img_AVAS_State = "AVAS_State.png"
+Img_BMS_InsulationWrningDistgsh = "BMS_InsulationWrningDistgsh.png"
+Img_BMS_ThermalrunawayWrn = "BMS_ThermalrunawayWrn.png"
+Img_BMS_BatSOC_Rpt = "BMS_BatSOC_Rpt.png"
+Img_EHB_EPB_ParkLampSta = "EHB_EPB_ParkLampSta.png"
+Img_ESC_RMIActiveSta = "ESC_RMIActiveSta.png"
+Img_ESC_HMI_WarningOnYellow = "ESC_HMI_WarningOnYellow.png"
+Img_ESC_HMI_WarningOnRed = "ESC_HMI_WarningOnRed.png"
+Img_EHB_AVHLampReq = "EHB_AVHLampReq.png"
+Img_EHB_AVHLampReqGreen = "EHB_AVHLampReqGreen.png"
+Img_EHB_AVHDispMSG = "EHB_AVHDispMSG.png" 
+Img_ESC_ABSFailed = "ESC_ABSFailed.png"
+Img_ESCFault = "ESCFault.png"
+Img_ESCOff = "ESCOff.png"
+Img_EPS_Fault = "EPS_Fault.png"
+Img_BatteryLevZero = "BatteryLevZero.png"
+Img_BatteryLevYellow = "BatteryLevYellow.png"
+Img_BatteryCharging51 = "BatteryCharging51.png"
+Img_BTTopBarNotConnected = "BTTopBarNotConnected.png"
+Img_MediaMuted = "MediaMuted.png"
+Img_PhoneMuted = "PhoneMuted.png"

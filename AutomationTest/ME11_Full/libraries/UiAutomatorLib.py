@@ -1,3 +1,4 @@
+import random
 import uiautomator2 as u2
 import os
 import time
@@ -40,6 +41,22 @@ class UiAutomatorLib:
         except Exception as e:
             print(f"停止应用失败: {e}")
 
+    
+    def text_matchs(self, re_text):
+        """
+        试图寻找text和正则表达式匹配的元素
+        
+        :param text: 正则表达式
+        """
+        # 使用正则表达式匹配文本
+        element = self.device(textMatches=re_text)  # 匹配文本
+        if element.exists:
+            print("文本匹配成功")
+            return True
+        else:
+            print("文本匹配失败")
+            return False
+
     def _wrapper_element_locator(self, locator):
         """
         解析元素定位器的格式，目前仅支持resourceId和Text
@@ -66,6 +83,15 @@ class UiAutomatorLib:
                 print(f"元素不存在: {locator}")
         except Exception as e:
             print(f"点击元素失败: {e}")
+    
+    def random_click(self):
+        """
+        """
+        x = random.randint(1, 1260)
+        y = random.randint(1, 700)
+        self.click_coordinate(x,y)
+        time.sleep (0.5)
+
 
     def click_coordinate(self, x, y):
         """
@@ -168,7 +194,7 @@ class UiAutomatorLib:
         except Exception as e:
             print(f"输入文本失败: {e}")
 
-    def wait_for_element(self, locator, timeout=3):
+    def wait_for_element(self, locator, timeout=5):
         """
         等待元素出现
         
@@ -357,9 +383,62 @@ class UiAutomatorLib:
             print(f"获取元素类名失败: {e}")
             return None
 
+    def get_seek_bar_range(self, locator):
+        """
+        获取seekbar 的range
+        
+        :param locator: 元素定位器，如resourceId或text
+        
+        :return: tuple (cur, min, max)
+        """
+        try:
+            seekbar = self._wrapper_element_locator(locator)
+            if seekbar.exists(timeout=2):
+                # 获取当前进度
+                current_progress = seekbar.info
+
+                # 获取最大值
+                max_progress = seekbar.info["max"]
+
+                # 获取最小值（通常为 0）
+                min_progress = 0
+                return (current_progress,min_progress,max_progress)
+            else:
+                print(f"元素不存在: {locator}")
+                return None
+        except Exception as e:
+            print(f"获取Seekbar range 失败: {e}")
+            return None
+        
+    def swipe_seek_bar(self, locator, direction, steps=5):  
+        """
+        swipe seek bar
+        
+        :param locator: 元素定位器，如resourceId或text
+        :param direction: "left", "right", "up", "down"
+        :param steps: 1 step =5ms
+        
+        :return: None
+        """
+        try:
+            seekbar = self._wrapper_element_locator(locator)
+            if seekbar.exists(timeout=2):
+                # # 模拟滑动操作
+                # bounds = seekbar.info["bounds"]
+                # start_x = bounds["top"] + (bounds["bottom"] - bounds["top"]) // 2
+                # start_y = bounds["left"] + 10
+                # end_x = bounds["top"] - 10
+                # end_y = start_y
+                seekbar.swipe(direction,steps)
+            else:
+                print(f"元素不存在: {locator}")
+                return None
+        except Exception as e:
+            print(f"获取元素失败: {e}")
+            return None
 
 if __name__ == "__main__":
-    pass
+    # pass
     dev = UiAutomatorLib()
 ##    slide = "com.bihu.carcontrol:id/seek_bar_charging_current"
 ##    currentvalue = "com.bihu.carcontrol:id/tv_seek_progress_charging_current"
@@ -375,5 +454,4 @@ if __name__ == "__main__":
 ##        dev.slide_seekbar_to_position(slide, 0, 10, pos)
 ##        #dev.get_element_text(currentvalue)
 
-    
-
+    print (dev.get_seek_bar_range("com.ub.settings:id/seek_key"))

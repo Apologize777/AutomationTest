@@ -16,8 +16,8 @@ Documentation     空调测试
 Suite Setup       Connect TSMaster Load DBC And Set PowerMode On
 Suite Teardown    Stop All Signals And Disconnect TSMaster
 Default Tags      AirConditioner
-Resource          resources/CommonUsed.robot
-Resource          resources/CanCommunication.robot
+Resource          ../resources/CommonUsed.robot
+Resource          ../resources/CanCommunication.robot
 
 *** Test Cases ***
 3.1 打开关闭空调
@@ -27,8 +27,6 @@ Resource          resources/CanCommunication.robot
     Sleep    1s
     Log    检查空调开关状态
     ${res}    Find Target Image    ${Img_ACSwitchOff}
-    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
-    Log    <img src=${tarimage}>    HTML
     Should Be True    ${res}
     Log    周期发送AC_ACPowerFb为0x1打开空调
     ${message}=    Generate Can Message By Signal Name    AC_ACPowerFb    1
@@ -36,8 +34,6 @@ Resource          resources/CanCommunication.robot
     Log    检查空调开关状态
     Sleep    1s
     ${res}    Find Target Image    ${Img_ACSwitchOn}
-    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
-    Log    <img src=${tarimage}>    HTML
     Should Be True    ${res}
     Log    周期发送BCM_PosLampSta为0x0关闭空调
     ${message}=    Generate Can Message By Signal Name    AC_ACPowerFb    0
@@ -45,8 +41,6 @@ Resource          resources/CanCommunication.robot
     Log    检查空调开关状态
     Sleep    1s
     ${res}    Find Target Image    ${Img_ACSwitchOff}
-    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
-    Log    <img src=${tarimage}>    HTML
     Should Be True    ${res}
     [Teardown]    Exit AC Screen and Stop Capture Logs
 
@@ -115,8 +109,6 @@ Resource          resources/CanCommunication.robot
     Log    检查前除霜开关状态
     Sleep    1s
     ${res}    Find Target Image    ${Img_DefrostOn}
-    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
-    Log    <img src=${tarimage}>    HTML
     Should Be True    ${res}
     Log    周期发送AC_ManualDefrostFb为0x0
     ${message}=    Generate Can Message By Signal Name    AC_ManualDefrostFb    0    AC_ACPowerFb    1
@@ -124,8 +116,6 @@ Resource          resources/CanCommunication.robot
     Log    检查前除霜开关状态
     Sleep    1s
     ${res}    Find Target Image    ${Img_DefrostOff}
-    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
-    Log    <img src=${tarimage}>    HTML
     Should Be True    ${res}
     [Teardown]    Exit AC Screen and Stop Capture Logs
 
@@ -177,8 +167,6 @@ Resource          resources/CanCommunication.robot
     Log    检查吹风模式状态
     Sleep    1s
     ${res}    Find Target Image    ${Img_ACBlowModeOff}
-    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
-    Log    <img src=${tarimage}>    HTML
     Should Be True    ${res}
     [Teardown]    Exit AC Screen and Stop Capture Logs
 
@@ -188,8 +176,6 @@ Resource          resources/CanCommunication.robot
     Click Element    ${Btn_ACBlowIconResId}
     Sleep    1s
     ${res}    Find Target Image    ${Img_FreshAirModeOff}
-    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
-    Log    <img src=${tarimage}>    HTML
     Should Be True    ${res}
     Log    周期发送AC_AirInletModeSta为0x1
     ${message}=    Generate Can Message By Signal Name    AC_AirInletModeSta    1    AC_ACPowerFb    1
@@ -197,8 +183,6 @@ Resource          resources/CanCommunication.robot
     Log    检查内外循环状态
     Sleep    1s
     ${res}    Find Target Image    ${Img_RecirculModeOn}
-    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
-    Log    <img src=${tarimage}>    HTML
     Should Be True    ${res}
     Log    周期发送AC_AirInletModeSta为0x2
     ${message}=    Generate Can Message By Signal Name    AC_AirInletModeSta    2    AC_ACPowerFb    1
@@ -206,8 +190,6 @@ Resource          resources/CanCommunication.robot
     Log    检查内外循环状态
     Sleep    1s
     ${res}    Find Target Image    ${Img_FreshAirModeOn}
-    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
-    Log    <img src=${tarimage}>    HTML
     Should Be True    ${res}
     [Teardown]    Exit AC Screen and Stop Capture Logs
 
@@ -222,8 +204,6 @@ Resource          resources/CanCommunication.robot
     Log    检查空调工作模式状态
     Sleep    1s
     ${res}    Find Target Image    ${Img_ACComfortModeOn}
-    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
-    Log    <img src=${tarimage}>    HTML
     Should Be True    ${res}
     Log    周期发送AC_HybridEcoModeSta为0x2
     ${message}=    Generate Can Message By Signal Name    AC_HybridEcoModeSta    2    AC_ACPowerFb    1
@@ -231,8 +211,6 @@ Resource          resources/CanCommunication.robot
     Log    检查空调工作模式状态
     Sleep    1s
     ${res}    Find Target Image    ${Img_ACSaveModeOn}
-    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
-    Log    <img src=${tarimage}>    HTML
     Should Be True    ${res}
     Log    周期发送AC_HybridEcoModeSta为0x3
     ${message}=    Generate Can Message By Signal Name    AC_HybridEcoModeSta    3    AC_ACPowerFb    1
@@ -240,7 +218,5 @@ Resource          resources/CanCommunication.robot
     Log    检查空调工作模式状态
     Sleep    1s
     ${res}    Find Target Image    ${Img_ACVentModeOn}
-    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
-    Log    <img src=${tarimage}>    HTML
     Should Be True    ${res}
     [Teardown]    Exit AC Screen and Stop Capture Logs

@@ -21,7 +21,7 @@ class TSMasterController:
         r = tsapp_enumerate_hw_devices(ACount)
         return r, ACount
 
-    def connect_tsmaster(self, canfd: bool=True):
+    def connect_tsmaster(self, canfd: bool=True, can_channel_count: int = 1):
         """
         连接TSmaster CAN控制器
         在TSMaster管理界面配置好，代码中不做配置
@@ -38,10 +38,10 @@ class TSMasterController:
             raise Exception("未发现已连接的TSMaster设备")
         else:
             # 设置can通道数（1路）
-            if (tsapp_set_can_channel_count(1) == 0):
+            if (tsapp_set_can_channel_count(can_channel_count) == 0):
                 print("CAN通道设置成功")
             else:
-                print("CAN通道设置失败", tsapp_set_can_channel_count(1))
+                print("CAN通道设置失败", tsapp_set_can_channel_count(can_channel_count))
 
 ##            # 硬件通道映射至软件通道，一共9个参数，分别代表如下：
 ##            # 第1个：AppName应用程序名称
@@ -308,8 +308,8 @@ class TSMasterController:
 
 
 if __name__ == "__main__":
-    pass
-##    can_controller = TSMasterController()
+    can_controller = TSMasterController()
+    can_controller.stop_tsmaster_cyclic_can_message()
 ##    Txt_WiprIntlTimeLv2 = "com.bihu.carcontrol:id/tv_wiper_3"
 ##    
 ##    try:
