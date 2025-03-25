@@ -84,6 +84,34 @@ class UiAutomatorLib:
         except Exception as e:
             print(f"点击元素失败: {e}")
     
+    def click_element_by_xpath(self, locator):
+        """
+        查找元素并点击
+        
+        :param locator: 元素定位器，如resourceId或text
+        """
+        try:
+            self.device.xpath(locator).click()
+            print(f"成功点击元素: {locator}")
+        except Exception as e:
+            print(f"点击元素失败: {e}")
+    
+    
+    def get_element_text_by_xpath(self, locator):
+        """
+        find xpath locator and get correspond text
+        
+        :param locator: 元素定位器，xpath
+        """
+        try:
+            txt = self.device.xpath(locator).get_text()
+            print(f"get xpath: {locator} succeed!")
+            return  txt
+        except Exception as e:
+            print(f"Fail to get text by xpath: {e}")
+    
+
+
     def random_click(self):
         """
         """
@@ -436,6 +464,48 @@ class UiAutomatorLib:
         except Exception as e:
             print(f"获取元素失败: {e}")
             return None
+    
+    def is_element_clickable(self, locator):
+        """
+        判断元素是否存在
+        
+        :param locator: 元素定位器，如resourceId或text
+        
+        :return: True if clickable else False
+        """
+        try:
+            element = self._wrapper_element_locator(locator)
+            if element.exists(timeout=2): #在2s内出现
+                element_info = element.info
+                clickable = element_info['clickable']
+                if clickable == True:
+                    return True
+                else:
+                    return False
+            else:
+                print(f"元素不存在: {locator}")
+                return False
+        except Exception as e:
+            print(f"Failed to geet element 'CLICKABLE' attribute: {e}")
+            return False
+    
+    def dail_given_number (self, s):
+        """
+        dial by number list 
+        
+        :param s: number list (str)
+        
+        :return: 
+        """
+        numbers = [str(i) for i in range(1, 10)]
+        words = ["one", "two", "three", "four", "five", 
+                "six", "seven", "eight", "nine"]
+        number_words = dict(zip(numbers, words))
+        for i in s:
+            locator = f"com.jh.btphone:id/{number_words[i]}"
+            self.click_element(locator=locator) 
+            time.sleep (0.5)
+            
 
 if __name__ == "__main__":
     # pass
@@ -454,4 +524,4 @@ if __name__ == "__main__":
 ##        dev.slide_seekbar_to_position(slide, 0, 10, pos)
 ##        #dev.get_element_text(currentvalue)
 
-    print (dev.get_seek_bar_range("com.ub.settings:id/seek_key"))
+    print (dev.get_element_text_by_xpath('(//*[@resource-id="com.jh.btphone:id/tv_name"])[1]'))

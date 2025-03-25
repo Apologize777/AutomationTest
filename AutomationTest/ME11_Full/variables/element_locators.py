@@ -36,8 +36,8 @@ Btn_CancelResId = "com.bihu.carcontrol:id/tv_cancel"
 Btn_NormalModeResId = "com.bihu.carcontrol:id/tv_normal_mode"
 Btn_MaintainModeResId = "com.bihu.carcontrol:id/tv_maintain_mode"
 Btn_TrailerModeResId = "com.bihu.carcontrol:id/tv_trailer_mode"
-
-
+Btn_BTPhoneCloseId = "com.jh.btphone:id/iv_close"
+Btn_SettingsCloseId = "com.ub.settings:id/iv_exit"
 
 # 如下几个等级设置变量需要拼接最后的数字
 Btn_WiprIntlTimeLvResId = "com.bihu.carcontrol:id/tv_wiper_"
@@ -166,7 +166,6 @@ Img_AffirmId = "com.ub.settings:id/tv_add"
 
 
 Img_PDCLogoResId = "com.gecko.car.dvr:id/iv_pdc_logo"
-Img_BuletoothId = "com.ub.settings:id/img_bluetooth"
 
 #Launcher&SysUI
 Img_CarIconId = "com.android.car.carlauncher:id/car_icon"
@@ -196,6 +195,53 @@ Img_BTTopBarId = "com.android.systemui:id/iv_bluetooth"
 #Blink
 BLK_ESCFault = "com.android.systemui:id/iv_esc"
 
+#BT Phone
+Txt_BTPhoneNoteConnectedId = "com.jh.btphone:id/tv_unconnect"  #通话协议未连接，
+Txt_BTPhoneConnectNowId = "com.jh.btphone:id/btn_connect_now"  #立即连接
+Txt_BTPhoneCallLogId = "com.jh.btphone:id/rb_call_log"  #通话记录
+Txt_BTPhoneContactsId = "com.jh.btphone:id/rb_contacts"  #通讯录
+Txt_BTPhoneDialPadId = "com.jh.btphone:id/rb_dialer"  #拨号盘
+Txt_BTPhoneDialPadStarId = "com.jh.btphone:id/star"
+
+DialPadList = ["one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "star", "zero", "pound"]
+DialPadListId = [f"com.jh.btphone:id/{x}" for x in DialPadList]
+Item10086 = ["one", "zero", "zero", "eight", "six"]
+Item114 = ["one", "one", "four"]
+List10086 = [f"com.jh.btphone:id/{x}" for x in Item10086]
+List114 = [f"com.jh.btphone:id/{x}" for x in Item114]
+Img_BTPhoneDialConfirmId = "com.jh.btphone:id/iv_call"
+Img_BTPhoneDialDisplayId = "com.jh.btphone:id/tv_dispaly"  #拨号内容
+Img_BTPhoneDialDelId = "com.jh.btphone:id/iv_delete"  #拨号内容
+Cord_BTPhoneHangup = [1082, 46]  #hangup
+Cord_BTPhoneFullScreen = [1000, 49]  #Full screen BT PHONE
+Txt_BTPhoneCallingNumberId = "com.jh.btphone:id/tv_name_one"  #拨号内容
+Img_BTPhoneCallingMuteId = "com.jh.btphone:id/iv_mic_mute"  #img mute phone call  BTPhoneCallingMuted  BTPhoneCallingUnMuted
+Img_BTPhoneCallingSwitchId = "com.jh.btphone:id/iv_switch"  #img switch phone call between car and phone  BTPhoneCallingSwitchtoPhone  BTPhoneCallingSwitchtoCar
+Img_BTPhoneCallingBacktoDailId = "com.jh.btphone:id/iv_dialer"  # back to dail view  BTPhoneCallingBacktoDail
+Img_BTPhoneCallingNewcallId = "com.jh.btphone:id/iv_add_call"  # add new call
+Img_BTPhoneCallingHanUpId = "com.jh.btphone:id/ll_btn_single"  # full screen hangup
+Img_BTPhoneCallLogsId = "com.jh.btphone:id/rb_call_log"  # callLogs
+Img_BTPhoneCallLogsMissingId = "com.jh.btphone:id/rb_call_loss"  # Missing call
+Img_BTPhoneCallingMinimizeId = "com.jh.btphone:id/iv_minimize"  # close bt-call full screen
+Img_BTPhoneThirdCallAvaterOneId = "com.jh.btphone:id/iv_avater_one"  # ThirdCallCallOne
+Img_BTPhoneThirdCallAvaterTwoId = "com.jh.btphone:id/iv_avater_two"  # ThirdCallCallTWo
+Img_BTPhoneThirdCallHangupId = "com.jh.btphone:id/ll_btn_double"  # ThirdCallCallTWo
+Img_BTPhoneCallHangupId = "com.jh.btphone:id/ll_btn_single"  # Call ONE HANGUP
+Txt_FirstCallRecord = '(//*[@resource-id="com.jh.btphone:id/tv_name"])[1]'
+TxtEditor_ContactSearchBox = 'com.jh.btphone:id/et_search'
+TxtEditor_ContactInputArea = 'android:id/inputArea'
+	
+
+
+#Music
+Txt_MusicUSBTabId = "com.bihu.bhmusic:id/rb_usb_music"  #USB音乐
+Txt_MusicBTMusicTabId = "com.bihu.bhmusic:id/rb_bt_music"  #蓝牙音乐
+Txt_MusicBTSetId = "com.bihu.bhmusic:id/tv_bluetooth_set"  #蓝牙设置
+Txt_MusicBTConnectNewDevId = "com.bihu.bhmusic:id/tv_connect_new_bt_btn"  #连接新设备
+Txt_SystemSettingsBTForgetId = "com.ub.settings:id/tvRemove"  #忽略此设备
+Txt_MusicBTNOPairedDev = "com.ub.settings:id/tvRemove"  #您的系统还未连接过设备，点击连接设备
+Txt_MusicBTPairNewDevId = "com.bihu.bhmusic:id/tv_connect_bt_btn1"  #连接设备
+	
 
 '''文本'''
 Txt_SysSettings = "系统设置"
@@ -221,10 +267,13 @@ Txt_SystemSettingsSOCVersion = "com.ub.settings:id/t_soc_version"
 Txt_SystemSettingsVIN = "com.ub.settings:id/tv_vin_value"
 Txt_SystemSettingsICCID = "com.ub.settings:id/tv_iccid_value"
 Txt_SystemSettingsSysReboot = "com.ub.settings:id/tvTitle"
-Txt_SystemSettingsSysRebootCancel = "com.ub.settings:id/tv_cancle"
+Txt_SystemSettingsCancel = "com.ub.settings:id/tv_cancle"
 
 Txt_SystemSettingsTimeFormat12 = "12小时制"
 Txt_SystemSettingsTimeFormat24 = "24小时制"
+Txt_MusicBTSwitchOFF = "蓝牙未开启"
+Txt_MusicBTNotConnected = "蓝牙未连接"
+
 	
 
 

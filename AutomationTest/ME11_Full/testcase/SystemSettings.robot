@@ -1,6 +1,6 @@
 *** Keywords ***
 Stop Capture Logs and Back To Home
-    Log    退出车辆控制页面
+    Log    停止记录日志并返回桌面
     Stop Logcat
     Back To Home
 
@@ -381,10 +381,10 @@ Resource          ../resources/CommonUsed.robot
     END
     Sleep    3s
     Log    蓝牙开机3秒内需要100%重连成功
-    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
-    Log    <img src=${tarimage}>    HTML
     ${res}=    Is Element Exist    ${Txt_DevcieMgmt}
     IF    ${res}==${False}
+        ${srcimage}    Take Screenshot    ${ScreenshotPath}
+        Log    <img src=${srcimage} heigth=80% width=80%>    HTML
         Log    关闭蓝牙
         Click Element    ${Swt_BtResId}
         Fail    没有连接过的蓝牙设备
@@ -487,7 +487,7 @@ Resource          ../resources/CommonUsed.robot
     Log    点击系统
     Click Element    ${Txt_SysSettingsSys}
     Sleep    0.5s
-    Log     swipe down to ensure BT switch button appear
+    Log     swipe up to ensure reboot button appear
     Swipe Coordinates    1251    500    1251    199
     Click Element    ${Img_btn_reboot}
     Sleep    0.5s
@@ -506,7 +506,7 @@ Resource          ../resources/CommonUsed.robot
     Sleep    0.5s
     ${res}=    Is Element Exist   ${Txt_SystemSettingsSysReboot}
     Should Be True    ${res}
-    Click Element    ${Txt_SystemSettingsSysRebootCancel}
+    Click Element    ${Txt_SystemSettingsCancel}
     Stop All Signals And Disconnect TSMaster
     [Teardown]    Stop Capture Logs and Back To Home
 
@@ -521,7 +521,7 @@ Resource          ../resources/CommonUsed.robot
     Log    点击系统
     Click Element    ${Txt_SysSettingsSys}
     Sleep    0.5s
-    Log     swipe down to ensure BT switch button appear
+    Log     swipe up to ensure Time format switcher appear
     Swipe Coordinates    1251    500    1251    199
     Click Element    ${Txt_SystemSettingsTimeFormat12}
     Sleep    1s

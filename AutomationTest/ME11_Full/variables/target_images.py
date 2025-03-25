@@ -188,3 +188,19 @@ Img_BatteryCharging51 = "BatteryCharging51.png"
 Img_BTTopBarNotConnected = "BTTopBarNotConnected.png"
 Img_MediaMuted = "MediaMuted.png"
 Img_PhoneMuted = "PhoneMuted.png"
+
+## BT Phone
+Img_BTCalling_10086 = "Calling_10086.png"
+Img_BTCallOngoing114 = "BTCallOngoing114.png"
+Img_BTCallOngoing10086 = "BTCallOngoing10086.png"
+Img_BTCallEnded_10086 = "BTCallEnded_10086.png"
+
+
+Img_BTPhoneCallingUnMuted = "BTPhoneCallingUnMuted.png"
+Img_BTPhoneCallingSwitch = "BTPhoneCallingSwitch.png"
+Img_BTPhoneCallingSwitchtoPhone = "BTPhoneCallingSwitchtoPhone.png"
+Img_BTPhoneCallingSwitchtoCar = "BTPhoneCallingSwitchtoCar.png"
+Img_BTPhoneCallingMuted = "BTPhoneCallingMuted.png"
+Img_BTPhoneCallingBacktoDail = "BTPhoneCallingBacktoDail.png"
+Img_BTPhoneCallingNewcall = "BTPhoneCallingNewcall.png"
+Img_BTPhoneCallingSwitchtoCar = "BTPhoneCallingSwitchtoCar.png"

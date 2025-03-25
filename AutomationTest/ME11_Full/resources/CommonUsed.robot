@@ -1,12 +1,10 @@
 *** Keywords ***
 Back To Home
     Log    检查系统是否回到主界面
-    FOR    ${i}    IN RANGE    2
-            Click Element    ${Btn_HomeResId}
-    END
+    Click Element    ${Btn_HomeResId}
 
 Open BT Settings
-    Wait For Element    ${Btn_AppResId}    timeout=10
+    Wait For Element    ${Btn_AppResId}    timeout=3
     Log    打开应用列表并进入蓝牙设置
     Click Element    ${Btn_AppResId}
     Sleep    0.5s
@@ -16,7 +14,12 @@ Open BT Settings
     Wait For Element    ${Txt_Bluetooth}    timeout=3
     Click Element    ${Txt_Bluetooth}
     Sleep    0.5s
-     
+    Log     swipe down to ensure BT switch button appear
+    Swipe Coordinates    1251    199    1251    500
+Stop Capture Logs and Back To Home
+    Log    停止记录日志并返回桌面
+    Stop Logcat
+    Back To Home
 Open Music
     Wait For Element    ${Btn_AppResId}    timeout=10
     Log    打开应用列表
@@ -25,6 +28,7 @@ Open Music
     Wait For Element    ${Txt_AppListMusic}    timeout=3
     Click Coordinate    509    198
     Sleep    0.5s
+
  
 Mute Music
     SWIPE SEEK BAR    ${SeekBar_Vertical_Media}    ${seek_down}    ${5}
@@ -71,10 +75,9 @@ Find Target Image
     ${tarimage}    Catenate    SEPARATOR=    ${TarImagePath}    ${imgname}
     Set Global Variable    ${srcimage}
     Set Global Variable    ${tarimage}
-    Run Keyword And Return    Match Image    ${srcimage}    ${tarimage}    ${tolerance}
     Log    <img src=${srcimage} heigth=80% width=80%>    HTML
     Log    <img src=${tarimage}>    HTML
-
+    Run Keyword And Return    Match Image    ${srcimage}    ${tarimage}    ${tolerance}
 WAIT FOR ELEMENT APPER
     [Arguments]    ${locator}  
     ${res}=    wait for element    ${locator}
@@ -109,6 +112,11 @@ Swipe Cluster View To First Page
             Swipe Coordinates    0    563    294    563
         END
     END
+Click Coordinate New
+    [Arguments]    ${corlist}
+    ${x}=    Set Variable    ${corlist}[0]
+    ${y}=    Set Variable    ${corlist}[1]
+    Click Coordinate     ${x}    ${y}
 
 *** Settings ***
 Variables         ../variables/common.py
