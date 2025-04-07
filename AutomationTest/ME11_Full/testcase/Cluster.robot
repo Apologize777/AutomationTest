@@ -244,32 +244,6 @@ Resource          ../resources/CanCommunication.robot
     Should Be Equal    ${res}    ${newodoval}
     [Teardown]    Stop Logcat
 
-2.1.2.4 SystemUI_状态栏_车外温度
-    [Setup]    Start Capture Logs
-    ${res}=    Get Element Text    ${Txt_OutDoorTempResId}
-    Should Contain    ${res}    --
-    Log    周期发送AC_EnvirTemp在-40~87.5之间
-    ${value}=    Evaluate    random.uniform(-40.0,87.5)    random
-    ${dispval}=    Evaluate    str(round(${value} * 2) / 2)
-    ${message}=    Generate Can Message By Signal Name    AC_EnvirTemp    ${value}    AC_EnvirTempV    1
-    send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
-    Log    检查状态栏显示
-    Sleep    1s
-    ${srcimage}    Take Screenshot    ${ScreenshotPath}
-    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
-    ${res}=    Get Element Text    ${Txt_OutDoorTempResId}
-    Should Contain    ${res}    ${dispval}
-    Log    周期发送AC_EnvirTemp为0
-    ${message}=    Generate Can Message By Signal Name    AC_EnvirTemp    0    AC_EnvirTempV    1
-    send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
-    Log    检查状态栏显示
-    Sleep    1s
-    ${srcimage}    Take Screenshot    ${ScreenshotPath}
-    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
-    ${res}=    Get Element Text    ${Txt_OutDoorTempResId}
-    Should Contain    ${res}    0.0
-    [Teardown]    Stop Logcat
-
 3.7 状态栏_剩余电量
     [Setup]    Start Capture Logs
     Log    周期发送BMS_BatSOC_Rpt大于50

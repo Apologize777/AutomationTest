@@ -156,8 +156,6 @@ Library    ../libraries/UiAutomatorLib.py
     Click Element    ${Img_BTPhoneDialConfirmId}   
     Sleep    1s
     ${res}=    Find Target Image    ${Img_BTCalling_10086}
-    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
-    Log    <img src=${tarimage}>    HTML
     Should Be True    ${res}
 
     Log    enter calling full screen and check screen
@@ -255,8 +253,6 @@ Library    ../libraries/UiAutomatorLib.py
     Click Element    ${Img_BTPhoneDialConfirmId}   
     Sleep    1s
     ${res}=    Find Target Image    ${Img_BTCalling_10086}
-    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
-    Log    <img src=${tarimage}>    HTML
     Should Be True    ${res}
 
     Log    enter calling full screen and check screen
@@ -288,8 +284,6 @@ Library    ../libraries/UiAutomatorLib.py
     Click Coordinate New     ${Cord_BTPhoneHangup}
     Sleep    1s
     ${res}=    Find Target Image    ${Img_BTCallEnded_10086}
-    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
-    Log    <img src=${tarimage}>    HTML
     Should Be True    ${res}
     [Teardown]    Stop Capture Logs and Back To Home
 
@@ -314,8 +308,6 @@ Library    ../libraries/UiAutomatorLib.py
     Click Element    ${Img_BTPhoneDialConfirmId}   
     Sleep    1s
     ${res}=    Find Target Image    ${Img_BTCalling_10086}    0.92
-    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
-    Log    <img src=${tarimage}>    HTML
     Should Be True    ${res}
 
     Log    enter calling full screen and check screen
@@ -358,8 +350,6 @@ Library    ../libraries/UiAutomatorLib.py
     
     Log    check Third call
     ${res}=    Find Target Image    ${Img_BTCallOngoing114}    0.92
-    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
-    Log    <img src=${tarimage}>    HTML
     Should Be True    ${res}
 
     Log    try to end third call
@@ -368,16 +358,12 @@ Library    ../libraries/UiAutomatorLib.py
 
     Log    origional call should keep ongoing
     ${res}=    Find Target Image    ${Img_BTCallOngoing10086}    0.92
-    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
-    Log    <img src=${tarimage}>    HTML
     Should Be True    ${res}
 
     Log    try to end  origional call
     Click Coordinate New     ${Cord_BTPhoneHangup}
 
     ${res}=    Find Target Image    ${Img_BTCallEnded_10086}    0.92
-    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
-    Log    <img src=${tarimage}>    HTML
     Should Be True    ${res}
 
     [Teardown]    Stop Capture Logs and Back To Home
@@ -406,8 +392,6 @@ Library    ../libraries/UiAutomatorLib.py
     Click Element    ${Img_BTPhoneDialConfirmId}   
     Sleep    1s
     ${res}=    Find Target Image    ${Img_BTCalling_10086}    0.92
-    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
-    Log    <img src=${tarimage}>    HTML
     Should Be True    ${res}
 
     Log    enter calling full screen and check screen
@@ -515,8 +499,6 @@ Library    ../libraries/UiAutomatorLib.py
     Click Element    ${Img_BTPhoneDialConfirmId}   
     Sleep    1s
     ${res}=    Find Target Image    ${Img_BTCalling_10086}
-    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
-    Log    <img src=${tarimage}>    HTML
     Should Be True    ${res}
 
     Log    enter calling full screen and check screen
@@ -574,8 +556,6 @@ Library    ../libraries/UiAutomatorLib.py
     Click Element    ${Img_BTPhoneDialConfirmId}   
     Sleep    1s
     ${res}=    Find Target Image    ${Img_BTCalling_10086}
-    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
-    Log    <img src=${tarimage}>    HTML
     Should Be True    ${res}
 
     Log    enter calling full screen and check screen
@@ -662,8 +642,6 @@ Library    ../libraries/UiAutomatorLib.py
     Click Element    ${Img_BTPhoneDialConfirmId}   
     Sleep    1s
     ${res}=    Find Target Image    ${Img_BTCalling_10086}
-    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
-    Log    <img src=${tarimage}>    HTML
     Should Be True    ${res}
 
     Log    enter calling full screen and check screen

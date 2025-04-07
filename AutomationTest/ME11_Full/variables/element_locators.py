@@ -17,11 +17,12 @@ Btn_DisconnectBTResId = "com.ub.settings:id/tvDisConn"
 
 Btn_ACBlowIconResId = "com.android.car.carlauncher:id/iv_blow_icon"
 Btn_ACCloseResId = "com.android.car.carlauncher:id/me_btn_finish"
-
+Btn_ACAutoId = "com.android.car.carlauncher:id/tv_auto"
 Btn_CarCtrlResId = "com.android.systemui:id/btn_car_control"
 Btn_CarCtrlCloseResId = "com.bihu.carcontrol:id/iv_exit"
 Btn_SmartHighBeamResId = "com.bihu.carcontrol:id/ll_smart_high_beam"
 Btn_CLTCResId = "com.bihu.carcontrol:id/tv_cltc"
+Btn_CHTCResId = "com.bihu.carcontrol:id/tv_chtc"
 Btn_WLTPResId = "com.bihu.carcontrol:id/tv_wltp"
 Btn_ImmediateChargeResId = "com.bihu.carcontrol:id/tv_immediate_charge"
 Btn_ReserveChargeResId = "com.bihu.carcontrol:id/tv_reservation_charging"
@@ -347,10 +348,14 @@ Txt_DrivingMode = "驾驶模式"
 Txt_EnergyMgmt = "能量管理"
 Txt_EnduMileDisp = "续航里程显示"
 Txt_ReserveInfo = "预约信息"
+Txt_VehiclePowerOff = "车辆下电"
+
 Txt_Edit = "编辑"
 Txt_Save = "保存"
 Txt_SafeMantain = "安全&维护"
 Txt_ElecParkMode = "电子驻车模式"
+Txt_FixMaintainence = "维修保养"
+Txt_FixMaintainenceAlarm = "保养提醒"
 Txt_TripInfos = "行程信息"
 Txt_ResetDataTip = "是否清除历史行车数据？"
 Txt_ChargingStateDone = "充电已完成，请移除充电枪"
@@ -366,8 +371,28 @@ Txt_DevcieMgmt = "设备管理"
 # 测试用蓝牙设备（根据实际情况更新）
 Txt_TestBTDevice = "OPPO Reno10 Pro+ 5G" 
 
+#AIR CONDITIONER
+Btn_ACSeatHeatOffId = "com.android.car.carlauncher:id/rb_warm_off"
+Btn_ACSeatHeatLowId = "com.android.car.carlauncher:id/rb_warm_low"
+Btn_ACSeatHeatMidId = "com.android.car.carlauncher:id/rb_warm_medium"
+Btn_ACSeatHeatHighId = "com.android.car.carlauncher:id/rb_warm_high"
+Btn_ACSeatHeatId = [Btn_ACSeatHeatOffId,Btn_ACSeatHeatLowId,Btn_ACSeatHeatMidId,Btn_ACSeatHeatHighId]
 
+Btn_ACSeatHeatId_Value_map = {
+    Btn_ACSeatHeatOffId: 1,
+    Btn_ACSeatHeatLowId: 2,
+    Btn_ACSeatHeatMidId: 3,
+    Btn_ACSeatHeatHighId: 4,
+}
+Btn_warm_wheelId = "com.android.car.carlauncher:id/btn_warm_wheel"
 
+#VehicleSettings
+Seekbar_DrivingPwrId = "com.bihu.carcontrol:id/seek_bar_driving"
+Seekbar_RecuperatePwrId = "com.bihu.carcontrol:id/seek_bar_energy"
+Txt_DrivingPwrId = "com.bihu.carcontrol:id/tv_seek_progress_driving"
+Txt_RecuperatePwrId = "com.bihu.carcontrol:id/tv_seek_progress_energy"
+Txt_TPMSLearningId = "com.bihu.carcontrol:id/tv_tire_pressure_learning"
+Img_MaintainenceAlarmId = "com.bihu.carcontrol:id/switch_maintain_tips"
 
 
 

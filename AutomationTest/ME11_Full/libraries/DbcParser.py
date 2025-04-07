@@ -37,7 +37,7 @@ class DbcParser:
         for data in can_datas:
             # 解码 CAN 报文
             decoded_message = self.database.decode_message(frame_id, data, decode_choices=False)
-            # print(decoded_message)
+            print(decoded_message)
 
             # 获取指定信号的值
             if signal_name in decoded_message:
@@ -114,12 +114,12 @@ class DbcParser:
 
 
 if __name__ == "__main__":
-   DbcFilePath = "D:\\ME11Smoke\\dbc\\ME11.dbc"
+    DbcFilePath = "D:\\ME11Smoke\\dbc\\ME11.dbc"
 
-   dbparser = DbcParser()
-   dbparser.load_dbc(DbcFilePath)
-   print(dbparser.generate_can_message_by_signal_name("BMS_BatSOC_Rpt", 80))
-    
+    dbparser = DbcParser()
+    dbparser.load_dbc(DbcFilePath)
+    print(dbparser.generate_can_message_by_signal_name("BMS_BatSOC_Rpt", 80))
+    # dbparser.verify_signal_value_from_received_message(2FB    ${msg}    HU_VehTarSoc    ${val})
     
 
 

@@ -20,6 +20,33 @@ Resource          ../resources/CommonUsed.robot
 Resource          ../resources/CanCommunication.robot
 
 *** Test Cases ***
+2.1 空调行为-电源状态
+    [Setup]    Start Capture Logs
+    Log    从主页面打开空调页面
+    Click Element    ${Btn_ACBlowIconResId}
+    ${message}=    Generate Can Message By Signal Name    AC_ACPowerFb    1
+    send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+    Sleep    2s    
+    Log    若空调开启状态车辆电源电源模式OFF时，空调自动关闭，界面置灰显示，此时点击空调界面各个按键后提示“请启动车辆后，再操作空调”
+    ${message}=    Generate Can Message By Signal Name    BCM_SysPwrMode    0    BCM_SysPwrModeV    1
+    send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+    Sleep    2s    
+    
+    Log    检查空调开关状态
+    ${res}    Find Target Image    ${Img_ACSwitchOff}    0.92
+    Run Keyword And Continue On Failure   Should Be True    ${res}
+
+    Log    systempower ON
+    ${message}=    Generate Can Message By Signal Name    BCM_SysPwrMode    2    BCM_SysPwrModeV    1
+    send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+    Sleep    1s    
+    
+    Log    检查空调开关状态
+    Sleep    1s
+    ${res}    Find Target Image    ${Img_ACSwitchOn}
+    Should Be True    ${res}
+    [Teardown]    Exit AC Screen and Stop Capture Logs
+
 3.1 打开关闭空调
     [Setup]    Start Capture Logs
     Log    从主页面打开空调页面
@@ -98,6 +125,28 @@ Resource          ../resources/CanCommunication.robot
     Should Be True    ${res}
     [Teardown]    Exit AC Screen and Stop Capture Logs
 
+
+3.4 自动空调
+    [Setup]    Start Capture Logs
+    Log    从主页面打开空调页面
+    Click Element    ${Btn_ACBlowIconResId}
+    Sleep    1s
+    Log    周期发送AC_ACAutoFb 0x0 off
+    ${message}=    Generate Can Message By Signal Name    AC_ACAutoFb    0    AC_ACPowerFb    1
+    send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+    Log    检查Auto模式
+    Sleep    1s
+    ${res}    Find Target Image    ${Img_ACAutoOff}
+    Should Be True    ${res}
+    Log    周期发送AC_ACAutoFb 0x1 on
+    ${message}=    Generate Can Message By Signal Name    AC_ACAutoFb    1    AC_ACPowerFb    1
+    send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+    Log    检查Auto模式
+    Sleep    1s
+    ${res}    Find Target Image    ${Img_ACAutoOn}
+    Should Be True    ${res}
+    [Teardown]    Exit AC Screen and Stop Capture Logs
+
 3.5 前除霜开关
     [Setup]    Start Capture Logs
     Log    从主页面打开空调页面
@@ -151,8 +200,6 @@ Resource          ../resources/CanCommunication.robot
             ${bkgres1}    Is Element Exist    ${Bkg_BlowFaceLResId}
             ${bkgres2}    Is Element Exist    ${Bkg_BlowFaceRResId}
         END
-        Log    <img src=${srcimage} heigth=80% width=80%>    HTML
-        Log    <img src=${tarimage}>    HTML
         Should Be True    ${res}
         Should Be True    ${bkgres1}
         Should Be True    ${bkgres2}
