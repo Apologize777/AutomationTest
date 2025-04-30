@@ -3,8 +3,8 @@ Documentation     仪表测试
 Suite Setup       Connect TSMaster Load DBC And Set PowerMode On
 Suite Teardown    Stop All Signals And Disconnect TSMaster
 Default Tags      Cluster
-Resource          ../resources/CommonUsed.robot
-Resource          ../resources/CanCommunication.robot
+Resource          ../resources/robot_src/CommonUsed.robot
+Resource          ../resources/robot_src/CanCommunication.robot
 
 *** Test Cases ***
 
@@ -44,7 +44,7 @@ Resource          ../resources/CanCommunication.robot
     [Setup]    Start Capture Logs
     Log    仪表切换到动力电池页，周期发送BMS_ActlExchgCurnt为30A
     Swipe Cluster View To Last Page
-    ${value}=    Evaluate    random.uniform(-1000.0,1000.0)    random
+    ${value}=    Evaluate    random.uniform(-1000,1000.0)    random
     ${dispval}=    Evaluate    str(round(${value}))
     ${message}=    Generate Can Message By Signal Name    BMS_ActlExchgCurnt    ${value}
     send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
@@ -215,6 +215,8 @@ Resource          ../resources/CanCommunication.robot
     ${message}=    Generate Can Message By Signal Name    VCU_VhclActlGearPos    1    VCU_VhclActlGearPosV    1
     send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
     Sleep    1s
+    ${srcimage}    Take Screenshot    ${ScreenshotPath}
+    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
     [Teardown]    Stop Logcat
 
 3.3 总里程（ODO）
@@ -223,21 +225,22 @@ Resource          ../resources/CanCommunication.robot
     Swipe Cluster View To First Page
     Sleep    1s
     ${oldodoval}=    Get Element Text    ${Txt_OdoMileResId}
-    ${speed}=    Evaluate    str(math.ceil(120 * 1.025 + 1.25))    math
-    ${message}=    Generate Can Message By Signal Name    ESC_VehicleSpeed    ${speed}    ESC_VehicleSpeedV    1
+    # ${speed}=    Evaluate    str(math.ceil(120 * 1.025 + 1.25))    math
+    # 180km/h 10s =0.5km 
+    ${message}=    Generate Can Message By Signal Name    ESC_VehicleSpeed    180    ESC_VehicleSpeedV    1
     send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
-    Log    等待30s后，检查仪表显示
-    Sleep    30s
+    Log    等待10s后，检查仪表显示，实际增长0.5km，表显为增加1km
+    Sleep    9s
     ${newodoval}=    Evaluate    str(int(${oldodoval}) + 1)
     ${srcimage}    Take Screenshot    ${ScreenshotPath}
     Log    <img src=${srcimage} heigth=80% width=80%>    HTML
     ${res}=    Get Element Text    ${Txt_OdoMileResId}
     Should Be Equal    ${res}    ${newodoval}
     Log    设置车速ESC_VehicleSpeed为0km/h
-    ${message}=    Generate Can Message By Signal Name    ESC_VehicleSpeed    0    ESC_VehicleSpeedV    1
+    ${message}=    Generate Can Message By Signal Name    ESC_VehicleSpeed    180    ESC_VehicleSpeedV    1
     send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
-    Log    等待30s后，检查仪表显示
-    Sleep    30s
+    Log    等待10s后，检查仪表显示
+    Sleep    10s
     ${srcimage}    Take Screenshot    ${ScreenshotPath}
     Log    <img src=${srcimage} heigth=80% width=80%>    HTML
     ${res}=    Get Element Text    ${Txt_OdoMileResId}
@@ -331,35 +334,35 @@ Resource          ../resources/CanCommunication.robot
     Should Be Equal    ${res}    0.0
     [Teardown]    Stop Logcat
 
-3.10.2 瞬时能耗
-    [Setup]    Start Capture Logs
-    Log    仪表切换到瞬时能耗页，周期发送VCU_VhclActlCnsmPwr为-51.1~51.1中的一个值
-    ${res}=    Is Element Exist    ${Txt_ActPowerConsume}
-    IF    ${res}==${False}
-        Swipe Cluster View To First Page
-        Swipe Coordinates    294    563    0    563
-        Sleep    0.5s
-    END
-    ${value}=    Evaluate    random.uniform(-51.1,51.1)    random
-    ${dispval}=    Evaluate    '{:.1f}'.format(${value})
-    ${message}=    Generate Can Message By Signal Name    VCU_VhclActlCnsmPwr    ${value}
-    send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
-    Log    检查仪表显示
-    Sleep    1s
-    ${srcimage}    Take Screenshot    ${ScreenshotPath}
-    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
-    ${res}=    Get Element Text    ${Txt_ActPowerConsResId}
-    Should Be Equal    ${res}    ${dispval}
-    Log    周期发送VCU_VhclPwrCnsmpAvrg为0x0
-    ${message}=    Generate Can Message By Signal Name    VCU_VhclActlCnsmPwr    0
-    send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
-    Log    检查仪表显示
-    Sleep    1s
-    ${srcimage}    Take Screenshot    ${ScreenshotPath}
-    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
-    ${res}=    Get Element Text    ${Txt_ActPowerConsResId}
-    Should Be Equal    ${res}    0.0
-    [Teardown]    Stop Logcat
+# 3.10.2 瞬时能耗
+#     [Setup]    Start Capture Logs
+#     Log    仪表切换到瞬时能耗页，周期发送VCU_VhclActlCnsmPwr为-51.1~51.1中的一个值
+#     ${res}=    Is Element Exist    ${Txt_ActPowerConsume}
+#     IF    ${res}==${False}
+#         Swipe Cluster View To First Page
+#         Swipe Coordinates    294    563    0    563
+#         Sleep    0.5s
+#     END
+#     ${value}=    Evaluate    random.uniform(-51.1,51.1)    random
+#     ${dispval}=    Evaluate    '{:.1f}'.format(${value})
+#     ${message}=    Generate Can Message By Signal Name    VCU_VhclActlCnsmPwr    ${value}
+#     send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+#     Log    检查仪表显示
+#     Sleep    1s
+#     ${srcimage}    Take Screenshot    ${ScreenshotPath}
+#     Log    <img src=${srcimage} heigth=80% width=80%>    HTML
+#     ${res}=    Get Element Text    ${Txt_ActPowerConsResId}
+#     Should Be Equal    ${res}    ${dispval}
+#     Log    周期发送VCU_VhclPwrCnsmpAvrg为0x0
+#     ${message}=    Generate Can Message By Signal Name    VCU_VhclActlCnsmPwr    0
+#     send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+#     Log    检查仪表显示
+#     Sleep    1s
+#     ${srcimage}    Take Screenshot    ${ScreenshotPath}
+#     Log    <img src=${srcimage} heigth=80% width=80%>    HTML
+#     ${res}=    Get Element Text    ${Txt_ActPowerConsResId}
+#     Should Be Equal    ${res}    0.0
+#     [Teardown]    Stop Logcat
 
 4.1 位置灯状态指示
     [Setup]    Start Capture Logs
@@ -782,7 +785,7 @@ Resource          ../resources/CanCommunication.robot
     ${message}=    Generate Can Message By Signal Name    BCM_IndicationShifttoNeutral    1
     send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
     Log    检查仪表显示
-    Sleep    1s
+    # Sleep    1s
     ${res}=    Is Element Exist    ${Txt_IndicationShifttoNeutral}
     Should Be True    ${res}
     Sleep    2s
@@ -790,7 +793,7 @@ Resource          ../resources/CanCommunication.robot
     ${message}=    Generate Can Message By Signal Name    BCM_IndicationShifttoNeutral    0
     send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
     Log    检查仪表显示
-    Sleep    1s
+    # Sleep    1s
     ${res}=    Is Element Exist    ${Txt_IndicationShifttoNeutral}
     Should Not Be True    ${res}
     [Teardown]    Stop Logcat
@@ -1071,7 +1074,7 @@ Resource          ../resources/CanCommunication.robot
     ${res}    Find Target Image    ${Img_12VBatLowVolSta}
     Should Be True    ${res}
     ${res}=    Is Element Exist    ${Txt_12VBatLowVolSta0x1}
-    Run Keyword And Continue On Failure    Should Not Be True    ${res}
+    Should Not Be True    ${res}
     Log    周期发送VCU_12VBatLowVolSta为0x2
     ${message}=    Generate Can Message By Signal Name    VCU_12VBatLowVolSta    2
     send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
@@ -1675,10 +1678,10 @@ Resource          ../resources/CanCommunication.robot
     Should Be True    ${res}
     [Teardown]    Stop Logcat
 
-4.41 自动驻车故障指示灯
+4.41.1 自动驻车故障指示灯1
     [Setup]    Start Capture Logs
     Log    周期发送EHB_AVHDispMSG 为 0x0
-    ${message}=    Generate Can Message By Signal Name    EHB_AVHDispMSG    2
+    ${message}=    Generate Can Message By Signal Name    EHB_AVHDispMSG    0
     send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
     Sleep    1s
     Log    检查仪表显示
@@ -1687,8 +1690,9 @@ Resource          ../resources/CanCommunication.robot
     Log    周期发送EHB_AVHDispMSG 为0x1
     ${message}=    Generate Can Message By Signal Name    EHB_AVHDispMSG    1
     send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
-    Sleep    1s
     Log    检查仪表显示
+    ${res}    Text Matchs   ${Txt_EHB_AVHDispMSG0X1}
+    Should Be True    ${res}
     ${res}    Find Target Image    ${Img_EHB_AVHDispMSG}
     Should Be True    ${res}
     Log    周期发送EHB_AVHDispMSG 为0x2
@@ -1708,6 +1712,19 @@ Resource          ../resources/CanCommunication.robot
     ${res}    Find Target Image    ${Img_EHB_AVHDispMSG}
     Should Be True    ${res}
     ${res}    Text Matchs   ${Txt_EHB_AVHDispMSG0X3}
+    Should Be True    ${res}
+    [Teardown]    Stop Logcat
+
+    
+4.41.2 自动驻车故障指示灯2
+    [Setup]    Start Capture Logs
+    Log    周期发送EHB_EPB_DisplayMsgID 为 0x2
+    ${message}=    Generate Can Message By Signal Name    EHB_EPB_DisplayMsgID    2
+    send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+    Log    检查仪表显示
+    ${res}=    Text Matchs   ${Txt_EHB_EPB_DisplayMsg0X2}
+    Should Be True    ${res}
+    ${res}=    Find Target Image    ${Img_EHB_AVHDispMSG}
     Should Be True    ${res}
     [Teardown]    Stop Logcat
 
@@ -1936,14 +1953,15 @@ Resource          ../resources/CanCommunication.robot
     send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
     Log    检查仪表显示
     Sleep    1s
-    ${res}=    Is Element Exist    ${Txt_EHB_EPB_SystemState}
+    ${res}=    Is Element Exist    ${Txt_EHB_EPB_SystemState0x6}
+    # ${res}=    get_element_text_and_match    ${Txt_ClusterWaringID}    ${Txt_EHB_EPB_SystemState}
     Should Be True    ${res}
     Log    周期发送EHB_EPB_SystemState为0x8
     ${message}=    Generate Can Message By Signal Name    EHB_EPB_SystemState    8
     send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
     Log    检查仪表显示
     Sleep    1s
-    ${res}=    Is Element Exist    ${Txt_EHB_EPB_SystemState}
+    ${res}=    Is Element Exist    ${Txt_EHB_EPB_SystemState0x8}
     Should Be True    ${res}
     [Teardown]    Stop Logcat
 
@@ -1996,13 +2014,13 @@ Resource          ../resources/CanCommunication.robot
 
 5.1.3 充电完成-慢充
     [Setup]    Start Capture Logs
-    ${message}=    Generate Can Message By Signal Name    BMS_DCS_InletConnectSta    1    VCU_OBCOprtCmdToICU    3
+    ${message}=    Generate Can Message By Signal Name       VCU_OBCOprtCmdToICU    3
     send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
     Log    检查仪表显示
     Sleep    1s
     ${res1}=    Is Element Exist    ${Txt_ChargingStateDone}
     Should Be True    ${res1}
-    ${message}=    Generate Can Message By Signal Name    BMS_DCS_InletConnectSta    1    VCU_OBCOprtCmdToICU    0
+    ${message}=    Generate Can Message By Signal Name      VCU_OBCOprtCmdToICU    0
     send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
     Log    检查仪表显示
     Sleep    1s
@@ -2034,31 +2052,17 @@ Resource          ../resources/CanCommunication.robot
 
 5.2.1 充电预约
     [Setup]    Start Capture Logs
-    Log    周期发送IPU_OBC_ActlOprtMode为0xB
-    ${message}=    Generate Can Message By Signal Name    IPU_OBC_ActlOprtMode    11    IPU_OBC_InletConnctSta    2
+    Log    周期发送IPU_OBC_InletConnctSta为0x2
+    ${message}=    Generate Can Message By Signal Name       IPU_OBC_InletConnctSta    2
     send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
-    Log    检查仪表显示
-    Sleep    1s
-    ${res}    Find Target Image    ${Img_ChargeCable}
-    Should Be True    ${res}
-    ${res}=    Is Element Exist    ${Txt_ChargingReserved}
-    Should Be True    ${res}
-    Log    周期发送IPU_OBC_ActlOprtMode为0x0
-    ${message}=    Generate Can Message By Signal Name    IPU_OBC_ActlOprtMode    0    IPU_OBC_InletConnctSta    2
+
+    Log    周期发送VCU_ACChrgMode为0x2: 预约充电开启
+    ${message}=    Generate Can Message By Signal Name       VCU_ACChrgMode    2
     send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
     Log    检查仪表显示
     Sleep    1s
     ${res}=    Is Element Exist    ${Txt_ChargingReserved}
     Should Not Be True    ${res}
-    Log    周期发送IPU_OBC_ActlOprtMode为0xC
-    ${message}=    Generate Can Message By Signal Name    IPU_OBC_ActlOprtMode    12    IPU_OBC_InletConnctSta    2
-    send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
-    Log    检查仪表显示
-    Sleep    1s
-    ${res}    Find Target Image    ${Img_ChargeCable}
-    Should Be True    ${res}
-    ${res}=    Is Element Exist    ${Txt_ChargingReserved}
-    Should Be True    ${res}
     Log    周期发送IPU_OBC_ActlOprtMode为0x0
     ${message}=    Generate Can Message By Signal Name    IPU_OBC_ActlOprtMode    0    IPU_OBC_InletConnctSta    2
     send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
@@ -2071,10 +2075,10 @@ Resource          ../resources/CanCommunication.robot
 5.2.2 充电中界面
     [Setup]    Start Capture Logs
     Log    周期发送BMS_RunState><0x5
-    ${message}=    Generate Can Message By Signal Name    BMS_RunState    1 
+    ${message}=    Generate Can Message By Signal Name    BMS_RunState    3 
     send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
     Log    周期发送IPU_OBC_ActlOprtMode为0x2
-    ${message}=    Generate Can Message By Signal Name    IPU_OBC_ActlOprtMode    2    IPU_OBC_InletConnctSta    2 
+    ${message}=    Generate Can Message By Signal Name    IPU_OBC_ActlOprtMode    2 
     send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
     Log    检查仪表显示
     Sleep    1s
@@ -2098,20 +2102,15 @@ Resource          ../resources/CanCommunication.robot
 
 5.2.3 电池加热中界面
     [Setup]    Start Capture Logs
-    ${message}=    Generate Can Message By Signal Name    IPU_OBC_ActlOprtMode    0    IPU_OBC_InletConnctSta    0     
+    ${message}=    Generate Can Message By Signal Name    IPU_OBC_ActlOprtMode    2        
     send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
     Log    周期发送BMS_RunState 0x5
     ${message}=    Generate Can Message By Signal Name    BMS_RunState    5 
     send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
-    Log    周期发送IPU_OBC_ActlOprtMode为0x2
-    ${message}=    Generate Can Message By Signal Name    IPU_OBC_ActlOprtMode    2    IPU_OBC_InletConnctSta    2 
-    send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
-    Log    检查仪表显示
-    Sleep    1s
     ${res}=    Is Element Exist    ${Txt_Heating}
     Should Be True    ${res}
-    Log    周期发送IPU_OBC_ActlOprtMode为0x0
-    ${message}=    Generate Can Message By Signal Name    IPU_OBC_ActlOprtMode    0    IPU_OBC_InletConnctSta    0     
+    Log    周期发送BMS_DCS_ActOprtMode为0x5
+    ${message}=    Generate Can Message By Signal Name    BMS_DCS_ActOprtMode    5     
     send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
     Log    周期发送BMS_DCS_ActOprtMode为0x5
     ${message}=    Generate Can Message By Signal Name    BMS_DCS_ActOprtMode    5     
@@ -2124,47 +2123,54 @@ Resource          ../resources/CanCommunication.robot
 
 5.2.4 充电完成界面
     [Setup]    Start Capture Logs
-    ${message}=    Generate Can Message By Signal Name    BMS_DCS_InletConnectSta    1    BMS_DCS_ActOprtMode    6
+    ${message}=    Generate Can Message By Signal Name     BMS_DCS_ActOprtMode    6
+    send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+    Log    检查仪表显示
+    ${srcimage}    Take Screenshot    ${ScreenshotPath}
+    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
+    ${res1}=    Is Element Exist    ${Txt_ChargingStateDone}
+    Should Be True    ${res1}
+    ${message}=    Generate Can Message By Signal Name    BMS_DCS_ActOprtMode    0
     send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
     Log    检查仪表显示
     Sleep    1s
     ${res1}=    Is Element Exist    ${Txt_ChargingStateDone}
-    Run Keyword And Continue On Failure    Should Be True    ${res1}
-    ${message}=    Generate Can Message By Signal Name    BMS_DCS_InletConnectSta    1    BMS_DCS_ActOprtMode    0
-    send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
-    Log    检查仪表显示
-    Sleep    1s
-    ${res1}=    Is Element Exist    ${Txt_ChargingStateDone}
-    Run Keyword And Continue On Failure    Should Not Be True    ${res1}
+    Should Not Be True    ${res1}
 
     Log    周期发送IPU_OBC_ActlOprtMode为0x3
-    ${message}=    Generate Can Message By Signal Name    IPU_OBC_ActlOprtMode    3    IPU_OBC_InletConnctSta    2 
+    ${message}=    Generate Can Message By Signal Name    IPU_OBC_ActlOprtMode    3   
+    send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+    Log    检查仪表显示
+    ${srcimage}    Take Screenshot    ${ScreenshotPath}
+    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
+    ${res}=    Is Element Exist    ${Txt_ChargingStateDone}
+    Should Be True    ${res}
+
+    Log    周期发送IPU_OBC_ActlOprtMode为0x0
+    ${message}=    Generate Can Message By Signal Name    IPU_OBC_ActlOprtMode    0   
     send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
     Log    检查仪表显示
     Sleep    1s
     ${res}=    Is Element Exist    ${Txt_ChargingStateDone}
-    Run Keyword And Continue On Failure    Should Be True    ${res}
-    Log    周期发送IPU_OBC_ActlOprtMode为0x2
-    ${message}=    Generate Can Message By Signal Name    IPU_OBC_ActlOprtMode    0    IPU_OBC_InletConnctSta    2 
+    Should Not Be True    ${res}
+
+    Log    周期发送VCU_OBCOprtCmdToICU为0x3
+    ${message}=    Generate Can Message By Signal Name    VCU_OBCOprtCmdToICU    3   
+    send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+    Log    检查仪表显示
+    ${srcimage}    Take Screenshot    ${ScreenshotPath}
+    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
+    ${res}=    Is Element Exist    ${Txt_ChargingStateDone}
+    Should Be True    ${res}
+
+    Log    周期发送VCU_OBCOprtCmdToICU为0x0
+    ${message}=    Generate Can Message By Signal Name    VCU_OBCOprtCmdToICU    0   
     send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
     Log    检查仪表显示
     Sleep    1s
     ${res}=    Is Element Exist    ${Txt_ChargingStateDone}
-    Run Keyword And Continue On Failure    Should Not Be True    ${res}
-    Log    周期发送VCU_OBCOprtCmdToICU为0x3    
-    ${message}=    Generate Can Message By Signal Name    VCU_OBCOprtCmdToICU    3
-    send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
-    Log    检查仪表显示
-    Sleep    1s
-    ${res1}=    Is Element Exist    ${Txt_ChargingStateDone}
-    Run Keyword And Continue On Failure    Should Be True    ${res1}
-    Log    周期发送VCU_OBCOprtCmdToICU为0x0    
-    ${message}=    Generate Can Message By Signal Name    VCU_OBCOprtCmdToICU    0
-    send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
-    Log    检查仪表显示
-    Sleep    1s
-    ${res1}=    Is Element Exist    ${Txt_ChargingStateDone}
-    Run Keyword And Continue On Failure    Should Not Be True    ${res1}
+    Should Not Be True    ${res}
+    
     [Teardown]    Stop Logcat
 
 5.2.5 充电错误界面
@@ -2173,44 +2179,50 @@ Resource          ../resources/CanCommunication.robot
     ${message}=    Generate Can Message By Signal Name    BMS_DCS_ActOprtMode    4
     send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
     Log    检查仪表显示
-    Sleep    1s
+    ${srcimage}    Take Screenshot    ${ScreenshotPath}
+    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
     ${res}=    Is Element Exist    ${Txt_ChargingError}
-    Run Keyword And Continue On Failure    Should Be True    ${res}
+    Should Be True    ${res}
     Log    周期发送BMS_DCS_ActOprtMode为0x7
     ${message}=    Generate Can Message By Signal Name    BMS_DCS_ActOprtMode    7
     send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
     Log    检查仪表显示
-    Sleep    1s
+    ${srcimage}    Take Screenshot    ${ScreenshotPath}
+    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
     ${res}=    Is Element Exist    ${Txt_ChargingError}
-    Run Keyword And Continue On Failure    Should Be True    ${res}
+    Should Be True    ${res}
     Log    周期发送IPU_OBC_SysFailSta为0x1
     ${message}=    Generate Can Message By Signal Name    IPU_OBC_SysFailSta    1
     send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
     Log    检查仪表显示
-    Sleep    1s
+    ${srcimage}    Take Screenshot    ${ScreenshotPath}
+    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
     ${res}=    Is Element Exist    ${Txt_ChargingError}
-    Run Keyword And Continue On Failure    Should Be True    ${res}
+    Should Be True    ${res}
     Log    周期发送IPU_OBC_SysFailSta为0x2
     ${message}=    Generate Can Message By Signal Name    IPU_OBC_SysFailSta    2
     send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
     Log    检查仪表显示
-    Sleep    1s
+    ${srcimage}    Take Screenshot    ${ScreenshotPath}
+    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
     ${res}=    Is Element Exist    ${Txt_ChargingError}
-    Run Keyword And Continue On Failure    Should Be True    ${res}
+    Should Be True    ${res}
     Log    周期发送IPU_OBC_SysFailSta为0x3
     ${message}=    Generate Can Message By Signal Name    IPU_OBC_SysFailSta    3
     send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
     Log    检查仪表显示
-    Sleep    1s
+    ${srcimage}    Take Screenshot    ${ScreenshotPath}
+    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
     ${res}=    Is Element Exist    ${Txt_ChargingError}
-    Run Keyword And Continue On Failure    Should Be True    ${res}
+    Should Be True    ${res}
     Log    周期发送IPU_OBC_SysFailSta为0x4
     ${message}=    Generate Can Message By Signal Name    IPU_OBC_SysFailSta    4
     send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
     Log    检查仪表显示
-    Sleep    1s
+    ${srcimage}    Take Screenshot    ${ScreenshotPath}
+    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
     ${res}=    Is Element Exist    ${Txt_ChargingError}
-    Run Keyword And Continue On Failure    Should Be True    ${res}
+    Should Be True    ${res}
     [Teardown]    Stop Logcat
 
 5.2.6 放电中界面

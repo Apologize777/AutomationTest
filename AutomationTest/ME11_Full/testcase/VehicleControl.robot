@@ -32,8 +32,8 @@ Documentation     车辆控制测试
 Suite Setup       Connect TSMaster Load DBC And Set PowerMode On
 Suite Teardown    Stop All Signals And Disconnect TSMaster
 Default Tags      VehicleControl
-Resource          ../resources/CommonUsed.robot
-Resource          ../resources/CanCommunication.robot
+Resource          ../resources/robot_src/CommonUsed.robot
+Resource          ../resources/robot_src/CanCommunication.robot
 
 *** Test Cases ***
 3.1.1 灯光控制_智能远光灯开关设置

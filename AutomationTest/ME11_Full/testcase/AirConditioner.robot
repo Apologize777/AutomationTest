@@ -16,8 +16,8 @@ Documentation     空调测试
 Suite Setup       Connect TSMaster Load DBC And Set PowerMode On
 Suite Teardown    Stop All Signals And Disconnect TSMaster
 Default Tags      AirConditioner
-Resource          ../resources/CommonUsed.robot
-Resource          ../resources/CanCommunication.robot
+Resource          ../resources/robot_src/CommonUsed.robot
+Resource          ../resources/robot_src/CanCommunication.robot
 
 *** Test Cases ***
 2.1 空调行为-电源状态

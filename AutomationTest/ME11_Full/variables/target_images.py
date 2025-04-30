@@ -160,8 +160,8 @@ Img_EPS_Fault = "SDWRSLMidDistInvalid.png" #TODO
 
 Img_VCU_PCUFailSta = "VCU_PCUFailSta.png"
 Img_VCU_DrvMotorSta = "VCU_DrvMotorSta.png"
-Img_VCU_CruiseCtrlStaGreen = "VCU_DrvMotorSta.png" #TODO
-Img_VCU_CruiseCtrlStaGray = "VCU_DrvMotorSta.png" #TODO
+Img_VCU_CruiseCtrlStaGreen = "VCU_CruiseCtrlStaGreen.png" 
+Img_VCU_CruiseCtrlStaGray = "VCU_CruiseCtrlStaGray.png" 
 Img_VCU_LimpHomeSta = "VCU_LimpHomeSta.png"
 Img_VCU_MotorHighTempWrning = "VCU_MotorHighTempWrning.png"
 Img_VCU_HDCStatus = "VCU_HDCStatus.png"
@@ -216,3 +216,6 @@ Img_SteerWhlHeatStsOn = "SteerWhlHeatStsOn.png"
 Img_SysPwrModeOn = "SysPwrModeOn.png"
 Img_TPMSLearn = "TPMSLearn.png"
 
+Img_12VBattLow = "12VBattLow.png"
+Img_ReadyLamp = "ReadyLamp.png"
+Img_VCU_HDCStatus = "VCU_HDCStatus.png"

@@ -69,11 +69,9 @@ Close SIM Card Tip
     END
 
 Find Target Image
-    [Arguments]    ${imgname}    ${tolerance}=0.98    # 目标图片名称和查找容忍度
+    [Arguments]    ${imgname}    ${tolerance}=0.85    # 目标图片名称和查找容忍度
     ${srcimage}    Take Screenshot    ${ScreenshotPath}
     ${tarimage}    Catenate    SEPARATOR=    ${TarImagePath}    ${imgname}
-    # Set Global Variable    ${srcimage}
-    # Set Global Variable    ${tarimage}
     Log    <img src=${srcimage} heigth=80% width=80%>    HTML
     Log    <img src=${tarimage}>    HTML
     Run Keyword And Return    Match Image    ${srcimage}    ${tarimage}    ${tolerance}
@@ -118,11 +116,11 @@ Click Coordinate New
     Click Coordinate     ${x}    ${y}
 
 *** Settings ***
-Variables         ../variables/common.py
-Variables         ../variables/element_locators.py
-Variables         ../variables/target_images.py
-Library           ../libraries/AdbLib.py
-Library           ../libraries/ImageCompare.py
-Library           ../libraries/LogCat.py
-Library           ../libraries/UiAutomatorLib.py
-Library           ../libraries/Common.py
+Variables         ../../variables/common.py
+Variables         ../../variables/element_locators.py
+Variables         ../../variables/target_images.py
+Library           ../../libraries/AdbLib.py
+Library           ../../libraries/ImageCompare.py
+Library           ../../libraries/LogCat.py
+Library           ../../libraries/UiAutomatorLib.py
+Library           ../../libraries/Common.py

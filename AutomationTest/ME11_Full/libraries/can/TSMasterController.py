@@ -1,3 +1,5 @@
+import sys 
+sys.path.append("..") 
 from TSMasterAPI import *
 from ctypes import *
 import time
@@ -191,6 +193,18 @@ class TSMasterController:
         else:
             print(ret)
 
+        '''
+        #arg[0] ACAN
+        tsapp_transmit_can_async = dll.tsapp_transmit_can_async
+        tsapp_transmit_can_async.restype = s32
+        tsapp_transmit_can_async.argtypes = [PLIBCAN]
+
+        #arg[0] ACANFD
+        tsapp_transmit_canfd_async = dll.tsapp_transmit_canfd_async
+        tsapp_transmit_canfd_async.restype = s32
+        tsapp_transmit_canfd_async.argtypes = [PLIBCANFD]
+        '''
+    
     def stop_tsmaster_cyclic_can_message(self):
         """
         停止TSMaster循环发送的CAN消息
@@ -230,7 +244,7 @@ class TSMasterController:
             
             listcanmsg = (TLIBCAN * 500)()
             canfdsize = c_int32(500)
-            tsfifo_receive_can_msgs(listcanmsg, cansize, canchn, 1)
+            tsfifo_receive_can_msgs(listcanmsg, canfdsize, canchn, 1)
             
             return listcanmsg
     

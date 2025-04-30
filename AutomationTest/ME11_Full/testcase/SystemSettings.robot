@@ -6,8 +6,8 @@ Stop Capture Logs and Back To Home
 
 *** Settings ***
 Default Tags      SystemSettings
-Resource          ../resources/CanCommunication.robot
-Resource          ../resources/CommonUsed.robot
+Resource          ../resources/robot_src/CanCommunication.robot
+Resource          ../resources/robot_src/CommonUsed.robot
 
 *** Test Cases ***
 1.1 显示设置_自动亮度开关调节

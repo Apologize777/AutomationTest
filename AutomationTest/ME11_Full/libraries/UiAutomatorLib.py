@@ -1,4 +1,5 @@
 import random
+import re
 import uiautomator2 as u2
 import os
 import time
@@ -306,6 +307,31 @@ class UiAutomatorLib:
             print(f"获取元素文本内容失败: {e}")
             return None
 
+    def get_element_text_and_match(self, locator,target_txt):
+        """
+        获取元素的文本内容
+        
+        :param locator: 元素定位器，如resourceId或text
+        
+        :return: 元素的文本内容
+        """
+        try:
+            element = self._wrapper_element_locator(locator)
+            if element.exists(timeout=2):
+                text = element.get_text()
+                print(f"元素的文本内容: {text}")
+                if re.match(target_txt, text):
+                    return True
+                else:
+                    print(f"元素文本内容不匹配: {text} != {target_txt}")
+                    return False
+            else:
+                print(f"元素不存在: {locator}")
+                return False
+        except Exception as e:
+            print(f"获取元素文本内容失败: {e}")
+            return False
+
     def is_element_checked(self, locator):
         """
         获取元素的勾选状态
@@ -524,4 +550,5 @@ if __name__ == "__main__":
 ##        dev.slide_seekbar_to_position(slide, 0, 10, pos)
 ##        #dev.get_element_text(currentvalue)
 
-    print (dev.get_element_text_by_xpath('(//*[@resource-id="com.jh.btphone:id/tv_name"])[1]'))
+    # print (dev.get_element_text_by_xpath('(//*[@resource-id="com.jh.btphone:id/tv_name"])[1]'))
+    print (dev.get_element_text_and_match('com.android.systemui:id/tv_tips','车辆处于拖车模式\n行驶前请退出！'))

@@ -3,8 +3,8 @@ Documentation     巡航控制功能
 Suite Setup       Connect TSMaster Load DBC And Set PowerMode On
 Suite Teardown    Stop All Signals And Disconnect TSMaster
 Default Tags      ADAS
-Resource          ../resources/CommonUsed.robot
-Resource          ../resources/CanCommunication.robot
+Resource          ../resources/robot_src/CommonUsed.robot
+Resource          ../resources/robot_src/CanCommunication.robot
 
 *** Test Cases ***
 

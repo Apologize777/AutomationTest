@@ -6,7 +6,7 @@ Stop Capture Logs and Back To Home
 
 *** Settings ***
 Default Tags      SystemSettings
-Resource          ../../resources/CommonUsed.robot
+Resource          ../../resources/robot_src/CommonUsed.robot
 
 *** Test Cases ***
 BTSwitchPressure

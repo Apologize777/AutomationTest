@@ -1,8 +1,8 @@
 *** Settings ***
 Default Tags      BTMusic
-Resource          ../resources/CanCommunication.robot
-Resource          ../resources/CommonUsed.robot
-Resource          ../resources/BT_Common.robot
+Resource          ../resources/robot_src/CanCommunication.robot
+Resource          ../resources/robot_src/CommonUsed.robot
+Resource          ../resources/robot_src/BT_Common.robot
 
 *** Test Cases ***
 1.2.1 蓝牙音乐-蓝牙未开启
