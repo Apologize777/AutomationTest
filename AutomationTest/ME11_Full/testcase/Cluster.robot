@@ -3,8 +3,8 @@ Documentation     仪表测试
 Suite Setup       Connect TSMaster Load DBC And Set PowerMode On
 Suite Teardown    Stop All Signals And Disconnect TSMaster
 Default Tags      Cluster
-Resource          ../resources/robot_src/CommonUsed.robot
-Resource          ../resources/robot_src/CanCommunication.robot
+Resource          ../resources/CommonUsed.robot
+Resource          ../resources/CanCommunication.robot
 
 *** Test Cases ***
 
@@ -26,7 +26,7 @@ Resource          ../resources/robot_src/CanCommunication.robot
     Log    检查仪表显示
     Sleep    1s
     ${srcimage}    Take Screenshot    ${ScreenshotPath}
-    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
+    Log Image As Base64 With Style    ${srcimage}
     ${res}=    Get Element Text    ${Txt_VehSpeedResId}
     Should Be Equal    ${res}    ${dispval}
     Log    设置车速ESC_VehicleSpeed为200
@@ -35,7 +35,7 @@ Resource          ../resources/robot_src/CanCommunication.robot
     Log    检查仪表显示
     Sleep    1s
     ${srcimage}    Take Screenshot    ${ScreenshotPath}
-    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
+    Log Image As Base64 With Style    ${srcimage}
     ${res}=    Get Element Text    ${Txt_VehSpeedResId}
     Should Be Equal    ${res}    199
     [Teardown]    Stop Logcat
@@ -51,7 +51,7 @@ Resource          ../resources/robot_src/CanCommunication.robot
     Log    检查仪表显示
     Sleep    1s
     ${srcimage}    Take Screenshot    ${ScreenshotPath}
-    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
+    Log Image As Base64 With Style    ${srcimage}
     ${res}=    Get Element Text    ${Txt_BattCurResId}
     Should Contain    ${res}    ${dispval}
     Log    周期发送BMS_ActlExchgCurnt为0x0
@@ -60,7 +60,7 @@ Resource          ../resources/robot_src/CanCommunication.robot
     Log    检查仪表显示
     Sleep    1s
     ${srcimage}    Take Screenshot    ${ScreenshotPath}
-    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
+    Log Image As Base64 With Style    ${srcimage}
     ${res}=    Get Element Text    ${Txt_BattCurResId}
     Should Be Equal    ${res}    0A
     [Teardown]    Stop Logcat
@@ -76,7 +76,7 @@ Resource          ../resources/robot_src/CanCommunication.robot
     Log    检查仪表显示
     Sleep    1s
     ${srcimage}    Take Screenshot    ${ScreenshotPath}
-    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
+    Log Image As Base64 With Style    ${srcimage}
     ${res}=    Get Element Text    ${Txt_BattVolResId}
     Should Contain    ${res}    ${dispval}
     Log    周期发送BMS_HVBatActlVoltage为0x0
@@ -85,7 +85,7 @@ Resource          ../resources/robot_src/CanCommunication.robot
     Log    检查仪表显示
     Sleep    1s
     ${srcimage}    Take Screenshot    ${ScreenshotPath}
-    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
+    Log Image As Base64 With Style    ${srcimage}
     ${res}=    Get Element Text    ${Txt_BattVolResId}
     Should Be Equal    ${res}    0V
     [Teardown]    Stop Logcat
@@ -156,7 +156,7 @@ Resource          ../resources/robot_src/CanCommunication.robot
     Log    检查仪表显示
     Sleep    1s
     ${srcimage}    Take Screenshot    ${ScreenshotPath}
-    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
+    Log Image As Base64 With Style    ${srcimage}
     ${res}=    Get Element Text    ${Txt_ActualPowerResId}
     Should Be Equal    ${res}    ${per}
     Log    周期发送VCU_MotorActualPowerType为0x1并设置实际和后备回收功率的值
@@ -168,7 +168,7 @@ Resource          ../resources/robot_src/CanCommunication.robot
     Log    检查仪表显示
     Sleep    1s
     ${srcimage}    Take Screenshot    ${ScreenshotPath}
-    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
+    Log Image As Base64 With Style    ${srcimage}
     ${res}=    Get Element Text    ${Txt_ReservePowerResId}
     Should Be Equal    ${res}    ${per}
     [Teardown]    Stop Logcat
@@ -181,7 +181,7 @@ Resource          ../resources/robot_src/CanCommunication.robot
     Log    检查仪表显示
     Sleep    1s
     ${srcimage}    Take Screenshot    ${ScreenshotPath}
-    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
+    Log Image As Base64 With Style    ${srcimage}
     ${res}=    Get Element Text    ${Txt_GearPosResId}
     Should Be Equal    ${res}    P
     Log    周期发送VCU_VhclActlGearPos为0x1
@@ -190,7 +190,7 @@ Resource          ../resources/robot_src/CanCommunication.robot
     Log    检查仪表显示
     Sleep    1s
     ${srcimage}    Take Screenshot    ${ScreenshotPath}
-    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
+    Log Image As Base64 With Style    ${srcimage}
     ${res}=    Get Element Text    ${Txt_GearPosResId}
     Should Be Equal    ${res}    N
     Log    周期发送VCU_VhclActlGearPos为0x2
@@ -199,7 +199,7 @@ Resource          ../resources/robot_src/CanCommunication.robot
     Log    检查仪表显示
     Sleep    1s
     ${srcimage}    Take Screenshot    ${ScreenshotPath}
-    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
+    Log Image As Base64 With Style    ${srcimage}
     ${res}=    Get Element Text    ${Txt_GearPosResId}
     Should Be Equal    ${res}    D
     Log    周期发送VCU_VhclActlGearPos为0x3
@@ -208,7 +208,7 @@ Resource          ../resources/robot_src/CanCommunication.robot
     Log    检查仪表显示
     Sleep    1s
     ${srcimage}    Take Screenshot    ${ScreenshotPath}
-    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
+    Log Image As Base64 With Style    ${srcimage}
     ${res}=    Get Element Text    ${Txt_GearPosResId}
     Should Be Equal    ${res}    R
     Log    周期发送VCU_VhclActlGearPos为0x1
@@ -216,7 +216,7 @@ Resource          ../resources/robot_src/CanCommunication.robot
     send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
     Sleep    1s
     ${srcimage}    Take Screenshot    ${ScreenshotPath}
-    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
+    Log Image As Base64 With Style    ${srcimage}
     [Teardown]    Stop Logcat
 
 3.3 总里程（ODO）
@@ -233,7 +233,7 @@ Resource          ../resources/robot_src/CanCommunication.robot
     Sleep    9s
     ${newodoval}=    Evaluate    str(int(${oldodoval}) + 1)
     ${srcimage}    Take Screenshot    ${ScreenshotPath}
-    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
+    Log Image As Base64 With Style    ${srcimage}
     ${res}=    Get Element Text    ${Txt_OdoMileResId}
     Should Be Equal    ${res}    ${newodoval}
     Log    设置车速ESC_VehicleSpeed为0km/h
@@ -242,7 +242,7 @@ Resource          ../resources/robot_src/CanCommunication.robot
     Log    等待10s后，检查仪表显示
     Sleep    10s
     ${srcimage}    Take Screenshot    ${ScreenshotPath}
-    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
+    Log Image As Base64 With Style    ${srcimage}
     ${res}=    Get Element Text    ${Txt_OdoMileResId}
     Should Be Equal    ${res}    ${newodoval}
     [Teardown]    Stop Logcat
@@ -294,7 +294,7 @@ Resource          ../resources/robot_src/CanCommunication.robot
     Log    检查状态栏显示
     Sleep    1s
     ${srcimage}    Take Screenshot    ${ScreenshotPath}
-    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
+    Log Image As Base64 With Style    ${srcimage}
     ${res}=    Get Element Text    ${Txt_StatusMilResId}
     Should Be Equal    ${res}    ${disval}
     Log    周期发送VCU_DrvRangeDistEst为0
@@ -303,7 +303,7 @@ Resource          ../resources/robot_src/CanCommunication.robot
     Log    检查状态栏显示
     Sleep    1s
     ${srcimage}    Take Screenshot    ${ScreenshotPath}
-    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
+    Log Image As Base64 With Style    ${srcimage}
     ${res}=    Get Element Text    ${Txt_StatusMilResId}
     Should Be Equal    ${res}    0
     [Teardown]    Stop Logcat
@@ -320,7 +320,7 @@ Resource          ../resources/robot_src/CanCommunication.robot
     Log    检查仪表显示
     Sleep    1s
     ${srcimage}    Take Screenshot    ${ScreenshotPath}
-    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
+    Log Image As Base64 With Style    ${srcimage}
     ${res}=    Get Element Text    ${Txt_AvgPowerConsResId}
     Should Be Equal    ${res}    ${dispval}
     Log    周期发送VCU_VhclPwrCnsmpAvrg为0x0
@@ -329,7 +329,7 @@ Resource          ../resources/robot_src/CanCommunication.robot
     Log    检查仪表显示
     Sleep    1s
     ${srcimage}    Take Screenshot    ${ScreenshotPath}
-    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
+    Log Image As Base64 With Style    ${srcimage}
     ${res}=    Get Element Text    ${Txt_AvgPowerConsResId}
     Should Be Equal    ${res}    0.0
     [Teardown]    Stop Logcat
@@ -350,7 +350,7 @@ Resource          ../resources/robot_src/CanCommunication.robot
 #     Log    检查仪表显示
 #     Sleep    1s
 #     ${srcimage}    Take Screenshot    ${ScreenshotPath}
-#     Log    <img src=${srcimage} heigth=80% width=80%>    HTML
+#     Log Image As Base64 With Style    ${srcimage}
 #     ${res}=    Get Element Text    ${Txt_ActPowerConsResId}
 #     Should Be Equal    ${res}    ${dispval}
 #     Log    周期发送VCU_VhclPwrCnsmpAvrg为0x0
@@ -359,7 +359,7 @@ Resource          ../resources/robot_src/CanCommunication.robot
 #     Log    检查仪表显示
 #     Sleep    1s
 #     ${srcimage}    Take Screenshot    ${ScreenshotPath}
-#     Log    <img src=${srcimage} heigth=80% width=80%>    HTML
+#     Log Image As Base64 With Style    ${srcimage}
 #     ${res}=    Get Element Text    ${Txt_ActPowerConsResId}
 #     Should Be Equal    ${res}    0.0
 #     [Teardown]    Stop Logcat
@@ -897,7 +897,7 @@ Resource          ../resources/robot_src/CanCommunication.robot
     Log    检查仪表显示
     Sleep    1s
     ${srcimage}    Take Screenshot    ${ScreenshotPath}
-    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
+    Log Image As Base64 With Style    ${srcimage}
     ${res}=    Is Element Exist    ${Txt_AvaluebleKeyInCar}
     Should Be True    ${res}
     Log    周期发送BCM_AvaluebleKeyInCar为0x0
@@ -917,7 +917,7 @@ Resource          ../resources/robot_src/CanCommunication.robot
     Sleep    1s
     Log    检查仪表显示
     ${srcimage}    Take Screenshot    ${ScreenshotPath}
-    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
+    Log Image As Base64 With Style    ${srcimage}
     ${res}=    Is Element Exist    ${Txt_Pas_wdw_Init}
     Should Be True    ${res}
     Sleep    3s
@@ -937,7 +937,7 @@ Resource          ../resources/robot_src/CanCommunication.robot
     Sleep    1s
     Log    检查仪表显示
     ${srcimage}    Take Screenshot    ${ScreenshotPath}
-    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
+    Log Image As Base64 With Style    ${srcimage}
     ${res}=    Is Element Exist    ${Txt_VCU_InfoDisp0x1}
     Should Be True    ${res}
     Log    周期发送VCU_InfoDisp为0x2
@@ -946,7 +946,7 @@ Resource          ../resources/robot_src/CanCommunication.robot
     Sleep    1s
     Log    检查仪表显示
     ${srcimage}    Take Screenshot    ${ScreenshotPath}
-    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
+    Log Image As Base64 With Style    ${srcimage}
     ${res}=    Is Element Exist    ${Txt_VCU_InfoDisp0x2}
     Should Be True    ${res}
     Log    周期发送VCU_InfoDisp为0x3
@@ -955,7 +955,7 @@ Resource          ../resources/robot_src/CanCommunication.robot
     Sleep    1s
     Log    检查仪表显示
     ${srcimage}    Take Screenshot    ${ScreenshotPath}
-    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
+    Log Image As Base64 With Style    ${srcimage}
     ${res}=    Is Element Exist    ${Txt_VCU_InfoDisp0x3}
     Should Be True    ${res}
     Log    周期发送VCU_InfoDisp为0x4
@@ -964,7 +964,7 @@ Resource          ../resources/robot_src/CanCommunication.robot
     Sleep    1s
     Log    检查仪表显示
     ${srcimage}    Take Screenshot    ${ScreenshotPath}
-    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
+    Log Image As Base64 With Style    ${srcimage}
     ${res}=    Is Element Exist    ${Txt_VCU_InfoDisp0x4}
     Should Be True    ${res}
     Log    周期发送VCU_InfoDisp为0x5
@@ -973,7 +973,7 @@ Resource          ../resources/robot_src/CanCommunication.robot
     Sleep    1s
     Log    检查仪表显示
     ${srcimage}    Take Screenshot    ${ScreenshotPath}
-    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
+    Log Image As Base64 With Style    ${srcimage}
     ${res}=    Is Element Exist    ${Txt_VCU_InfoDisp0x5}
     Should Be True    ${res}
     Log    周期发送VCU_InfoDisp为0x6
@@ -982,7 +982,7 @@ Resource          ../resources/robot_src/CanCommunication.robot
     Sleep    1s
     Log    检查仪表显示
     ${srcimage}    Take Screenshot    ${ScreenshotPath}
-    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
+    Log Image As Base64 With Style    ${srcimage}
     ${res}=    Is Element Exist    ${Txt_VCU_InfoDisp0x6}
     Should Be True    ${res}
     # Log    周期发送VCU_InfoDisp为0x7
@@ -998,7 +998,7 @@ Resource          ../resources/robot_src/CanCommunication.robot
     Sleep    1s
     Log    检查仪表显示
     ${srcimage}    Take Screenshot    ${ScreenshotPath}
-    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
+    Log Image As Base64 With Style    ${srcimage}
     ${res}=    Is Element Exist    ${Txt_VCU_InfoDisp0x8}
     Should Be True    ${res}
     Log    周期发送VCU_InfoDisp为0x9
@@ -1007,7 +1007,7 @@ Resource          ../resources/robot_src/CanCommunication.robot
     Sleep    1s
     Log    检查仪表显示
     ${srcimage}    Take Screenshot    ${ScreenshotPath}
-    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
+    Log Image As Base64 With Style    ${srcimage}
     ${res}=    Is Element Exist    ${Txt_VCU_InfoDisp0x9}
     Should Be True    ${res}
     Log    周期发送VCU_InfoDisp为0xA
@@ -1016,7 +1016,7 @@ Resource          ../resources/robot_src/CanCommunication.robot
     Sleep    1s
     Log    检查仪表显示
     ${srcimage}    Take Screenshot    ${ScreenshotPath}
-    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
+    Log Image As Base64 With Style    ${srcimage}
     ${res}=    Is Element Exist    ${Txt_VCU_InfoDisp0xA}
     Should Be True    ${res}
     Log    周期发送VCU_InfoDisp为0xB
@@ -1025,7 +1025,7 @@ Resource          ../resources/robot_src/CanCommunication.robot
     Sleep    1s
     Log    检查仪表显示
     ${srcimage}    Take Screenshot    ${ScreenshotPath}
-    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
+    Log Image As Base64 With Style    ${srcimage}
     ${res}=    Is Element Exist    ${Txt_VCU_InfoDisp0xB}
     Should Be True    ${res}
     # Log    周期发送VCU_InfoDisp为0xc
@@ -1041,7 +1041,7 @@ Resource          ../resources/robot_src/CanCommunication.robot
     Sleep    1s
     Log    检查仪表显示
     ${srcimage}    Take Screenshot    ${ScreenshotPath}
-    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
+    Log Image As Base64 With Style    ${srcimage}
     ${res}=    Is Element Exist    ${Txt_VCU_InfoDisp0xD}
     Should Be True    ${res}
     Log    周期发送VCU_InfoDisp为0xE
@@ -1050,7 +1050,7 @@ Resource          ../resources/robot_src/CanCommunication.robot
     Sleep    1s
     Log    检查仪表显示
     ${srcimage}    Take Screenshot    ${ScreenshotPath}
-    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
+    Log Image As Base64 With Style    ${srcimage}
     ${res}=    Is Element Exist    ${Txt_VCU_InfoDisp0xE}
     Should Be True    ${res}
     Log    周期发送VCU_InfoDisp为0xF
@@ -1059,7 +1059,7 @@ Resource          ../resources/robot_src/CanCommunication.robot
     Sleep    1s
     Log    检查仪表显示
     ${srcimage}    Take Screenshot    ${ScreenshotPath}
-    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
+    Log Image As Base64 With Style    ${srcimage}
     ${res}=    Is Element Exist    ${Txt_VCU_InfoDisp0xF}
     Should Be True    ${res}    
     [Teardown]    Stop Logcat
@@ -1187,7 +1187,7 @@ Resource          ../resources/robot_src/CanCommunication.robot
     Log    检查仪表显示
     Sleep    1s
     ${srcimage}    Take Screenshot    ${ScreenshotPath}
-    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
+    Log Image As Base64 With Style    ${srcimage}
     ${res}=    Get Element Text    ${Txt_VCU_CruiseCtrTgtSpdId}
     Should Be Equal    ${res}    ${dispval}
     [Teardown]    Stop Logcat
@@ -1976,7 +1976,7 @@ Resource          ../resources/robot_src/CanCommunication.robot
     Log    检查仪表显示
     Sleep    1s
     ${srcimage}    Take Screenshot    ${ScreenshotPath}
-    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
+    Log Image As Base64 With Style    ${srcimage}
     ${res1}=    Get Element Text    ${Txt_RemChrgHourResId}
     ${res2}=    Get Element Text    ${Txt_RemChrgMinResId}
     Should Be Equal    ${res1}    ${hours}
@@ -1987,7 +1987,7 @@ Resource          ../resources/robot_src/CanCommunication.robot
     Log    检查仪表显示
     Sleep    1s
     ${srcimage}    Take Screenshot    ${ScreenshotPath}
-    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
+    Log Image As Base64 With Style    ${srcimage}
     ${res1}=    Get Element Text    ${Txt_RemChrgHourResId}
     ${res2}=    Get Element Text    ${Txt_RemChrgMinResId}
     Should Be Equal    ${res1}    0
@@ -2127,7 +2127,7 @@ Resource          ../resources/robot_src/CanCommunication.robot
     send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
     Log    检查仪表显示
     ${srcimage}    Take Screenshot    ${ScreenshotPath}
-    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
+    Log Image As Base64 With Style    ${srcimage}
     ${res1}=    Is Element Exist    ${Txt_ChargingStateDone}
     Should Be True    ${res1}
     ${message}=    Generate Can Message By Signal Name    BMS_DCS_ActOprtMode    0
@@ -2142,7 +2142,7 @@ Resource          ../resources/robot_src/CanCommunication.robot
     send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
     Log    检查仪表显示
     ${srcimage}    Take Screenshot    ${ScreenshotPath}
-    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
+    Log Image As Base64 With Style    ${srcimage}
     ${res}=    Is Element Exist    ${Txt_ChargingStateDone}
     Should Be True    ${res}
 
@@ -2159,7 +2159,7 @@ Resource          ../resources/robot_src/CanCommunication.robot
     send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
     Log    检查仪表显示
     ${srcimage}    Take Screenshot    ${ScreenshotPath}
-    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
+    Log Image As Base64 With Style    ${srcimage}
     ${res}=    Is Element Exist    ${Txt_ChargingStateDone}
     Should Be True    ${res}
 
@@ -2180,7 +2180,7 @@ Resource          ../resources/robot_src/CanCommunication.robot
     send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
     Log    检查仪表显示
     ${srcimage}    Take Screenshot    ${ScreenshotPath}
-    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
+    Log Image As Base64 With Style    ${srcimage}
     ${res}=    Is Element Exist    ${Txt_ChargingError}
     Should Be True    ${res}
     Log    周期发送BMS_DCS_ActOprtMode为0x7
@@ -2188,7 +2188,7 @@ Resource          ../resources/robot_src/CanCommunication.robot
     send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
     Log    检查仪表显示
     ${srcimage}    Take Screenshot    ${ScreenshotPath}
-    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
+    Log Image As Base64 With Style    ${srcimage}
     ${res}=    Is Element Exist    ${Txt_ChargingError}
     Should Be True    ${res}
     Log    周期发送IPU_OBC_SysFailSta为0x1
@@ -2196,7 +2196,7 @@ Resource          ../resources/robot_src/CanCommunication.robot
     send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
     Log    检查仪表显示
     ${srcimage}    Take Screenshot    ${ScreenshotPath}
-    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
+    Log Image As Base64 With Style    ${srcimage}
     ${res}=    Is Element Exist    ${Txt_ChargingError}
     Should Be True    ${res}
     Log    周期发送IPU_OBC_SysFailSta为0x2
@@ -2204,7 +2204,7 @@ Resource          ../resources/robot_src/CanCommunication.robot
     send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
     Log    检查仪表显示
     ${srcimage}    Take Screenshot    ${ScreenshotPath}
-    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
+    Log Image As Base64 With Style    ${srcimage}
     ${res}=    Is Element Exist    ${Txt_ChargingError}
     Should Be True    ${res}
     Log    周期发送IPU_OBC_SysFailSta为0x3
@@ -2212,7 +2212,7 @@ Resource          ../resources/robot_src/CanCommunication.robot
     send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
     Log    检查仪表显示
     ${srcimage}    Take Screenshot    ${ScreenshotPath}
-    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
+    Log Image As Base64 With Style    ${srcimage}
     ${res}=    Is Element Exist    ${Txt_ChargingError}
     Should Be True    ${res}
     Log    周期发送IPU_OBC_SysFailSta为0x4
@@ -2220,7 +2220,7 @@ Resource          ../resources/robot_src/CanCommunication.robot
     send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
     Log    检查仪表显示
     ${srcimage}    Take Screenshot    ${ScreenshotPath}
-    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
+    Log Image As Base64 With Style    ${srcimage}
     ${res}=    Is Element Exist    ${Txt_ChargingError}
     Should Be True    ${res}
     [Teardown]    Stop Logcat

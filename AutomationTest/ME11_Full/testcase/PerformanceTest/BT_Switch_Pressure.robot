@@ -6,13 +6,13 @@ Stop Capture Logs and Back To Home
 
 *** Settings ***
 Default Tags      SystemSettings
-Resource          ../../resources/robot_src/CommonUsed.robot
+Resource          ../../resources/CommonUsed.robot
 
 *** Test Cases ***
 BTSwitchPressure
     [Setup]    Start Capture Logs
     Open BT Settings
-    ${LastMode}=    Is Element Checked    ${Img_BuletoothId}
+    ${LastMode}=    Is Element Checked    ${Swt_BtResId}
     FOR    ${i}    IN RANGE    1    600
         # RUN ADB COMMAND    reboot
         Log    "try to SOFT reboot CDC"
@@ -20,41 +20,41 @@ BTSwitchPressure
         sleep    40s
         Start Capture Logs AND APPEND
         Open BT Settings
-        ${res}=    Is Element Checked    ${Img_BuletoothId}
+        ${res}=    Is Element Checked    ${Swt_BtResId}
         Run Keyword And Continue On Failure    Should Be Equal    ${LastMode}    ${res}
         IF    ${res}==${True}
             FOR    ${i}    IN RANGE    1    4
                 Log    关闭蓝牙开关
-                Click Element    ${Img_BuletoothId}
+                Click Element    ${Swt_BtResId}
                 Sleep    0.5s
                 ${srcimage}    Take Screenshot    ${ScreenshotPath}
-                ${res}=    Is Element Checked    ${Img_BuletoothId}
+                ${res}=    Is Element Checked    ${Swt_BtResId}
                 ${status}    ${result}=    Run Keyword And Ignore Error    Should Not Be True    ${res}
-                Run Keyword If    '${status}' == 'FAIL'    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
+                Run Keyword If    '${status}' == 'FAIL'    Log Image As Base64 With Style    ${srcimage}
                 Log    打开蓝牙开关
-                Click Element    ${Img_BuletoothId}
+                Click Element    ${Swt_BtResId}
                 Sleep    6s
                 ${srcimage}    Take Screenshot    ${ScreenshotPath}
-                ${res}=    Is Element Checked    ${Img_BuletoothId}
+                ${res}=    Is Element Checked    ${Swt_BtResId}
                 ${status}    ${result}=    Run Keyword And Ignore Error    Should Be True    ${res}
-                Run Keyword If    '${status}' == 'FAIL'    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
+                Run Keyword If    '${status}' == 'FAIL'    Log Image As Base64 With Style    ${srcimage}
             END
         ELSE
             FOR    ${i}    IN RANGE    1    4
                 Log    打开蓝牙开关
-                Click Element    ${Img_BuletoothId}
+                Click Element    ${Swt_BtResId}
                 Sleep    6s
                 ${srcimage}    Take Screenshot    ${ScreenshotPath}
-                ${res}=    Is Element Checked    ${Img_BuletoothId}
+                ${res}=    Is Element Checked    ${Swt_BtResId}
                 ${status}    ${result}=    Run Keyword And Ignore Error    Should Be True    ${res}
-                Run Keyword If    '${status}' == 'FAIL'    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
+                Run Keyword If    '${status}' == 'FAIL'    Log Image As Base64 With Style    ${srcimage}
                 Log    关闭蓝牙开关
-                Click Element    ${Img_BuletoothId}
+                Click Element    ${Swt_BtResId}
                 Sleep    0.5s
                 ${srcimage}    Take Screenshot    ${ScreenshotPath}
-                ${res}=    Is Element Checked    ${Img_BuletoothId}
+                ${res}=    Is Element Checked    ${Swt_BtResId}
                 ${status} ${result}= Run Keyword And Ignore Error Should Not Be True    ${res}
-                Run Keyword If    '${status}' == 'FAIL'    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
+                Run Keyword If    '${status}' == 'FAIL'    Log Image As Base64 With Style    ${srcimage}
             END
         END
     END
@@ -70,40 +70,40 @@ BTSwitchPressure_Random
         END
         Back To Home
         Open BT Settings
-        ${res}=    Is Element Checked    ${Img_BuletoothId}
+        ${res}=    Is Element Checked    ${Swt_BtResId}
         IF    ${res}==${True}
             FOR    ${i}    IN RANGE    5
                 Log    关闭蓝牙开关
-                Click Element    ${Img_BuletoothId}
+                Click Element    ${Swt_BtResId}
                 Sleep    0.5s
                 ${srcimage}    Take Screenshot    ${ScreenshotPath}
-                ${res}=    Is Element Checked    ${Img_BuletoothId}
+                ${res}=    Is Element Checked    ${Swt_BtResId}
                 ${status}    ${result}=    Run Keyword And Ignore Error    Should Not Be True    ${res}
-                Run Keyword If    '${status}' == 'FAIL'    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
+                Run Keyword If    '${status}' == 'FAIL'    Log Image As Base64 With Style    ${srcimage}
                 Log    打开蓝牙开关
-                Click Element    ${Img_BuletoothId}
+                Click Element    ${Swt_BtResId}
                 Sleep    5s
                 ${srcimage}    Take Screenshot    ${ScreenshotPath}
-                ${res}=    Is Element Checked    ${Img_BuletoothId}
+                ${res}=    Is Element Checked    ${Swt_BtResId}
                 ${status}    ${result}=    Run Keyword And Ignore Error    Should Be True    ${res}
-                Run Keyword If    '${status}' == 'FAIL'    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
+                Run Keyword If    '${status}' == 'FAIL'    Log Image As Base64 With Style    ${srcimage}
             END
         ELSE
             FOR    ${i}    IN RANGE    5
                 Log    打开蓝牙开关
-                Click Element    ${Img_BuletoothId}
+                Click Element    ${Swt_BtResId}
                 Sleep    5s
                 ${srcimage}    Take Screenshot    ${ScreenshotPath}
-                ${res}=    Is Element Checked    ${Img_BuletoothId}
+                ${res}=    Is Element Checked    ${Swt_BtResId}
                 ${status}    ${result}=    Run Keyword And Ignore Error    Should Be True    ${res}
-                Run Keyword If    '${status}' == 'FAIL'    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
+                Run Keyword If    '${status}' == 'FAIL'    Log Image As Base64 With Style    ${srcimage}
                 Log    关闭蓝牙开关
-                Click Element    ${Img_BuletoothId}
+                Click Element    ${Swt_BtResId}
                 Sleep    0.5s
                 ${srcimage}    Take Screenshot    ${ScreenshotPath}
-                ${res}=    Is Element Checked    ${Img_BuletoothId}
+                ${res}=    Is Element Checked    ${Swt_BtResId}
                 ${status}    ${result}=    Run Keyword And Ignore Error    Should Not Be True    ${res}
-                Run Keyword If    '${status}' == 'FAIL'    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
+                Run Keyword If    '${status}' == 'FAIL'    Log Image As Base64 With Style    ${srcimage}
             END
         END
     END

@@ -1,8 +1,8 @@
 *** Settings ***
 Default Tags      BTPhone
-Resource          ../resources/robot_src/CanCommunication.robot
-Resource          ../resources/robot_src/CommonUsed.robot
-Resource          ../resources/robot_src/BT_Common.robot
+Resource          ../resources/CanCommunication.robot
+Resource          ../resources/CommonUsed.robot
+Resource          ../resources/BT_Common.robot
 Library    ../libraries/UiAutomatorLib.py
 
 *** Test Cases ***

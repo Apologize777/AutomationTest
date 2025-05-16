@@ -62,6 +62,10 @@ Swt_LowSpeedWarnResId = "com.bihu.carcontrol:id/iv_low_speed"
 Swt_UnlockAutoVentResId = "com.bihu.carcontrol:id/iv_active_ventilation"
 Swt_WormModeResId = "com.bihu.carcontrol:id/iv_worm_mode"
 Swt_AutoParkResId = "com.bihu.carcontrol:id/iv_automatic_parking"
+Btn_Them_Day_Id = "com.ub.settings:id/tv_tab_day"
+Btn_Them_Night_Id = "com.ub.settings:id/tv_tab_night"
+Btn_Them_Auto_Id = "com.ub.settings:id/tv_tab_auto"
+
 
 # 提示框
 Tip_SimCardResId = "com.android.car.carlauncher:id/tip_identify"
@@ -398,8 +402,133 @@ Txt_TPMSLearningId = "com.bihu.carcontrol:id/tv_tire_pressure_learning"
 Img_MaintainenceAlarmId = "com.bihu.carcontrol:id/switch_maintain_tips"
 Txt_ClusterWaringID = "com.android.systemui:id/tv_tips"
 
+#ACC
+Img_ACC_tar_obj_main = "com.android.systemui:id/car_model_tar_obj_main"
+Txt_ACC_Active_Fail_Reason_ID = "com.android.systemui:id/adas_not_avail_reason"
+Txt_ADAS_Quit_Reason_ID = "com.android.systemui:id/adas_quit_reason"
+Txt_ADAS_Work_State_ID = "com.android.systemui:id/one_line_text_dialog_text"
+Img_ACC_Camera_restrained = "com.android.systemui:id/adas_fault_reason_img"
+Txt_ADAS_Fault_Reason_ID = "com.android.systemui:id/adas_fault_reason_text"
 
 
+
+Txt_ACC_Active_Fail = "辅助驾驶无法激活"
+Txt_ACC_Active_Fail_Reason_Door = "车门未关闭"
+Txt_ACC_Active_Fail_Reason_Belt = "主驾未系安全带"
+Txt_ACC_Active_Fail_Reason_NoneD = "未在 D 档"
+Txt_ACC_Active_Fail_Reason_HandBrake = "手刹未释放"
+Txt_ACC_Active_Fail_Reason_ESPClosed = "ESP 未开启"
+Txt_ACC_Active_Fail_Reason_HDCOpen = "陡坡缓降功能未关闭"
+Txt_ACC_Active_Fail_Reason_SystemError = "系统故障"
+Txt_ACC_Active_Fail_Reason_VehSpd = "车速过高"
+Txt_ACC_Active_Fail_Reason_Wheel = "请先回正方向盘"
+# Txt_ACC_Quit_Prompt = "辅助驾"
+Txt_ACC_Quit_Prompt = "辅助驾驶已退出"
+Txt_ACC_Quit_Reason_ESC_Off = "ESP 关闭"
+Txt_ACC_Quit_Reason_Car_Slip = "车辆溜车"
+Txt_ACC_Quit_Reason_Brake = "踩了制动踏板"
+Txt_ACC_Quit_Reason_Belt = "主驾安全带解开"
+Txt_ACC_Quit_Reason_Door = "车门打开"
+Txt_ACC_Quit_Reason_NoneD = "不在 D 档"
+Txt_ACC_Quit_Reason_HandBrake = "手刹拉起"
+Txt_ACC_Quit_Reason_AccelPadle = "长时间踩加速踏板"
+Txt_ACC_Quit_Reason_VehSpd = "车速过高"
+Txt_ACC_Quit_Reason_SystemError = "系统故障"
+Txt_ACC_Quit_Reason_UserCanceled = ".*"
+Txt_ACC_Work_State_0x6 = "正在避让左侧大车"
+Txt_ACC_Work_State_0x5 = "正在避让右侧大车"
+Txt_ACC_Work_State_0x2_1 = "请握紧方向盘"
+Txt_ACC_Work_State_0x2_2 = "降级为自适应巡航"
+Txt_ACC_TakeOver_Req = "请立即接管车辆"
+Txt_TJAT_TakeOver_Req_0x2 = "请轻转方向盘"
+Txt_TJAT_TakeOver_Req_0x1 = "请轻转方向盘"
+Txt_ACC_Pormpt_0x5 = "踩加速踏板系统无法减速"
+Txt_ACC_Pormpt_0x4 = "跟停倒计时"
+Txt_ACC_Start_Pormpt_0x1 = "踩下加速踏板或向下重拨换挡拨杆以恢复巡航"
+Txt_ACC_Laterallimit_Pormpt_0x1 = "请立即接管车辆"
+Txt_ACC_Auto_Emergency_Brake = "碰撞危险，自动紧急制动"
+Txt_LCC_Off_Lane_Warning = "注意，即将偏离车道"
+Txt_LKA_Left_Lane_Active = "左侧车道纠偏激活"
+Txt_LKA_Right_Lane_Active = "右侧车道纠偏激活"
+Txt_LKA_Hand_On_Wheel_Warning = "请手握方向盘"
+Txt_RCW_level_2 = "请注意后方来车"
+Txt_ACC_System_Error = "辅助驾驶系统故障"
+Txt_ACC_Camera_restrained = "前挡风玻璃摄像头功能受限"
+Txt_ACC_Camera_error = "前挡风玻璃摄像头故障"
+Txt_ACC_Camera_covered = "前挡风玻璃摄像头被遮挡"
+Img_ACC_Redar_Error_RL = 'com.android.systemui:id/adas_fault_reason_img'
+Txt_ACC_Redar_Error_RL = '后左方雷达故障'
+Txt_ACC_Redar_Error_RR = '后右方雷达故障'
+Txt_ACC_Redar_Error_R = '后方雷达故障'
+
+
+#ACC SETTINGS
+TXT_Veh_Set_intel_driving = 'com.bihu.carcontrol:id/tv_intelligent_driving'
+Img_Veh_Set_intel_driving_lcc = 'com.bihu.carcontrol:id/iv_lcc_lane_keeping'
+Img_Veh_Set_intel_driving_lcc_avoid_big_car = 'com.bihu.carcontrol:id/iv_avoid_big_cars'
+Img_Veh_Set_intel_driving_LDW_warning = 'com.bihu.carcontrol:id/ll_lane_departure_warning'
+Img_Veh_Set_intel_driving_LDW_lane_close = 'com.bihu.carcontrol:id/tv_lane_close'
+Img_Veh_Set_intel_driving_LDW_warning_only = 'com.bihu.carcontrol:id/tv_warning_only'
+Img_Veh_Set_intel_driving_LDW_vibration = 'com.bihu.carcontrol:id/tv_vibration'
+Img_Veh_Set_intel_driving_LDW_warning_and_vibration = 'com.bihu.carcontrol:id/tv_warning_and_vibration'
+Img_Veh_Set_intel_driving_LKA_switcher = 'com.bihu.carcontrol:id/iv_lane_correction_assistance'
+Img_Veh_Set_intel_ELK_switcher = 'com.bihu.carcontrol:id/iv_emergency_lane_keeping'
+Imgid_Veh_Set_intel_FCW_AEB_off = 'com.bihu.carcontrol:id/collision_warning_braking_close'
+Imgid_Veh_Set_intel_FCW_AEB_collision_warning = 'com.bihu.carcontrol:id/collision_warning'
+Imgid_Veh_Set_intel_FCW_AEB_braking = 'com.bihu.carcontrol:id/braking'
+Imgid_Veh_Set_intel_FCW_AEB_collision_warning_braking = 'com.bihu.carcontrol:id/collision_warning_braking'
+Imgid_Veh_Set_intel_BSD = 'com.bihu.carcontrol:id/iv_blind_spot_detection'
+Imgid_Veh_Set_intel_DOW = 'com.bihu.carcontrol:id/iv_door_opening_warning'
+Imgid_Veh_Set_intel_RCW = 'com.bihu.carcontrol:id/iv_rear_collision_warning'
+Imgid_Veh_Set_intel_RCTA = 'com.bihu.carcontrol:id/iv_astern_traverse_warning'
+Imgid_Veh_Set_intel_SLIF = 'com.bihu.carcontrol:id/iv_speed_limit'
+Imgid_Veh_Set_intel_SLWF = 'com.bihu.carcontrol:id/iv_over_speed_warning'
+Imgid_Veh_Set_intel_SLIF_Country = 'com.bihu.carcontrol:id/tv_country'
+Txt_Veh_Set_intel_SLIF_Country_Name = 'com.bihu.carcontrol:id/tv_country_name'
+Imgid_CarControl_close = 'com.bihu.carcontrol:id/iv_close'
+Txt_Veh_Set_intel_SLIF_Country_Context_Tittle = '国家'
+country_id_0x0="中国"
+country_id_0x1="法国"
+country_id_0x2="德国"
+country_id_0x3="意大利"
+country_id_0x4="荷兰"
+country_id_0x5="比利时"
+country_id_0x6="卢森堡"
+country_id_0x7="丹麦"
+country_id_0x8="爱尔兰"
+country_id_0x9="希腊"
+country_id_0xA="葡萄牙"
+country_id_0xB="西班牙"
+country_id_0xC="奥地利"
+country_id_0xD="瑞典"
+country_id_0xE="芬兰"
+country_id_0xF="马耳他"
+country_id_0x10="塞浦路斯"
+country_id_0x11="波兰"
+country_id_0x12="匈牙利"
+country_id_0x13="捷克"
+country_id_0x14="斯洛伐克"
+country_id_0x15="斯洛文尼亚"
+country_id_0x16="爱沙尼亚"
+country_id_0x17="拉脱维亚"
+country_id_0x18="立陶宛"
+country_id_0x19="罗马尼亚"
+country_id_0x1A="保加利亚"
+country_id_0x1B="克罗地亚"
+country_id_0x1C="英国"
+country_id_0x1D="挪威"
+country_id_0x1E="瑞士"
+country_id_0x3F="其他"
+
+
+
+
+
+
+
+
+
+	
 
 
 

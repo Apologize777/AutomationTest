@@ -88,12 +88,12 @@ Open BT Music
     Click Element    ${Txt_MusicBTMusicTabId}
     Sleep    0.5s
 *** Settings ***
-Variables         ../../variables/common.py
-Variables         ../../variables/element_locators.py
+Variables         ../variables/common.py
+Variables         ../variables/element_locators.py
 # Variables         ../variables/target_images.py
 # Library           ../libraries/AdbLib.py
 # Library           ../libraries/ImageCompare.py
 # Library           ../libraries/LogCat.py
-Library           ../../libraries/UiAutomatorLib.py
+Library           ../libraries/UiAutomatorLib.py
 Resource          ./CommonUsed.robot
 # Library           ../libraries/Common.py

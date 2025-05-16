@@ -5,12 +5,14 @@ Stop Capture Logs and Back To Home
     Back To Home
 
 *** Settings ***
+Suite Setup       Connect TSMaster Load DBC And Set PowerMode On
+Suite Teardown    Stop All Signals And Disconnect TSMaster
 Default Tags      SystemSettings
-Resource          ../resources/robot_src/CanCommunication.robot
-Resource          ../resources/robot_src/CommonUsed.robot
+Resource          ../resources/CanCommunication.robot
+Resource          ../resources/CommonUsed.robot
 
 *** Test Cases ***
-1.1 显示设置_自动亮度开关调节
+1.1.1 显示设置_自动亮度开关调节
     [Setup]    Start Capture Logs
     Log    打开应用列表
     Click Element    ${Btn_AppResId}
@@ -35,11 +37,11 @@ Resource          ../resources/robot_src/CommonUsed.robot
             Should Be True    ${res}
         END
         ${srcimage}    Take Screenshot    ${ScreenshotPath}
-        Log    <img src=${srcimage} heigth=80% width=80%>    HTML
+        Log Image As Base64 With Style    ${srcimage}
     END
     [Teardown]    Stop Capture Logs and Back To Home
 
-1.2 显示设置_自动亮度开关开时手动调节亮度
+1.1.2 显示设置_自动亮度开关开时手动调节亮度
     [Setup]    Start Capture Logs
     Log    打开应用列表
     Click Element    ${Btn_AppResId}
@@ -58,14 +60,14 @@ Resource          ../resources/robot_src/CommonUsed.robot
         Should Be True    ${res}
     END
     ${srcimage}    Take Screenshot    ${ScreenshotPath}
-    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
+    Log Image As Base64 With Style    ${srcimage}
     Log    在0~4之间随机产生一个数然后滑动滑动条到该数值位置并检查自动亮度调节开关状态
     ${val}=    Evaluate    random.randint(0,4)    random
     Slide Seekbar To Position    ${Slide_AutoBrightnessResId}    0    10    ${val}
     ${res}=    Is Element Checked    ${Swt_AutoBrightnessResId}
     Should Not Be True    ${res}
     ${srcimage}    Take Screenshot    ${ScreenshotPath}
-    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
+    Log Image As Base64 With Style    ${srcimage}
     Sleep    1s
     Log    再次打开自动亮度调节开关
     Click Element    ${Swt_AutoBrightnessResId}
@@ -77,7 +79,103 @@ Resource          ../resources/robot_src/CommonUsed.robot
     ${res}=    Is Element Checked    ${Swt_AutoBrightnessResId}
     Should Not Be True    ${res}
     ${srcimage}    Take Screenshot    ${ScreenshotPath}
-    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
+    Log Image As Base64 With Style    ${srcimage}
+    [Teardown]    Stop Capture Logs and Back To Home
+
+1.2.1 显示设置-主题-切换
+    [Setup]    Start Capture Logs
+    Log    打开应用列表
+    Click Element    ${Btn_AppResId}
+    Sleep    0.5s
+    Log    点击系统设置（文本点击无效，使用坐标）
+    Click Coordinate    950    357
+    Sleep    0.5s
+    Log    点击显示设置
+    Click Element    ${Txt_DispSettings}
+    Sleep    0.5s
+    Log    检查主题切换菜单
+    ${res1}=    Is Element Exist    ${Btn_Them_Day_Id}
+    ${res2}=    Is Element Exist    ${Btn_Them_Night_Id}
+    ${res3}=    Is Element Exist    ${Btn_Them_Auto_Id}
+    Should Be True    ${res1}
+    Should Be True    ${res2}
+    Should Be True    ${res3}
+
+    Log    检查白天模式
+    Click Element    ${Btn_Them_Day_Id}
+    Sleep    1s
+    ${res}=    Find Target Image    ${Img_Sys_Setting_Them_Day}
+    Should Be True    ${res}
+
+    Log    检查黑夜模式
+    Click Element    ${Btn_Them_Night_Id}
+    Sleep    1s
+    ${res}=    Find Target Image    ${Img_Sys_Setting_Them_Night}
+    Should Be True    ${res}
+
+    Log    检查自动模式
+    Click Element    ${Btn_Them_Auto_Id}
+    Sleep    1s
+    ${res}=    Find Target Image    ${Img_Sys_Setting_Them_Auto}
+    Should Be True    ${res}
+    [Teardown]    Stop Capture Logs and Back To Home
+
+1.2.1 显示设置-主题-自动
+
+    [Setup]    Start Capture Logs
+    Log    打开应用列表
+    Click Element    ${Btn_AppResId}
+    Sleep    0.5s
+    Log    点击系统设置（文本点击无效，使用坐标）
+    Click Coordinate    950    357
+    Sleep    0.5s
+    Log    点击显示设置
+    Click Element    ${Txt_DispSettings}
+    Sleep    0.5s
+    Log    检查主题切换菜单
+    ${res1}=    Is Element Exist    ${Btn_Them_Day_Id}
+    ${res2}=    Is Element Exist    ${Btn_Them_Night_Id}
+    ${res3}=    Is Element Exist    ${Btn_Them_Auto_Id}
+    Should Be True    ${res1}
+    Should Be True    ${res2}
+    Should Be True    ${res3}
+
+    Log    切换为自动模式
+    Click Element    ${Btn_Them_Auto_Id}
+    Sleep    1s
+    ${res}=    Find Target Image    ${Img_Sys_Setting_Them_Auto}
+    Should Be True    ${res}
+
+    Log    BCM_LightIntensity0x0：Default时，保持当前主题模式；
+    ${message}=    Generate Can Message By Signal Name    BCM_LightIntensity    0    
+    send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+    Sleep    1s
+    ${res}=    Find Target Image    ${Img_Sys_Setting_Them_Auto}
+    Should Be True    ${res}
+
+    Log    BCM_LightIntensity0x1：Daytime 时，主题为白天模式；
+    ${message}=    Generate Can Message By Signal Name    BCM_LightIntensity    1    
+    send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+    Sleep    1s
+    ${res}=    Find Target Image    ${Img_Sys_Setting_Them_Day}
+    Should Be True    ${res}
+
+    Log    BCM_LightIntensity0x2：Night 时，主题为黑夜模式；
+    ${message}=    Generate Can Message By Signal Name    BCM_LightIntensity    2    
+    send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+    Sleep    1s
+    ${res}=    Find Target Image    ${Img_Sys_Setting_Them_Night}
+    Should Be True    ${res}
+
+    Log    BCM_LightIntensity信号丢失时，保持当前主题模式。
+    Stop Tsmaster Cyclic Can Message
+    Sleep    0.5s
+    Set System PowerMode On
+    ${res}=    Find Target Image    ${Img_Sys_Setting_Them_Night}
+    Should Be True    ${res}
+    
+    Log    切换为白天模式
+    Click Element    ${Btn_Them_Day_Id}
     [Teardown]    Stop Capture Logs and Back To Home
 
 2.1音量调节_调节范围
@@ -92,7 +190,7 @@ Resource          ../resources/robot_src/CommonUsed.robot
     Click Element    ${Txt_VolumeSettings}
     Sleep    0.5s
     ${srcimage}    Take Screenshot    ${ScreenshotPath}
-    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
+    Log Image As Base64 With Style    ${srcimage}
     ${res}=    Is Element Exist    ${SeekBar_Horizontal_multimedia}
     Should Be True    ${res}
     ${res}=    Is Element Exist    ${SeekBar_Horizontal_phone}
@@ -162,7 +260,7 @@ Resource          ../resources/robot_src/CommonUsed.robot
     ${res}=    Get Element Text    ${Txt_OperatorResId}
     Should Be Equal    ${res}    ${Txt_ChinaUnicom}
     ${srcimage}    Take Screenshot    ${ScreenshotPath}
-    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
+    Log Image As Base64 With Style    ${srcimage}
     [Teardown]    Stop Capture Logs and Back To Home
 
 4.1 网络连接_WIFI开关调节
@@ -180,7 +278,7 @@ Resource          ../resources/robot_src/CommonUsed.robot
     FOR    ${i}    IN RANGE    3
         ${res}=    Is Element Checked    ${Swt_WiFiResId}
         ${srcimage}    Take Screenshot    ${ScreenshotPath}
-        Log    <img src=${srcimage} heigth=80% width=80%>    HTML
+        Log Image As Base64 With Style    ${srcimage}
         IF    ${res}==${True}
             Click Element    ${Swt_WiFiResId}
             ${res}=    Is Element Checked    ${Swt_WiFiResId}
@@ -191,7 +289,7 @@ Resource          ../resources/robot_src/CommonUsed.robot
             Should Be True    ${res}
         END
         ${srcimage}    Take Screenshot    ${ScreenshotPath}
-        Log    <img src=${srcimage} heigth=80% width=80%>    HTML
+        Log Image As Base64 With Style    ${srcimage}
     END
     [Teardown]    Stop Capture Logs and Back To Home
 
@@ -220,13 +318,13 @@ Resource          ../resources/robot_src/CommonUsed.robot
         Should Not Be True    ${res2}
     END
     ${srcimage}    Take Screenshot    ${ScreenshotPath}
-    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
+    Log Image As Base64 With Style    ${srcimage}
     FOR    ${i}    IN RANGE    2
         Log    点击WiFi开关，并根据WiFi开关状态检查全部网络列表
         Click Element    ${Swt_WiFiResId}
         Sleep    2s
         ${srcimage}    Take Screenshot    ${ScreenshotPath}
-        Log    <img src=${srcimage} heigth=80% width=80%>    HTML
+        Log Image As Base64 With Style    ${srcimage}
         ${res}=    Is Element Checked    ${Swt_WiFiResId}
         ${res1}=    Is Element Exist    ${List_VisibleWiFiResId}
         ${res2}=    Is Element Exist    ${Txt_JH24G}
@@ -261,7 +359,7 @@ Resource          ../resources/robot_src/CommonUsed.robot
         Sleep    2s
     END
     ${srcimage}    Take Screenshot    ${ScreenshotPath}
-    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
+    Log Image As Base64 With Style    ${srcimage}
     ${res1}=    Is Element Exist    ${List_VisibleWiFiResId}
     ${res2}=    Is Element Exist    ${Txt_JH24G}
     Should Be True    ${res1}
@@ -274,7 +372,7 @@ Resource          ../resources/robot_src/CommonUsed.robot
     Click Element    ${Btn_WiFiAddResId}
     Sleep    2s
     ${srcimage}    Take Screenshot    ${ScreenshotPath}
-    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
+    Log Image As Base64 With Style    ${srcimage}
     ${res}=    Is Element Exist    ${Img_ConnectedResId}
     ${res1}=    Get Element Text    ${Txt_WiFiConnectStsResId}
     ${res2}=    Is Element Exist    ${Img_WiFiConnectedResId}
@@ -287,7 +385,7 @@ Resource          ../resources/robot_src/CommonUsed.robot
     Click Element    ${Btn_ForgetWiFiResId}
     Sleep    1s
     ${srcimage}    Take Screenshot    ${ScreenshotPath}
-    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
+    Log Image As Base64 With Style    ${srcimage}
     ${res}=    Is Element Exist    ${Img_ConnectedResId}
     ${res1}=    Get Element Text    ${Txt_WiFiConnectStsResId}
     ${res2}=    Is Element Exist    ${Img_WiFiConnectedResId}
@@ -306,7 +404,7 @@ Resource          ../resources/robot_src/CommonUsed.robot
     Sleep    1s
     Click Element    ${Btn_ForgetWiFiConfirmResId}
     ${srcimage}    Take Screenshot    ${ScreenshotPath}
-    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
+    Log Image As Base64 With Style    ${srcimage}
     ${res1}=    Is Element Exist    ${Txt_WiFiConnectStsResId}
     ${res2}=    Is Element Exist    ${Img_WiFiConnectedResId}
     Should Not Be True    ${res1}
@@ -384,7 +482,7 @@ Resource          ../resources/robot_src/CommonUsed.robot
     ${res}=    Is Element Exist    ${Txt_DevcieMgmt}
     IF    ${res}==${False}
         ${srcimage}    Take Screenshot    ${ScreenshotPath}
-        Log    <img src=${srcimage} heigth=80% width=80%>    HTML
+        Log Image As Base64 With Style    ${srcimage}
         Log    关闭蓝牙
         Click Element    ${Swt_BtResId}
         Fail    没有连接过的蓝牙设备
@@ -499,7 +597,7 @@ Resource          ../resources/robot_src/CommonUsed.robot
     Log    检查仪表显示
     Sleep    1s
     ${srcimage}    Take Screenshot    ${ScreenshotPath}
-    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
+    Log Image As Base64 With Style    ${srcimage}
     ${res}=    Get Element Text    ${Txt_GearPosResId}
     Should Be Equal    ${res}    P
     Click Element    ${Img_btn_reboot}

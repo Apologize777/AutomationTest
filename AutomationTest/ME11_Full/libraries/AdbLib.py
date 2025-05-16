@@ -75,9 +75,14 @@ class AdbLib:
         重启设备
         """
         return self.run_adb_command('reboot')
-
+    
+    def get_mcu_version(self):
+        """
+        get device mcu version
+        """
+        ret =  self.run_adb_command('shell getprop gecko.mcu.version')
+        return  ret.strip()
 
 if __name__ == "__main__":
-    pass
-    
-
+   d = AdbLib()
+   d.get_mcu_version()

@@ -68,13 +68,49 @@ Close SIM Card Tip
         Click Element    ${Btn_NotIdentifyResId}
     END
 
+Log Image As Base64
+    [Arguments]  ${image_path}
+    # 读取图片二进制并转换为 Base64
+    ${image_bytes}=  Get Binary File  ${image_path}
+    ${base64}=  Evaluate  "data:image/png;base64," + __import__("base64").b64encode($image_bytes).decode("utf-8")
+    # 输出 HTML 格式的日志
+    # Log  <img src="${base64}" style="height:80%; width:80%;">    HTML
+    Log  <img src="${base64}" style="width: auto; height: auto; max-width: none;">    HTML
+
+Log Image As Base64 With Style
+    [Arguments]  ${image_path}
+    # 读取图片二进制并转换为 Base64
+    ${image_bytes}=  Get Binary File  ${image_path}
+    ${base64}=  Evaluate  "data:image/png;base64," + __import__("base64").b64encode($image_bytes).decode("utf-8")
+    # 输出 HTML 格式的日志
+    Log  <img src="${base64}" style="height:70%; width:70%;">    HTML
+
+Log Image As Base64 As Origine Size
+    [Arguments]  ${image_path}
+    # 读取图片二进制并转换为 Base64
+    ${image_bytes}=  Get Binary File  ${image_path}
+    ${base64}=  Evaluate  "data:image/png;base64," + __import__("base64").b64encode($image_bytes).decode("utf-8")
+    # 输出 HTML 格式的日志
+    Log  <img src="${base64}" style="width: auto; height: auto; max-width: none;">    HTML
+
 Find Target Image
-    [Arguments]    ${imgname}    ${tolerance}=0.85    # 目标图片名称和查找容忍度
+    [Arguments]    ${imgname}    ${tolerance}=0.97    # 目标图片名称和查找容忍度
     ${srcimage}    Take Screenshot    ${ScreenshotPath}
     ${tarimage}    Catenate    SEPARATOR=    ${TarImagePath}    ${imgname}
-    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
-    Log    <img src=${tarimage}>    HTML
+    Log Image As Base64 With Style    ${srcimage}
+    Log Image As Base64 As Origine Size    ${tarimage}
+    # Log    <img src=${srcimage} heigth=80% width=80%>    HTML
+    # Log    <img src=${tarimage}>    HTML
     Run Keyword And Return    Match Image    ${srcimage}    ${tarimage}    ${tolerance}
+
+Get Target Image And Compare
+    [Arguments]    ${locator}    ${imgname}    ${tolerance}=0.97    # 目标图片名称和查找容忍度
+    ${srcimage}    Get Image By Id    ${locator}    ${ScreenshotPath}
+    ${tarimage}    Catenate    SEPARATOR=    ${TarImagePath}    ${imgname}
+    Log Image As Base64 With Style    ${srcimage}
+    Log Image As Base64 As Origine Size    ${tarimage}
+    Run Keyword And Return    Match Image    ${srcimage}    ${tarimage}    ${tolerance}
+    
 WAIT FOR ELEMENT APPER
     [Arguments]    ${locator}  
     ${res}=    wait for element    ${locator}
@@ -90,6 +126,7 @@ Start Capture Logs
 Start Capture Logs AND APPEND
     Start Logcat    ${CaseLogsPath}    ${TEST_NAME}       a
 
+    
 Swipe Cluster View To Last Page
     FOR    ${val}    IN RANGE    5
         ${res}=    Is Element Exist    ${Txt_PowerBattery}
@@ -115,12 +152,14 @@ Click Coordinate New
     ${y}=    Set Variable    ${corlist}[1]
     Click Coordinate     ${x}    ${y}
 
+
 *** Settings ***
-Variables         ../../variables/common.py
-Variables         ../../variables/element_locators.py
-Variables         ../../variables/target_images.py
-Library           ../../libraries/AdbLib.py
-Library           ../../libraries/ImageCompare.py
-Library           ../../libraries/LogCat.py
-Library           ../../libraries/UiAutomatorLib.py
-Library           ../../libraries/Common.py
+Variables         ../variables/common.py
+Variables         ../variables/element_locators.py
+Variables         ../variables/target_images.py
+Library           ../libraries/AdbLib.py
+Library           ../libraries/ImageCompare.py
+Library           ../libraries/LogCat.py
+Library           ../libraries/UiAutomatorLib.py
+Library           ../libraries/Common.py
+Library          OperatingSystem

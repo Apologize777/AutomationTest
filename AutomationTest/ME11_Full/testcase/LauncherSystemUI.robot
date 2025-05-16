@@ -8,8 +8,8 @@ Documentation     Launcher & SystemUI
 Suite Setup       Connect TSMaster Load DBC And Set PowerMode On
 Suite Teardown    Stop All Signals And Disconnect TSMaster
 Default Tags      Launcher & SystemUI
-Resource          ../resources/robot_src/CommonUsed.robot
-Resource          ../resources/robot_src/CanCommunication.robot
+Resource          ../resources/CommonUsed.robot
+Resource          ../resources/CanCommunication.robot
 
 *** Test Cases ***
 
@@ -17,7 +17,7 @@ Resource          ../resources/robot_src/CanCommunication.robot
     [Setup]    Start Capture Logs
     Back To Home
     ${srcimage}    Take Screenshot    ${ScreenshotPath}
-    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
+    Log Image As Base64 With Style    ${srcimage}
     ${res}=    Is Element Exist    ${Img_CarIconId}
     Should Be True    ${res}
     [Teardown]    Stop Logcat
@@ -26,7 +26,7 @@ Resource          ../resources/robot_src/CanCommunication.robot
     [Setup]    Start Capture Logs
     Back To Home
     ${srcimage}    Take Screenshot    ${ScreenshotPath}
-    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
+    Log Image As Base64 With Style    ${srcimage}
     FOR    ${element}    IN    @{LauncherIconList}
         ${res}=    Is Element Exist    ${element}
         Should Be True    ${res}
@@ -105,7 +105,7 @@ Resource          ../resources/robot_src/CanCommunication.robot
     Log    检查状态栏显示
     Sleep    1s
     ${srcimage}    Take Screenshot    ${ScreenshotPath}
-    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
+    Log Image As Base64 With Style    ${srcimage}
     ${res}=    Get Element Text    ${Txt_StatusMilResId}
     Should Be Equal    ${res}    ${disval}
 
@@ -117,7 +117,7 @@ Resource          ../resources/robot_src/CanCommunication.robot
     Log    检查状态栏显示
     Sleep    1s
     ${srcimage}    Take Screenshot    ${ScreenshotPath}
-    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
+    Log Image As Base64 With Style    ${srcimage}
     ${res}=    Get Element Text    ${Txt_RemainingMileageId}
     Should Be Equal    ${res}    --
 
@@ -127,7 +127,7 @@ Resource          ../resources/robot_src/CanCommunication.robot
     Log    检查状态栏显示
     Sleep    1s
     ${srcimage}    Take Screenshot    ${ScreenshotPath}
-    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
+    Log Image As Base64 With Style    ${srcimage}
     ${res}=    Get Element Text    ${Txt_StatusMilResId}
     Should Be Equal    ${res}    0
     [Teardown]    Stop Logcat
@@ -136,7 +136,7 @@ Resource          ../resources/robot_src/CanCommunication.robot
     [Setup]    Start Capture Logs
     Log    不发送AC_EnvirTemp信号
     ${srcimage}    Take Screenshot    ${ScreenshotPath}
-    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
+    Log Image As Base64 With Style    ${srcimage}
     ${res}=    Get Element Text    ${Txt_OutDoorTempId}
     Should Be Equal    ${res}    --℃
     Log    发送AC_EnvirTemp信号值在-40~87.5
@@ -186,7 +186,7 @@ Resource          ../resources/robot_src/CanCommunication.robot
         Sleep    2s
     END
     ${srcimage}    Take Screenshot    ${ScreenshotPath}
-    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
+    Log Image As Base64 With Style    ${srcimage}
     ${res1}=    Is Element Exist    ${List_VisibleWiFiResId}
     ${res2}=    Is Element Exist    ${Txt_JH24G}
     Should Be True    ${res1}
@@ -199,7 +199,7 @@ Resource          ../resources/robot_src/CanCommunication.robot
     Click Element    ${Btn_WiFiAddResId}
     Sleep    2s
     ${srcimage}    Take Screenshot    ${ScreenshotPath}
-    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
+    Log Image As Base64 With Style    ${srcimage}
     ${res}=    Is Element Exist    ${Img_ConnectedResId}
     ${res1}=    Get Element Text    ${Txt_WiFiConnectStsResId}
     ${res2}=    Is Element Exist    ${Img_WiFiConnectedResId}
@@ -212,7 +212,7 @@ Resource          ../resources/robot_src/CanCommunication.robot
     Click Element    ${Btn_ForgetWiFiResId}
     Sleep    1s
     ${srcimage}    Take Screenshot    ${ScreenshotPath}
-    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
+    Log Image As Base64 With Style    ${srcimage}
     ${res}=    Is Element Exist    ${Img_ConnectedResId}
     ${res1}=    Get Element Text    ${Txt_WiFiConnectStsResId}
     ${res2}=    Is Element Exist    ${Img_WiFiConnectedResId}
@@ -231,7 +231,7 @@ Resource          ../resources/robot_src/CanCommunication.robot
     Sleep    1s
     Click Element    ${Btn_ForgetWiFiConfirmResId}
     ${srcimage}    Take Screenshot    ${ScreenshotPath}
-    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
+    Log Image As Base64 With Style    ${srcimage}
     ${res1}=    Is Element Exist    ${Txt_WiFiConnectStsResId}
     ${res2}=    Is Element Exist    ${Img_WiFiConnectedResId}
     Should Not Be True    ${res1}
@@ -259,7 +259,7 @@ Resource          ../resources/robot_src/CanCommunication.robot
     [Setup]    Start Capture Logs
     Back To Home
     ${srcimage}    Take Screenshot    ${ScreenshotPath}
-    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
+    Log Image As Base64 With Style    ${srcimage}
     FOR    ${element}    IN    @{LauncherIconList}
         ${res}=    Is Element Exist    ${element}
         Should Be True    ${res}
@@ -270,7 +270,7 @@ Resource          ../resources/robot_src/CanCommunication.robot
     [Setup]    Start Capture Logs
     Log    在任意界面点击此按键，界面回到Home页
     ${srcimage}    Take Screenshot    ${ScreenshotPath}
-    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
+    Log Image As Base64 With Style    ${srcimage}
     Open BT Settings
     Click Element    ${Btn_HomeResId}
     ${res}=    Is Element Exist    ${Img_CarIconId}
@@ -278,7 +278,7 @@ Resource          ../resources/robot_src/CanCommunication.robot
     Log    主界面时，点击Home不响应
     Click Element    ${Btn_HomeResId}
     ${srcimage}    Take Screenshot    ${ScreenshotPath}
-    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
+    Log Image As Base64 With Style    ${srcimage}
     ${res}=    Is Element Exist    ${Img_CarIconId}
     Should Be True    ${res}
     [Teardown]    Stop Logcat    
@@ -287,7 +287,7 @@ Resource          ../resources/robot_src/CanCommunication.robot
     [Setup]    Start Capture Logs
     Log    在任意界面点击此按键，界面跳转到应用页，点击左上角 ，关闭此页面
     ${srcimage}    Take Screenshot    ${ScreenshotPath}
-    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
+    Log Image As Base64 With Style    ${srcimage}
     Open BT Settings
     Click Element    ${Btn_AppResId}
     ${res}=    Is Element Exist    ${Txt_SysSettings}
@@ -295,7 +295,7 @@ Resource          ../resources/robot_src/CanCommunication.robot
     Log    若已在应用列表界面，点击此按键无响应
     Click Element    ${Btn_AppResId}
     ${srcimage}    Take Screenshot    ${ScreenshotPath}
-    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
+    Log Image As Base64 With Style    ${srcimage}
     FOR    ${element}    IN    @{Txt_AppList}
         ${res}=    Is Element Exist    ${element}
         Should Be True    ${res}
@@ -311,7 +311,7 @@ Resource          ../resources/robot_src/CanCommunication.robot
     [Setup]    Start Capture Logs
     Log    在任意界面（出视频播放界面）点击此按键，弹出音量调节悬浮小窗
     ${srcimage}    Take Screenshot    ${ScreenshotPath}
-    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
+    Log Image As Base64 With Style    ${srcimage}
     Open Music
     Click Element    ${Btn_VolumeId}
     ${res1}=    Is Element Exist    ${SeekBar_Vertical_Media}
@@ -336,7 +336,7 @@ Resource          ../resources/robot_src/CanCommunication.robot
     [Setup]    Start Capture Logs
     Log    在任意界面点击此按键，跳转到车辆设置界面，点击左上角 ，关闭此界面
     ${srcimage}    Take Screenshot    ${ScreenshotPath}
-    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
+    Log Image As Base64 With Style    ${srcimage}
     Open Music
     Click Element    ${Btn_CarCtrlResId}
     ${res1}=    Is Element Exist    车辆设置

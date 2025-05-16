@@ -46,16 +46,15 @@ class UiAutomatorLib:
     def text_matchs(self, re_text):
         """
         试图寻找text和正则表达式匹配的元素
-        
         :param text: 正则表达式
         """
         # 使用正则表达式匹配文本
         element = self.device(textMatches=re_text)  # 匹配文本
         if element.exists:
-            print("文本匹配成功")
+            print(f"目标文本: {re_text} 匹配成功")
             return True
         else:
-            print("文本匹配失败")
+            print(f"目标文本: {re_text} 匹配失败")
             return False
 
     def _wrapper_element_locator(self, locator):
@@ -111,7 +110,34 @@ class UiAutomatorLib:
         except Exception as e:
             print(f"Fail to get text by xpath: {e}")
     
+    def get_element_image_by_xpath(self, locator,img_name):
+        """
+        find xpath locator and get correspond text
+        
+        :param locator: 元素定位器，xpath:d.xpath('//*[@resource-id="com.android.systemui:id/layer_dialog"
+        ]/android.widget.FrameLayout[1]/android.widget.FrameLayout[1]/android.widget.LinearLayout[1]/android.widget.ImageView[1]')
 
+        """
+        try:
+            # 通过XPath查找图片控件
+            image = self.device.xpath(locator).get()
+            if image:
+                # 打印属性
+                print("Resource ID:", image.info["resourceName"])
+                print("Content Desc:", image.info["contentDescription"])
+                
+                # 截取控件区域
+                bounds = image.info["bounds"]
+                screenshot = self.device.screenshot()
+                cropped_img = screenshot.crop((bounds["left"], bounds["top"], bounds["right"], bounds["bottom"]))
+                cropped_img.save(img_name + ".png")
+            else:
+                print("未找到图片控件")
+        except Exception as e:
+            print(f"Fail to get text by xpath: {e}")
+    
+    
+    
 
     def random_click(self):
         """
@@ -265,6 +291,37 @@ class UiAutomatorLib:
             return screenshot_local_path
         except Exception as e:
             print(f"截图失败: {e}")
+
+    
+    def get_image_by_id(self, locator, dir_path):
+        """
+        get image by id
+        """
+        try:
+            now = time.strftime("%m%d%H%M%S", time.localtime(time.time()))
+            file_name = f"screenshot_{now}.png"
+            if not os.path.exists(dir_path):
+                os.makedirs(dir_path)
+            found_image = os.path.join(dir_path,file_name)
+            # Find element by resource-id (e.g., "com.example:id/button")
+            element = self.device(resourceId=locator)
+            if element.exists:
+                # Get element bounds (x1, y1, x2, y2)
+                bounds = element.bounds()
+                
+                # Take a full screenshot
+                full_img = self.device.screenshot()  # Returns PIL.Image
+                
+                # Crop to the element's position
+                cropped_img = full_img.crop(bounds)
+                cropped_img.save(found_image)
+                return  found_image
+            else:
+                print(f"Element: {locator} not found!")
+                return None
+        except Exception as e:
+            print(f"Fail to get image by id: {e}")
+            return None
 
     def is_element_exist(self, locator):
         """
@@ -531,7 +588,6 @@ class UiAutomatorLib:
             locator = f"com.jh.btphone:id/{number_words[i]}"
             self.click_element(locator=locator) 
             time.sleep (0.5)
-            
 
 if __name__ == "__main__":
     # pass
@@ -552,3 +608,4 @@ if __name__ == "__main__":
 
     # print (dev.get_element_text_by_xpath('(//*[@resource-id="com.jh.btphone:id/tv_name"])[1]'))
     print (dev.get_element_text_and_match('com.android.systemui:id/tv_tips','车辆处于拖车模式\n行驶前请退出！'))
+    dev.xpath('//*[@resource-id="com.android.systemui:id/layer_dialog"]/android.widget.FrameLayout[1]/android.widget.FrameLayout[1]/android.widget.LinearLayout[1]/android.widget.ImageView[1]')

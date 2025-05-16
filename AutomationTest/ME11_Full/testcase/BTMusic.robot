@@ -1,8 +1,8 @@
 *** Settings ***
 Default Tags      BTMusic
-Resource          ../resources/robot_src/CanCommunication.robot
-Resource          ../resources/robot_src/CommonUsed.robot
-Resource          ../resources/robot_src/BT_Common.robot
+Resource          ../resources/CanCommunication.robot
+Resource          ../resources/CommonUsed.robot
+Resource          ../resources/BT_Common.robot
 
 *** Test Cases ***
 1.2.1 蓝牙音乐-蓝牙未开启
@@ -35,7 +35,7 @@ Resource          ../resources/robot_src/BT_Common.robot
     ${res}=    Is Element Exist    ${Txt_DevcieMgmt}
     IF    ${res}==${False}
         ${srcimage}    Take Screenshot    ${ScreenshotPath}
-        Log    <img src=${srcimage} heigth=80% width=80%>    HTML
+        Log Image As Base64 With Style    ${srcimage}
         Log    关闭蓝牙
         Log     swipe down to ensure BT switch button appear
         Swipe Coordinates    1251    199    1251    500
@@ -56,7 +56,7 @@ Resource          ../resources/robot_src/BT_Common.robot
     Open BT Music
     Sleep    0.5s
     ${srcimage}    Take Screenshot    ${ScreenshotPath}
-    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
+    Log Image As Base64 With Style    ${srcimage}
     ${res}=    Is Element Exist    ${Txt_MusicBTNotConnected}
     Should Be True    ${res}
     Click Element    ${Txt_MusicBTConnectNewDevId}
@@ -71,7 +71,7 @@ Resource          ../resources/robot_src/BT_Common.robot
     Open BT Settings and Forget All
     Open BT Music
     ${srcimage}    Take Screenshot    ${ScreenshotPath}
-    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
+    Log Image As Base64 With Style    ${srcimage}
     ${res}=    Is Element Exist    ${Txt_MusicBTNOPairedDev}
     Should Be True    ${res}
     Click Element    ${Txt_MusicBTPairNewDevId}

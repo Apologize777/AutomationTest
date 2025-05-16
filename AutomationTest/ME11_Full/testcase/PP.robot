@@ -3,8 +3,8 @@ Documentation     PP(泊车辅助系统)测试
 Suite Setup       Connect TSMaster Load DBC And Set PowerMode On
 Suite Teardown    Stop All Signals And Disconnect TSMaster
 Default Tags      PP
-Resource          ../resources/robot_src/CommonUsed.robot
-Resource          ../resources/robot_src/CanCommunication.robot
+Resource          ../resources/CommonUsed.robot
+Resource          ../resources/CanCommunication.robot
 
 *** Test Cases ***
 3.1.1 进入PP界面-R档
@@ -15,7 +15,7 @@ Resource          ../resources/robot_src/CanCommunication.robot
     Log    检查界面显示
     Sleep    1s
     ${srcimage}    Take Screenshot    ${ScreenshotPath}
-    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
+    Log Image As Base64 With Style    ${srcimage}
     ${res1}=    Is Element Exist    ${Bkg_RVCLineResId}
     ${res2}=    Is Element Exist    ${Img_PDCLogoResId}
     Should Be True    ${res1}
@@ -30,7 +30,7 @@ Resource          ../resources/robot_src/CanCommunication.robot
     Log    检查界面显示
     Sleep    1s
     ${srcimage}    Take Screenshot    ${ScreenshotPath}
-    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
+    Log Image As Base64 With Style    ${srcimage}
     ${res1}=    Is Element Exist    ${Bkg_RVCLineResId}
     ${res2}=    Is Element Exist    ${Img_PDCLogoResId}
     Should Not Be True    ${res1}
@@ -45,7 +45,7 @@ Resource          ../resources/robot_src/CanCommunication.robot
     Log    检查界面显示
     Sleep    1s
     ${srcimage}    Take Screenshot    ${ScreenshotPath}
-    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
+    Log Image As Base64 With Style    ${srcimage}
     ${res1}=    Is Element Exist    ${Bkg_RVCLineResId}
     ${res2}=    Is Element Exist    ${Img_PDCLogoResId}
     Should Be True    ${res1}
@@ -60,7 +60,7 @@ Resource          ../resources/robot_src/CanCommunication.robot
     Log    检查界面显示
     Sleep    1s
     ${srcimage}    Take Screenshot    ${ScreenshotPath}
-    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
+    Log Image As Base64 With Style    ${srcimage}
     ${res1}=    Is Element Exist    ${Bkg_RVCLineResId}
     ${res2}=    Is Element Exist    ${Img_PDCLogoResId}
     Should Not Be True    ${res1}
@@ -78,7 +78,7 @@ Resource          ../resources/robot_src/CanCommunication.robot
     Log    检查界面显示
     Sleep    1s
     ${srcimage}    Take Screenshot    ${ScreenshotPath}
-    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
+    Log Image As Base64 With Style    ${srcimage}
     ${res1}=    Is Element Exist    ${Bkg_RVCLineResId}
     ${res2}=    Is Element Exist    ${Img_PDCLogoResId}
     Should Be True    ${res1}
@@ -96,7 +96,7 @@ Resource          ../resources/robot_src/CanCommunication.robot
     Log    检查界面显示
     Sleep    1s
     ${srcimage}    Take Screenshot    ${ScreenshotPath}
-    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
+    Log Image As Base64 With Style    ${srcimage}
     ${res1}=    Is Element Exist    ${Bkg_RVCLineResId}
     ${res2}=    Is Element Exist    ${Img_PDCLogoResId}
     ${res3}=    Is Element Exist    ${Txt_PPWarning}
@@ -294,7 +294,7 @@ Resource          ../resources/robot_src/CanCommunication.robot
         Log    检查界面显示
         Sleep    3s
         ${srcimage}    Take Screenshot    ${ScreenshotPath}
-        Log    <img src=${srcimage} heigth=80% width=80%>    HTML
+        Log Image As Base64 With Style    ${srcimage}
         ${res1}=    Is Element Exist    ${Bkg_RVCLineResId}
         ${res2}=    Is Element Exist    ${Img_PDCLogoResId}
         Should Be True    ${res1}
@@ -305,7 +305,7 @@ Resource          ../resources/robot_src/CanCommunication.robot
         Log    检查界面显示
         Sleep    1s
         ${srcimage}    Take Screenshot    ${ScreenshotPath}
-        Log    <img src=${srcimage} heigth=80% width=80%>    HTML
+        Log Image As Base64 With Style    ${srcimage}
         ${res1}=    Is Element Exist    ${Bkg_RVCLineResId}
         ${res2}=    Is Element Exist    ${Img_PDCLogoResId}
         Should Not Be True    ${res1}
@@ -330,7 +330,7 @@ DST 反复切换R/D档并检查RVC界面
         Log    检查界面显示
         Sleep    3s
         ${srcimage}    Take Screenshot    ${ScreenshotPath}
-        Log    <img src=${srcimage} heigth=80% width=80%>    HTML
+        Log Image As Base64 With Style    ${srcimage}
         ${res1}=    Is Element Exist    ${Bkg_RVCLineResId}
         ${res2}=    Is Element Exist    ${Img_PDCLogoResId}
         Should Be True    ${res1}
@@ -341,7 +341,7 @@ DST 反复切换R/D档并检查RVC界面
         Log    检查界面显示
         Sleep    1s
         ${srcimage}    Take Screenshot    ${ScreenshotPath}
-        Log    <img src=${srcimage} heigth=80% width=80%>    HTML
+        Log Image As Base64 With Style    ${srcimage}
         ${res1}=    Is Element Exist    ${Bkg_RVCLineResId}
         ${res2}=    Is Element Exist    ${Img_PDCLogoResId}
         Should Not Be True    ${res1}

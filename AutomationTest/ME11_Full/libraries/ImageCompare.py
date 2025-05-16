@@ -43,11 +43,12 @@ class ImageCompare:
         
         # (w, h): small_image在large_image被找到的宽和高
         h, w = small_image_frame.shape[0:2]
+        # large_image_frame_gray = cv2.cvtColor(large_image_frame, cv2.COLOR_BGR2GRAY)
+        # small_image_frame_gray = cv2.cvtColor(small_image_frame, cv2.COLOR_BGR2GRAY)
+        #result = cv2.matchTemplate(large_image_frame_gray, small_image_frame_gray, method)
 
-        large_image_frame_gray = cv2.cvtColor(large_image_frame, cv2.COLOR_BGR2GRAY)
-        small_image_frame_gray = cv2.cvtColor(small_image_frame, cv2.COLOR_BGR2GRAY)
-        
-        result = cv2.matchTemplate(large_image_frame_gray, small_image_frame_gray, method)
+        # Quit using BGRGRAY cause of Color image comparison needs
+        result = cv2.matchTemplate(large_image_frame, small_image_frame, method)
 
         min_val, max_val, min_loc, max_loc = cv2.minMaxLoc(result)
         self.logger.info(f"min_val is: {min_val}, max_val is: {max_val}")
@@ -74,7 +75,7 @@ class ImageCompare:
 ##            cv2.imwrite(large_image, large_image_frame)
             return True
         else:
-            self.logger.info("Not find small image!")
+            self.logger.info("Not find target image!")
             return False
 
 

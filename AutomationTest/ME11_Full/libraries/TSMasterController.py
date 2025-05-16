@@ -1,5 +1,3 @@
-import sys 
-sys.path.append("..") 
 from TSMasterAPI import *
 from ctypes import *
 import time

@@ -16,8 +16,8 @@ Documentation     空调测试
 Suite Setup       Connect TSMaster Load DBC And Set PowerMode On
 Suite Teardown    Stop All Signals And Disconnect TSMaster
 Default Tags      AirConditioner
-Resource          ../resources/robot_src/CommonUsed.robot
-Resource          ../resources/robot_src/CanCommunication.robot
+Resource          ../resources/CommonUsed.robot
+Resource          ../resources/CanCommunication.robot
 
 *** Test Cases ***
 2.1 空调行为-电源状态
@@ -82,7 +82,7 @@ Resource          ../resources/robot_src/CanCommunication.robot
     Log    检查温度显示
     Sleep    1s
     ${srcimage}    Take Screenshot    ${ScreenshotPath}
-    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
+    Log Image As Base64 With Style    ${srcimage}
     ${res}=    Is Element Exist    Low
     Should Be True    ${res}
     Log    周期发送AC_leftTempValue为0x20(32度)
@@ -91,7 +91,7 @@ Resource          ../resources/robot_src/CanCommunication.robot
     Log    检查温度显示
     Sleep    1s
     ${srcimage}    Take Screenshot    ${ScreenshotPath}
-    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
+    Log Image As Base64 With Style    ${srcimage}
     ${res}=    Is Element Exist    High
     Should Be True    ${res}
     Log    周期发送AC_leftTempValue在1~31之间
@@ -102,7 +102,7 @@ Resource          ../resources/robot_src/CanCommunication.robot
     Log    检查温度显示
     Sleep    1s
     ${srcimage}    Take Screenshot    ${ScreenshotPath}
-    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
+    Log Image As Base64 With Style    ${srcimage}
     ${res}=    Is Element Exist    ${dispval}
     Should Be True    ${res}
     [Teardown]    Exit AC Screen and Stop Capture Logs
@@ -120,7 +120,7 @@ Resource          ../resources/robot_src/CanCommunication.robot
     Log    检查风量显示
     Sleep    1s
     ${srcimage}    Take Screenshot    ${ScreenshotPath}
-    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
+    Log Image As Base64 With Style    ${srcimage}
     ${res}=    Is Element Exist    ${dispval}
     Should Be True    ${res}
     [Teardown]    Exit AC Screen and Stop Capture Logs
