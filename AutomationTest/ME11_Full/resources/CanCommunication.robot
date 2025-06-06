@@ -1,34 +1,43 @@
 *** Keywords ***
-Connect TSMaster Load DBC And Set PowerMode On
-    Set Log Level    DEBUG
-    Connect Tsmaster    1
-    Load Dbc    ${DbcFilePath}
+Set System PowerMode On
     ${message}=    Generate Can Message By Signal Name    BCM_SysPwrMode    2    BCM_SysPwrModeV    1
     send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
     ${message}=    Generate Can Message By Signal Name    BMS_PwrTrainConnectSta    1
     send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
-    Sleep    2s
+    Sleep    3s
     ${res}=    Is Element Exist    ${Btn_OtaCloseResId}
     IF    ${res}==${True}
         Click Element    ${Btn_OtaCloseResId}
         Sleep    0.5s
     END
-Set System PowerMode On
-    ${message}=    Generate Can Message By Signal Name    BCM_SysPwrMode    2    BCM_SysPwrModeV    1
+
+Connect TSMaster Load DBC
+    Set Log Level    DEBUG
+    Connect Tsmaster    1
+    Load Dbc    ${DbcFilePath}
+
+Connect TSMaster Load DBC And Set PowerMode On
+    Connect TSMaster Load DBC
+    Sleep    3
+    Set System PowerMode On
+
+Set System PowerMode Off
+    ${message}=    Generate Can Message By Signal Name    BCM_SysPwrMode    0    BCM_SysPwrModeV    1
     send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
     Sleep    1s
 
+Reset SystemPowerMode On
+    Set System PowerMode Off    
+    Set System PowerMode On
+    
 Start Capture Logs And Set System PowerMode On
     Start Logcat    ${CaseLogsPath}    ${TEST_NAME} 
     Set System PowerMode On
 
 Connect TSMaster Load DBC And Set PowerMode Off
-    Set Log Level    DEBUG
     Connect Tsmaster    1
     Load Dbc    ${DbcFilePath}
     ${message}=    Generate Can Message By Signal Name    BCM_SysPwrMode    0    BCM_SysPwrModeV    1
-    send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
-    ${message}=    Generate Can Message By Signal Name    BMS_PwrTrainConnectSta    1
     send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
     Sleep    2s
     ${res}=    Is Element Exist    ${Btn_OtaCloseResId}
@@ -38,12 +47,50 @@ Connect TSMaster Load DBC And Set PowerMode Off
     END
 Stop All Signals And Disconnect TSMaster
     Stop Tsmaster Cyclic Can Message
+    disconnect_tsmaster
     Sleep    2s
 
 Stop All Signals And Stop Logcat
     Stop Tsmaster Cyclic Can Message
     stop logcat
-    Sleep    2s
+
+Open AC Main View
+    ${res}=    Get Element Text    ${Txt_GearPosResId}
+    # ${gearposition}    Set Variable    R
+    IF     $res == 'R'
+        Log    发送N档
+        ${message}=    Generate Can Message By Signal Name    VCU_VhclActlGearPos    1    VCU_VhclActlGearPosV    1
+        send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+        Sleep    1
+    END
+    ${res}=    Is Element Exist    ${Btn_ACBlowIconResId}
+    IF     not ${res}
+        Log    点击'HOME'以保证按钮存在
+        Click Element    ${Btn_HomeResId}
+        Sleep    1s
+    END
+    ${res}=    Is Element Exist    ${Btn_ACBlowIconResId}
+    IF     not ${res}
+        Log    ERROR
+        Fail    主界面不存在空调按钮，请确认
+    END
+    Click Element    ${Btn_ACBlowIconResId}
+    Sleep    1s
+Set Gear Position To N
+    Log    发送N档
+    ${message}=    Generate Can Message By Signal Name    VCU_VhclActlGearPos    1    VCU_VhclActlGearPosV    1
+    send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+    Sleep    1
+Set Gear Position To N And Stop Logcat
+    Set Gear Position To N
+    Stop LogCat
+
+Close Doors Set Gear Position To N And Stop LogCat
+    Log    Set Door Closed
+    ${message}=    Generate Can Message By Signal Name    BCM_DoorAjarSta_FL    0    BCM_DoorAjarSta_FR    0    BCM_DoorAjarSta_RR    0    
+    send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+    Sleep    1
+    Set Gear Position To N And Stop Logcat
     
 *** Settings ***
 Library           ../libraries/TSMasterController.py

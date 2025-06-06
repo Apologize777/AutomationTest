@@ -3,19 +3,146 @@ from ctypes import *
 import time
 from UiAutomatorLib import *
 import threading
-
+from queue import Queue
+import uiautomator2 as u2
+from DbcParser import *
 class TSMasterController:
     ROBOT_LIBRARY_SCOPE = 'GLOBAL'
     
     def __init__(self):
         self.appname = b'TSMaster'
         self.message = None
+        self.db = DbcParser()
         
         self.dev = UiAutomatorLib()
         
         self.filtered_msg_data = []
-
+        self.raw_msg_buffer = Queue()
+        self.stop_event = threading.Event()
+        self.collection_done = threading.Event()
+        # self.device = u2.connect()
+        
+        # CAN Interface
+        self.msg_buffer = (TLIBCANFD * 500)()
+        self.msg_count = c_int32(500)
+    # class   Uiautomator2_Dev:
+    #     def __init__(self,collecting_event=None) -> None:
+    #         self.collecting_event = collecting_event or threading.Event()
+    #     def 
     # 枚举当前插在电脑上的能够使用的CAN设备数量
+
+    def can_capture_thread(self, canchn: int=0, canfd: bool=True):
+        """High-speed thread to capture ALL CAN messages"""
+            # Blocking receive to ensure no messages are missed
+        with self.raw_msg_buffer.mutex:
+            self.raw_msg_buffer.queue.clear()
+        if canfd:
+            # self.msg_buffer = (TLIBCANFD * 500)()
+            tsfifo_clear_canfd_receive_buffers(canchn)
+            time.sleep(1.2) # 先等1.2s更新一下通道中的消息
+            while not self.stop_event.is_set():
+                # self.msg_buffer = (TLIBCANFD * 500)()
+                self.msg_count = c_int32(500)
+                # Blocking receive to ensure no messages are missed
+                result = tsfifo_receive_canfd_msgs(self.msg_buffer, self.msg_count, canchn, 1)
+            
+                if result == 0 and self.msg_count.value > 0:
+                    for i in range(self.msg_count.value):
+                        self.raw_msg_buffer.put(self.msg_buffer[i])
+                
+                if self.collection_done.is_set():
+                    break
+        else:
+            tsfifo_clear_can_receive_buffers(canchn)
+            time.sleep(1.2) # 先等1.2s更新一下通道中的消息
+            while not self.stop_event.is_set():
+                self.msg_count = c_int32(500)
+                # Blocking receive to ensure no messages are missed
+                result = tsfifo_receive_can_msgs(self.msg_buffer, self.msg_count, canchn, 1)
+                if result == 0 and self.msg_count.value > 0:
+                    for i in range(self.msg_count.value):
+                        self.raw_msg_buffer.put(self.msg_buffer[i])
+                
+                if self.collection_done.is_set():
+                    break
+    def  click_element_with_sync_state(self,filtered_id:str, element_locator,*args):
+        
+        btn = self.dev._wrapper_element_locator(element_locator)
+        # Start CAN capture BEFORE clicking
+        can_thread = threading.Thread(
+            target=self.can_capture_thread
+            # daemon=True
+        )
+        can_thread.start()
+        
+        # Wait for CAN thread to initialize
+        time.sleep(0.1)  
+        
+        # Execute the click
+        btn.click()
+        print("Button clicked - capturing messages...")
+        
+        # Allow time for all messages to arrive
+        time.sleep(1)  # Adjust based on your CAN traffic
+        
+        # Stop collection
+        self.collection_done.set()
+        self.stop_event.set()
+        can_thread.join()
+        self.filter_received_message_by_id_new(filtered_id)
+    
+
+    def filter_received_message_by_id_new(self, frameid: str):
+        """
+        通过报文ID来过滤TSMaster收到的CAN消息
+
+        :param frameid: 要过滤出来的消息id, 16进制字符串形式，0x不用写，比如：1A0  
+
+        :param canchn: 消息要送入的CAN硬件通道所对应的应用程序通道，序号默认从0开始
+        
+        :param canfd: 是否是CANFD报文, 默认是True, 即CANFD
+        """
+        msgid = eval('0x' + frameid)
+        messages = []
+        while not self.raw_msg_buffer.empty():
+            messages.append(self.raw_msg_buffer.get())
+        if not len(messages):
+            print ('Not got any message')
+        print(f"Captured {len(messages)} messages:")
+        for msg in messages:
+            if msg.FIdentifier == msgid:
+                self.filtered_msg_data.append(bytearray(msg.FData))
+            # print(f"0x{msg.FIdentifier:08X}: {bytes(msg.FData[:msg.FDLC]).hex()}")
+        
+
+    def capture_can_messages_and_click_element_parallel_new(self, filtered_id, element_locator, operation_type:str="click", *args):
+        """
+        并行执行关键字函数
+        使用自定义函数filter_received_message_by_id抓取日志的同时，点击界面上的元素，然后检查下发信号
+        
+        :param filtered_id: 用来过滤CAN信号的ID
+        
+        :param element_locator: 要点击元素的定位器
+        
+        :param operation_type: 对于元素执行的动作，可以选择click或者slide，默认click。
+        click：对应的函数是UiAutomatorLib中的click_element
+        slide：对应的函数是UiAutomatorLib中的slide_seekbar_to_position
+
+        :param *args: 如果operation_type是slide，该参数用来给函数slide_seekbar_to_position传参
+        """        
+       
+        # 创建并启动线程
+        if operation_type == "slide":
+            click_thread = threading.Thread(target=self.dev.slide_seekbar_to_position, args=(element_locator, args[0], args[1], args[2]))
+        else:
+            click_thread = threading.Thread(target=self.click_element_with_sync_state, args=(filtered_id, element_locator,))
+
+        click_thread.start()
+
+        # 等待两个线程结束
+        click_thread.join()
+    
+
     def _get_enumerate_hw_devices(self):
         ACount = c_int32(0)
         r = tsapp_enumerate_hw_devices(ACount)
@@ -216,7 +343,37 @@ class TSMasterController:
         
         time.sleep(2)
         self.message = None
-
+    
+    
+    def delete_last_cyclic_can_message(self):
+        """
+        停止TSMaster循环发送的CAN消息
+        parameter: args, singnalname 
+        """
+        
+        # if len(args) == 0:
+        #     tsapp_delete_cyclic_msgs()
+        # else:
+        # msg = self._wrapper_message(msgid, data, canchn, canfd)
+        
+##        if canfd:
+##            tsapp_delete_cyclic_msg_canfd(self.message)
+##        else:
+##            tsapp_delete_cyclic_msg_can(self.message)
+        # delete systempower on is not allowed:
+        if self.message.FIdentifier == 416:
+            # msg_416 = self.db.generate_can_message_by_signal_name('BCM_SysPwrMode',2,'BCM_SysPwrModeV',1)   
+            # self.send_tsmaster_can_message_cyclic(msg_416[0],msg_416[1],msg_416[2])
+            # time.sleep(3)
+            print(f"Delete systempower frame is not allowed:{hex(self.message.FIdentifier)}!")
+            return 0
+            
+        ret = tsapp_delete_cyclic_msg_canfd(self.message)
+        if ret ==0:
+            print(f'delete message:{hex(self.message.FIdentifier)} succeed!')
+        else:
+            print(f'delete message:{hex(self.message.FIdentifier)} failed!')
+    
     def receive_tsmaster_can_message(self, canchn: int=0, canfd: bool=True):
         """
         TSMaster收到的CAN消息
@@ -297,6 +454,26 @@ class TSMasterController:
         # 等待两个线程结束
         click_thread.join()
         can_thread.join()
+
+    def capture_can_messages_and_swipe_coordinates_parallel(self, filtered_id, *args):
+        """
+        并行执行关键字函数
+        使用自定义函数filter_received_message_by_id抓取日志的同时，点击界面上的元素，然后检查下发信号
+        
+        :param filtered_id: 用来过滤CAN信号的ID
+        
+        :param *args: 如果operation_type是slide，该参数用来给函数slide_seekbar_to_position传参
+        """        
+        # 创建并启动线程
+        can_thread = threading.Thread(target=self.filter_received_message_by_id, args=(filtered_id,))
+        click_thread = threading.Thread(target=self.dev.swipe_coordinates, args=(args[0], args[1], args[2],args[3]))
+
+        can_thread.start()
+        click_thread.start()
+
+        # 等待两个线程结束
+        click_thread.join()
+        can_thread.join()
     
     def get_filtered_message_datas(self):
         """
@@ -318,6 +495,20 @@ class TSMasterController:
         
         finalize_lib_tsmaster()
 
+    def get_timely_received_message_data(self,frameid: str):
+        '''
+        get received message data timely
+        '''
+        self.filter_received_message_by_id(frameid)
+        return self.filtered_msg_data
+
+    def get_timely_ODO(self):
+        '''
+        get ODO timely
+        '''
+        self.filter_received_message_by_id('26E')
+        return self.db.get_signal_value_from_message('26E',self.filtered_msg_data, 'ICU_ICUTotalOdometer')
+    
 
 if __name__ == "__main__":
     can_controller = TSMasterController()

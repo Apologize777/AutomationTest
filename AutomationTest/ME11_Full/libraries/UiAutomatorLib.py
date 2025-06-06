@@ -1,9 +1,12 @@
 import random
 import re
+import threading
 import uiautomator2 as u2
 import os
 import time
 import math
+from PIL import Image
+import numpy as np
 
 
 class UiAutomatorLib:
@@ -84,6 +87,26 @@ class UiAutomatorLib:
         except Exception as e:
             print(f"点击元素失败: {e}")
     
+    def reliable_click_element(self, locator, retries=2):
+        """
+        查找元素并点击
+        
+        :param locator: 元素定位器，如resourceId或text
+        :param retries: 尝试次数
+        """
+        for attamp in range(retries):
+            try:
+                element = self._wrapper_element_locator(locator)
+                if element.exists(timeout=2):
+                    element.click()
+                    print(f"成功点击元素: {locator}")
+                else:
+                    print(f"元素不存在: {locator}")
+
+            except Exception as e:
+                print(f"点击元素失败: {e}")
+            time.sleep(0.3)
+    
     def click_element_by_xpath(self, locator):
         """
         查找元素并点击
@@ -129,7 +152,7 @@ class UiAutomatorLib:
                 # 截取控件区域
                 bounds = image.info["bounds"]
                 screenshot = self.device.screenshot()
-                cropped_img = screenshot.crop((bounds["left"], bounds["top"], bounds["right"], bounds["bottom"]))
+                cropped_img = screenshot.crop((bounds["left"], bounds["top"], bounds["right"], bounds["bottom"])) # type: ignore
                 cropped_img.save(img_name + ".png")
             else:
                 print("未找到图片控件")
@@ -208,21 +231,26 @@ class UiAutomatorLib:
             if element.exists(timeout=2):
                 bounds = element.info['bounds']
                 x1, y1, x2, y2 = bounds['left'], bounds['top'], bounds['right'], bounds['bottom']
+                delta = 15
+                x1 = x1 + delta
+                x2 = x2 - delta
                 width = x2 - x1
-                if min_value <= 1:
-                    step = math.ceil(width / (max_value - min_value + 1))
-                else:
-                    step = round(width / (max_value - min_value + 1))
+                # if min_value <= 1:
+                #     step = math.ceil(width / (max_value - min_value))
+                # else:
+                #     step = round(width / (max_value - min_value))
+                step = width / (max_value - min_value)
                 # print(f"step is: {step}")
                 center_y = (y1 + y2) // 2
                 if pos_value >= min_value and pos_value <= max_value:
-                    if pos_value >= 15 and pos_value < 50:
-                        delta_step = 6
-                    elif pos_value >= 50:
-                        delta_step = 12
-                    else:
-                        delta_step = 16
-                    self.device.click(x1 + delta_step + step * (pos_value - min_value), center_y)
+                    delta_step = 0
+                    # if pos_value >= 15 and pos_value < :
+                    #     delta_step = 7
+                    # elif pos_value >= 50:
+                    #     delta_step = 13
+                    # else:
+                    #     delta_step = 17
+                    self.device.long_click(x1 + delta_step + round(step * (pos_value - min_value)), center_y)
                     # print(f"成功点击元素: {locator}")
                 else:
                     raise ValueError("要设置的位置数据错误")
@@ -230,6 +258,43 @@ class UiAutomatorLib:
                 print(f"元素不存在: {locator}")
         except Exception as e:
             print(f"点击元素失败: {e}")
+
+    def slide_seekbar_to_value(self, locator,  target_progress = 70):
+        """
+        横向滑动滑动条到对应位置。
+        滑块Cusor无法定位时，只能通过点击实现
+        
+        :param locator: Seekbar元素定位器，如resourceId
+        
+        :param min_value: Seekbar元素可以显示的最小值，比如1~8，那么这个值就是1
+        
+        :param max_value: Seekbar元素可以显示的最大值，比如1~8，那么这个值就是8
+        
+        :param pos_value: 滑动到要显示的值的位置，比如从1~8中选一个数
+        """
+        # min_value = int(min_value)
+        # max_value = int(max_value)
+        # pos_value = int(pos_value)
+        
+        try:
+            element = self._wrapper_element_locator(locator)
+            if element.exists(timeout=2):
+                bounds = element.info['bounds']  # 例如 [100, 500, 900, 600] (left, top, right, bottom)
+                start_x = bounds['left']    # 起始点 X（稍微偏移避免边缘）
+                end_x = bounds['right']     # 结束点 X
+                y = (bounds['top'] + bounds['bottom']) // 2  # Y 轴中心
+
+                # 滑动到指定进度（例如 70%）
+                target_x = start_x + (end_x - start_x) * target_progress / 100
+                # element.swipe(start_x, y, duration=0.5)  # 滑动操作
+                # self.click_coordinate(target_x, y)  # 滑动操作
+                # seekbar.drag_to(target_x, y, duration=0.5)  # 从当前位置拖拽到目标位置
+                element.set_text(target_progress)
+            else:
+                print(f"元素不存在: {locator}")
+        except Exception as e:
+            print(f"点击元素失败: {e}")
+
 
     def input_text(self, locator, text):
         """
@@ -308,12 +373,20 @@ class UiAutomatorLib:
             if element.exists:
                 # Get element bounds (x1, y1, x2, y2)
                 bounds = element.bounds()
-                
+                # array = np.zeros((5, 5))
+                # full_img = Image.fromarray(array)
                 # Take a full screenshot
-                full_img = self.device.screenshot()  # Returns PIL.Image
-                
+                full_img = self.device.screenshot()  # May return PIL.Image or np.ndarray
+
+                # Ensure full_img is a PIL Image
+                if not hasattr(full_img, "crop"):
+                    if isinstance(full_img, np.ndarray):
+                        full_img = Image.fromarray(full_img)
+                    else:
+                        raise TypeError("Screenshot is not a PIL Image or NumPy array.")
+
                 # Crop to the element's position
-                cropped_img = full_img.crop(bounds)
+                cropped_img = full_img.crop(bounds) # type: ignore
                 cropped_img.save(found_image)
                 return  found_image
             else:
@@ -377,10 +450,17 @@ class UiAutomatorLib:
             if element.exists(timeout=2):
                 text = element.get_text()
                 print(f"元素的文本内容: {text}")
+                # chinese_pattern =  '[\u4e00-\u9fff]+'
+                # filteredtext = re.findall(chinese_pattern,text)
+                # if not filteredtext:
+                #     print(f"元素文本内容不含中文: {text}")
+                #     return False
+                # filteredtext = filteredtext.join(",")
+                # pattern = re.compile(target_txt)
                 if re.match(target_txt, text):
                     return True
                 else:
-                    print(f"元素文本内容不匹配: {text} != {target_txt}")
+                    print(f"元素文本内容不匹配:{text}!={target_txt}")
                     return False
             else:
                 print(f"元素不存在: {locator}")
@@ -424,6 +504,30 @@ class UiAutomatorLib:
                 children = element.child(index=0)
                 print(f"获取到{len(children)}个子元素")
                 return children
+            else:
+                print(f"元素不存在: {locator}")
+                return []
+        except Exception as e:
+            print(f"获取子元素失败: {e}")
+            return []
+
+
+    def get_child_element_text(self, locator):
+        """
+        获取元素的子元素
+        
+        :param locator: 元素定位器，如resourceId或text
+        
+        :return: 子元素列表
+        """
+        try:
+            element = self._wrapper_element_locator(locator)
+            if element.exists(timeout=2):
+                second_item = element.child(className="android.widget.TextView")
+                if second_item.exists:
+                    print("Second wind speed item text:", second_item.get_text())
+                else:
+                    print("Second item not found!")
             else:
                 print(f"元素不存在: {locator}")
                 return []
@@ -589,23 +693,55 @@ class UiAutomatorLib:
             self.click_element(locator=locator) 
             time.sleep (0.5)
 
+    def dump_current_xml(self):
+        # 获取当前界面 XML
+        xml = self.device.dump_hierarchy()
+        # 保存到文件
+        with open("ui_dump.xml", "w", encoding="utf-8") as f:
+            f.write(xml)
+
+    def get_airconditionar_windspeed(self,index=1):
+        second_item = self.device.xpath(f'//*[@resource-id="com.android.car.carlauncher:id/rv_wind_speed"]/android.widget.TextView[{index}]')
+        if second_item.exists:
+            print("AC wind speed :", second_item.get_text())
+            return second_item.get_text()
+        else:
+            print("AC wind speed not found!")
+            return None
+
+    def get_airconditionar_temp(self,index=1):
+        second_item = self.device.xpath(f'//*[@resource-id="com.android.car.carlauncher:id/rv_me_temp"]/android.widget.TextView[{index}]')
+        if second_item.exists:
+            print("AC current temperature :", second_item.get_text())
+            return second_item.get_text()
+        else:
+            print("AC current temperature not found!")
+            return None
+        
+    def get_charg_remaing_time(self):
+        '''
+        Get hour and mins of remaing charing time as tuple
+        return:  (hour,mins)
+        '''
+        try:
+            locator = 'com.android.car.carlauncher:id/tv_charge_state_detail'
+            element = self._wrapper_element_locator(locator)
+            #剩余时间：65小时20分钟
+            pattern = '剩余时间：(\d+)小时(\d+)分钟'
+            if element.exists(timeout=2):
+                text = element.get_text()
+                hour = re.match(pattern,text).group(1)
+                min = re.match(pattern,text).group(2)
+                print (f'got remaing charing time hour:{hour}, min:{min}')
+                return  hour,min
+            else:
+                print(f"元素不存在: {locator}")
+                return []
+        except Exception as e:
+            print(f"获取子元素失败: {e}")
+            return []
 if __name__ == "__main__":
     # pass
     dev = UiAutomatorLib()
-##    slide = "com.bihu.carcontrol:id/seek_bar_charging_current"
-##    currentvalue = "com.bihu.carcontrol:id/tv_seek_progress_charging_current"
-##    
-##    slide = "com.bihu.carcontrol:id/seek_bar_target"
-##    currentvalue = "com.bihu.carcontrol:id/tv_seek_progress_target"
-##
-##    slide = "com.ub.settings:id/seek_multimedia"
-##    currentvalue = "com.ub.settings:id/tv_media_volume"
-##    slide = "com.ub.settings:id/seekBar"
-##    for pos in range(0, 11):
-##        print(f"pos is: {pos}")
-##        dev.slide_seekbar_to_position(slide, 0, 10, pos)
-##        #dev.get_element_text(currentvalue)
-
-    # print (dev.get_element_text_by_xpath('(//*[@resource-id="com.jh.btphone:id/tv_name"])[1]'))
-    print (dev.get_element_text_and_match('com.android.systemui:id/tv_tips','车辆处于拖车模式\n行驶前请退出！'))
-    dev.xpath('//*[@resource-id="com.android.systemui:id/layer_dialog"]/android.widget.FrameLayout[1]/android.widget.FrameLayout[1]/android.widget.LinearLayout[1]/android.widget.ImageView[1]')
+    dev.get_element_image_by_xpath('com.bihu.carcontrol:id/seek_bar_driving','drvingenery')
+    print(dev.get_airconditionar_windspeed(2))

@@ -16,7 +16,7 @@ Check_MCU_Version_Reboot
         Reboot Device
         Start Capture Logs AND APPEND
         Sleep    30s
-        ${ret}=    Get Mcu Version    
+        ${ret}=    Get Device Mcu Version
         Should Be Equal As Strings    ${ret}    ${ver}
     END
     [Teardown]    Stop Logcat

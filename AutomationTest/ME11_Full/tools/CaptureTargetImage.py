@@ -10,10 +10,10 @@ TarImagePath = os.path.join(root_dir, 'targetimages/')
 VarFilePath = os.path.join(root_dir, 'variables/target_images.py') 
 
 # 要抓拍的元素的resourceId
-EleResId = "com.android.systemui:id/iv_car_key"
+EleResId = "com.android.systemui:id/iv_p_gear_fault"
 
 # 目标图片的名称
-ImageName = "AntithftAuthRslt"
+ImageName = "PGearError"
 
 
 d = u2.connect()

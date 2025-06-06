@@ -9,7 +9,7 @@ TarImagePath = os.path.join(root_dir, 'screenshots/')
 
 
 # 目标图片的名称
-ImageName = "DOWW_L_Yellow_R_Red_RR_DoorOpened"
+ImageName = "TARGET_MAIN"
 
 
 d = u2.connect()

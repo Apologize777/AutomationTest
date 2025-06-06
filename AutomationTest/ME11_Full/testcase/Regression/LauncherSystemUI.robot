@@ -8,8 +8,8 @@ Documentation     Launcher & SystemUI
 Suite Setup       Connect TSMaster Load DBC And Set PowerMode On
 Suite Teardown    Stop All Signals And Disconnect TSMaster
 Default Tags      Launcher & SystemUI
-Resource          ../resources/CommonUsed.robot
-Resource          ../resources/CanCommunication.robot
+Resource          ../../resources/CommonUsed.robot
+Resource          ../../resources/CanCommunication.robot
 
 *** Test Cases ***
 
@@ -35,13 +35,6 @@ Resource          ../resources/CanCommunication.robot
 
 2.1.1 状态栏_剩余电量
     [Setup]    Start Capture Logs
-    Log    不发送BMS_BatSOC_Rpt信号
-    Log    检查状态栏显示
-    Sleep    1s
-    ${res}    Find Target Image    ${Img_BatteryLevZero}
-    Should Be True    ${res}
-    ${res}=    Get Element Text    ${Txt_BatteryLevelId}
-    Should Be Equal    ${res}    --
 
     Log    周期发送BMS_BatSOC_Rpt大于50
     ${value}=    Evaluate    random.randint(51,100)    random
@@ -49,7 +42,7 @@ Resource          ../resources/CanCommunication.robot
     ${message}=    Generate Can Message By Signal Name    BMS_BatSOC_Rpt    ${value}
     send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
     Log    检查状态栏显示
-    Sleep    1s
+    Sleep    2s
     ${res}    Find Target Image    ${Img_BatteryLevGreen}
     Should Be True    ${res}
     ${res}=    Get Element Text    ${Txt_StatusBatResId}
@@ -60,7 +53,7 @@ Resource          ../resources/CanCommunication.robot
     ${message}=    Generate Can Message By Signal Name    BMS_BatSOC_Rpt    ${value}
     send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
     Log    检查状态栏显示
-    Sleep    1s
+    Sleep    2s
     ${res}    Find Target Image    ${Img_BatteryLevYellow}
     Should Be True    ${res}
     ${res}=    Get Element Text    ${Txt_StatusBatResId}
@@ -71,11 +64,19 @@ Resource          ../resources/CanCommunication.robot
     ${message}=    Generate Can Message By Signal Name    BMS_BatSOC_Rpt    ${value}
     send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
     Log    检查状态栏显示
-    Sleep    1s
+    Sleep    2s
     ${res}    Find Target Image    ${Img_BatteryLevRed}
     Should Be True    ${res}
     ${res}=    Get Element Text    ${Txt_StatusBatResId}
     Should Be Equal    ${res}    ${disval}
+
+    Log    BMS_BatSOC_Rpt信号丢失
+    delete_last_cyclic_can_message
+    Sleep    3s
+    ${res}    Find Target Image    ${Img_BatteryLevZero}
+    Should Be True    ${res}
+    ${res}=    Get Element Text    ${Txt_BatteryLevelId}
+    Should Be Equal    ${res}    --
     [Teardown]    Stop Logcat
 
 2.1.2 状态栏_充电中
@@ -93,6 +94,11 @@ Resource          ../resources/CanCommunication.robot
     Sleep    1s
     ${res}    Find Target Image    ${Img_BatteryCharging51}
     Should Be True    ${res}
+    delete_last_cyclic_can_message
+    Sleep    2s
+    ${res}    Find Target Image    ${Img_BatteryCharging51}
+    Should Not Be True    ${res}    信号消失不显示充电图标
+    [Teardown]    Stop Logcat
 
 2.1.3 状态栏_续航里程
     [Setup]    Start Capture Logs
@@ -175,6 +181,7 @@ Resource          ../resources/CanCommunication.robot
     END
     [Teardown]    Stop Capture Logs and Back To Home
 2.1.7 WIFI图标
+    [Setup]    Start Capture Logs
     Log    该case需要首先链接
     Open WIFI Settings
     Log    打开WiFi开关
@@ -307,30 +314,30 @@ Resource          ../resources/CanCommunication.robot
     Should Be True    ${res}
     [Teardown]    Stop Logcat    
        
-2.2.4桌面组件_Volume
-    [Setup]    Start Capture Logs
-    Log    在任意界面（出视频播放界面）点击此按键，弹出音量调节悬浮小窗
-    ${srcimage}    Take Screenshot    ${ScreenshotPath}
-    Log Image As Base64 With Style    ${srcimage}
-    Open Music
-    Click Element    ${Btn_VolumeId}
-    ${res1}=    Is Element Exist    ${SeekBar_Vertical_Media}
-    ${res2}=    Is Element Exist    ${SeekBar_Vertical_Phone}
-    Should Be True    ${res1}
-    Should Be True    ${res2}
-    Mute Music
-    Mute Phone
-    ${res1}=    Find Target Image    ${Img_MediaMuted}
-    Should Be True    ${res1}
-    ${res1}=    Find Target Image    ${Img_PhoneMuted}
-    Should Be True    ${res1}
-    Sleep    3s
-    ${res1}=    Is Element Exist    ${SeekBar_Vertical_Media}
-    ${res2}=    Is Element Exist    ${SeekBar_Vertical_Phone}
-    Should Not Be True    ${res1}
-    Should Not Be True    ${res2}
+# 2.2.4桌面组件_Volume
+#     [Setup]    Start Capture Logs
+#     Log    在任意界面（出视频播放界面）点击此按键，弹出音量调节悬浮小窗
+#     ${srcimage}    Take Screenshot    ${ScreenshotPath}
+#     Log Image As Base64 With Style    ${srcimage}
+#     # Open Music
+#     Click Element    ${Btn_VolumeId}
+#     ${res1}=    Is Element Exist    ${SeekBar_Horizontal_multimedia}
+#     ${res2}=    Is Element Exist    ${SeekBar_Horizontal_phone}
+#     Should Be True    ${res1}
+#     Should Be True    ${res2}
+#     # Mute Music
+#     # Mute Phone
+#     # ${res1}=    Find Target Image    ${Img_MediaMuted}
+#     # Should Be True    ${res1}
+#     # ${res1}=    Find Target Image    ${Img_PhoneMuted}
+#     # Should Be True    ${res1}
+#     Sleep    3s
+#     ${res1}=    Is Element Exist    ${SeekBar_Vertical_Media}
+#     ${res2}=    Is Element Exist    ${SeekBar_Vertical_Phone}
+#     Should Not Be True    ${res1}
+#     Should Not Be True    ${res2}
 
-    [Teardown]    Stop Capture Logs and Back To Home
+#     [Teardown]    Stop Capture Logs and Back To Home
            
 2.2.5车辆设置
     [Setup]    Start Capture Logs

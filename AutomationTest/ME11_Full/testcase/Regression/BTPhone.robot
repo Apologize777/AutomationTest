@@ -1,9 +1,9 @@
 *** Settings ***
 Default Tags      BTPhone
-Resource          ../resources/CanCommunication.robot
-Resource          ../resources/CommonUsed.robot
-Resource          ../resources/BT_Common.robot
-Library    ../libraries/UiAutomatorLib.py
+Resource          ../../resources/CanCommunication.robot
+Resource          ../../resources/CommonUsed.robot
+Resource          ../../resources/BT_Common.robot
+# Library    ../libraries/UiAutomatorLib.py
 
 *** Test Cases ***
 2.1.1 蓝牙电话-未连接时界面跳转

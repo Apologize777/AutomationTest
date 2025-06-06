@@ -83,7 +83,7 @@ Log Image As Base64 With Style
     ${image_bytes}=  Get Binary File  ${image_path}
     ${base64}=  Evaluate  "data:image/png;base64," + __import__("base64").b64encode($image_bytes).decode("utf-8")
     # 输出 HTML 格式的日志
-    Log  <img src="${base64}" style="height:70%; width:70%;">    HTML
+    Log  <img src="${base64}" style="height:70%; width:70%;">    HTML    
 
 Log Image As Base64 As Origine Size
     [Arguments]  ${image_path}
@@ -92,6 +92,10 @@ Log Image As Base64 As Origine Size
     ${base64}=  Evaluate  "data:image/png;base64," + __import__("base64").b64encode($image_bytes).decode("utf-8")
     # 输出 HTML 格式的日志
     Log  <img src="${base64}" style="width: auto; height: auto; max-width: none;">    HTML
+
+Take Screenshot And Log To Report
+    ${srcimage}    Take Screenshot    ${ScreenshotPath}
+    Log Image As Base64 With Style    ${srcimage}
 
 Find Target Image
     [Arguments]    ${imgname}    ${tolerance}=0.97    # 目标图片名称和查找容忍度
@@ -146,13 +150,19 @@ Swipe Cluster View To First Page
             Swipe Coordinates    0    563    294    563
         END
     END
+
+Swipe Cluster From TopRight To BottemRight
+    Log    向下滑动界面
+    Swipe Coordinates    1267    61    1267    707
+
+Swipe Cluster From BottemRight To TopRight
+    Log    向上滑动界面
+    Swipe Coordinates    1267    707    1267    61
 Click Coordinate New
     [Arguments]    ${corlist}
     ${x}=    Set Variable    ${corlist}[0]
     ${y}=    Set Variable    ${corlist}[1]
     Click Coordinate     ${x}    ${y}
-
-
 *** Settings ***
 Variables         ../variables/common.py
 Variables         ../variables/element_locators.py

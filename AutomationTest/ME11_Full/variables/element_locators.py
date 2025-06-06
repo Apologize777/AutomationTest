@@ -40,6 +40,24 @@ Btn_TrailerModeResId = "com.bihu.carcontrol:id/tv_trailer_mode"
 Btn_BTPhoneCloseId = "com.jh.btphone:id/iv_close"
 Btn_SettingsCloseId = "com.ub.settings:id/iv_exit"
 
+#Vehicle Control
+Btn_Id_Veh_Settings_tv_wiper_1 = "com.bihu.carcontrol:id/tv_wiper_1"
+Btn_Id_Veh_Settings_tv_wiper_2 = "com.bihu.carcontrol:id/tv_wiper_2"
+Btn_Id_Veh_Settings_tv_wiper_3 = "com.bihu.carcontrol:id/tv_wiper_3"
+Btn_Id_Veh_Settings_tv_wiper_4 = "com.bihu.carcontrol:id/tv_wiper_4"
+Btn_Id_Veh_Settings_tv_wiper_5 = "com.bihu.carcontrol:id/tv_wiper_5"
+Btn_Id_Veh_Settings_tv_accompany_1 = "com.bihu.carcontrol:id/tv_accompany_1"
+Btn_Id_Veh_Settings_tv_accompany_2 = "com.bihu.carcontrol:id/tv_accompany_2"
+Btn_Id_Veh_Settings_tv_accompany_3 = "com.bihu.carcontrol:id/tv_accompany_3"
+Btn_Id_Veh_Settings_tv_accompany_4 = "com.bihu.carcontrol:id/tv_accompany_4"
+Btn_Id_Veh_Settings_tv_accompany_5 = "com.bihu.carcontrol:id/tv_accompany_5"
+Btn_Id_Veh_Settings_tv_key_1 = "com.bihu.carcontrol:id/tv_key_1"
+Btn_Id_Veh_Settings_tv_key_2 = "com.bihu.carcontrol:id/tv_key_2"
+Btn_Id_Veh_Settings_tv_key_3 = "com.bihu.carcontrol:id/tv_key_3"
+Btn_Id_Veh_Settings_tv_key_4 = "com.bihu.carcontrol:id/tv_key_4"
+Btn_Id_Veh_Settings_tv_key_5 = "com.bihu.carcontrol:id/tv_key_5"
+
+
 # 如下几个等级设置变量需要拼接最后的数字
 Btn_WiprIntlTimeLvResId = "com.bihu.carcontrol:id/tv_wiper_"
 Btn_FollowMeHomeLvResId = "com.bihu.carcontrol:id/tv_accompany_"
@@ -78,6 +96,7 @@ Txt_RemChrgHourResId = "com.android.systemui:id/tv_hour"
 Txt_RemChrgMinResId = "com.android.systemui:id/tv_min"
 Txt_BattCurResId = "com.android.systemui:id/tv_power_battery_current"
 Txt_BattVolResId = "com.android.systemui:id/tv_power_battery_voltage"
+Txt_KL30VoltageId = "com.android.systemui:id/tv_accumulator_voltage"
 Txt_AvgPowerConsResId = "com.android.systemui:id/tv_value1"
 Txt_ActPowerConsResId = "com.android.systemui:id/tv_value"
 Txt_OdoMileResId = "com.android.systemui:id/tv_value2"
@@ -92,6 +111,13 @@ Txt_StatusMilResId = "com.android.systemui:id/tv_km"
 Txt_OutDoorTempResId = "com.android.systemui:id/tv_outdoor_temp"
 
 Txt_ChrgCurLmtValResId = "com.bihu.carcontrol:id/tv_seek_progress_charging_current"
+Txt_ChrgStateDetailId = "com.android.car.carlauncher:id/tv_charge_state_detail"
+Txt_ChrgCurHUId = "com.android.car.carlauncher:id/tv_power_battery_current_a_value"
+Txt_ChrgVoltHUId = "com.android.car.carlauncher:id/tv_power_battery_current_v_value"
+Txt_ChrgPowerHUId = "com.android.car.carlauncher:id/tv_power_battery_current_meter_value"
+Txt_ChrgSOCHUId = "com.android.car.carlauncher:id/tv_charge_state_percent"
+
+
 Txt_TarBattVolValResId = "com.bihu.carcontrol:id/tv_seek_progress_target"
 Txt_MondayResId = "com.bihu.carcontrol:id/tv_monday"
 Txt_TuesdayResId = "com.bihu.carcontrol:id/tv_tuesday"
@@ -127,6 +153,19 @@ Bkg_BlowFeetRResId = "com.android.car.carlauncher:id/iv_wind_effect_bottom_r"
 Bkg_BlowFaceFeetBgResId = "com.android.car.carlauncher:id/iv_blow_bg"
 Bkg_BlowFaceLResId = "com.android.car.carlauncher:id/iv_wind_middle_l"
 Bkg_BlowFaceRResId = "com.android.car.carlauncher:id/iv_wind_middle_r"
+Btn_ACDefrostId = "com.android.car.carlauncher:id/rb_defrost"
+Btn_ACrb_windowId = "com.android.car.carlauncher:id/rb_window"
+Btn_ACrb_feetId = "com.android.car.carlauncher:id/rb_feet"
+Btn_ACrb_feet_windowId = "com.android.car.carlauncher:id/rb_feet_window"
+Btn_ACrb_face_feetId = "com.android.car.carlauncher:id/rb_face_feet"
+Btn_ACrb_faceId = "com.android.car.carlauncher:id/rb_face"
+Btn_ACrb_innerId = "com.android.car.carlauncher:id/rb_inner"
+Btn_ACtv_comfortId = "com.android.car.carlauncher:id/tv_comfort"
+Btn_ACtv_saveId = "com.android.car.carlauncher:id/tv_save"
+Btn_AC_AC_Id = "com.android.car.carlauncher:id/btn_ac"
+
+
+
 
 # RVC背景
 Bkg_RVCLineResId = "com.gecko.car.dvr:id/rvc_line"
@@ -244,7 +283,7 @@ Txt_MusicBTMusicTabId = "com.bihu.bhmusic:id/rb_bt_music"  #蓝牙音乐
 Txt_MusicBTSetId = "com.bihu.bhmusic:id/tv_bluetooth_set"  #蓝牙设置
 Txt_MusicBTConnectNewDevId = "com.bihu.bhmusic:id/tv_connect_new_bt_btn"  #连接新设备
 Txt_SystemSettingsBTForgetId = "com.ub.settings:id/tvRemove"  #忽略此设备
-Txt_MusicBTNOPairedDev = "com.ub.settings:id/tvRemove"  #您的系统还未连接过设备，点击连接设备
+Txt_MusicBTNOPairedDev = "您的系统还未连接过设备，点击连接设备"  
 Txt_MusicBTPairNewDevId = "com.bihu.bhmusic:id/tv_connect_bt_btn1"  #连接设备
 	
 
@@ -263,7 +302,7 @@ Txt_AppListVideo = "视频"
 Txt_AppListCarbin = "货舱监控"
 Txt_AppListTuner = "收音机"
 Txt_AppList = [Txt_AppListMusic,Txt_AppListHiCar,Txt_AppListBTPhone,Txt_AppListVideo,Txt_AppListCarbin,Txt_AppListTuner,Txt_SysSettings]
-Txt_SystemSettingsHiCar = "HUAWEI HiCar 连接管理"
+Txt_SystemSettingsHiCar = "HUAWEI HiCar \n连接管理"
 Txt_SystemSettingsHiCarLable = "com.ub.settings:id/tv_device_label"
 Txt_SystemSettingsMCULable = "com.ub.settings:id/tv_mcu_name"
 Txt_SystemSettingsMCUVersion = "com.ub.settings:id/t_mcu_version"
@@ -290,7 +329,7 @@ Txt_RRDoorOpen = "隔板门未关"
 Txt_TrunkDoorOpen = "后背门未关"
 Txt_IndicationKeyCloser = "请将钥匙靠近线圈"
 Txt_IndicationShifttoNeutral = "请挂驻车档"
-Txt_KeyLoBattLvlWarn = "钥匙电量低"
+Txt_KeyLoBattLvlWarn = "钥匙电量过低"
 Txt_AntithftAuthRslt = "防盗认证未通过"
 Txt_WarnKeyOutReminder = "钥匙不在车内"
 Txt_WarnNoKeyFound = "钥匙未找到"
@@ -322,7 +361,7 @@ Txt_TMPS_AbnmPrsrWarn = "胎压系统故障"
 Txt_BMS_InsulationWrningDistgsh0X1 = "车辆绝缘故障"
 Txt_BMS_InsulationWrningDistgsh0X2 = "充电桩绝缘故障"
 Txt_BMS_ThermalrunawayWrn = "动力电池过热\\n有自燃风险，请立即下车逃生"
-Txt_EHB_AVHDispMSG0X1 = "自动驻车无法开启\\n不在D档"
+Txt_EHB_AVHDispMSG0X1 = "自助驻车无法开启\\n不在D档"
 Txt_EHB_AVHDispMSG0X2 = "自动驻车无法开启\\n请踩下制动踏板"
 Txt_EHB_AVHDispMSG0X3 = "自动驻车无法开启\\n请关闭车门"
 Txt_EHB_EPB_DisplayMsg0X2 = "请踩下制动踏板"
@@ -334,11 +373,15 @@ Txt_EHB_EPB_SystemState0x6 = "车辆处于拖车模式\n行驶前请退出！"
 Txt_EHB_EPB_SystemState0x8 = "车辆处于维修模式\n行驶前请退出！"
 
 Txt_Charging = "充电中"
+Txt_DisCharging = "放电中"
 Txt_Heating = "动力电池加热中，即将充电"
+Txt_Heating_new = "电池加热中，即将充电"
 Txt_V2LDischarging = "放电枪已连接，正在放电中"
+Txt_InCarDischarging = "车内放电中"
 Txt_ChargingError = "充电错误，请检查充电枪"
 Txt_ChargingStopped = "放电已停止，请移除放电枪"
 Txt_ChargingReserved = "充电枪已连接，预约充电执行中"
+Txt_ChargingWaitting = "待充电"
 
 Txt_12VBattLow = "低压电池电量不足"
 Txt_PowerBattery = "动力电池"
@@ -366,6 +409,8 @@ Txt_FixMaintainenceAlarm = "保养提醒"
 Txt_TripInfos = "行程信息"
 Txt_ResetDataTip = "是否清除历史行车数据？"
 Txt_ChargingStateDone = "充电已完成，请移除充电枪"
+Txt_DCS_ActOprtMode_0x5 = "剩余时间"
+Txt_DCS_ActOprtMode_0x6 = "充电完成"
 Txt_AutoBrightness = "自动调节亮度"
 Txt_Operator = "运营商"
 Txt_ChinaUnicom = "中国联通"
@@ -379,19 +424,20 @@ Txt_DevcieMgmt = "设备管理"
 Txt_TestBTDevice = "OPPO Reno10 Pro+ 5G" 
 
 #AIR CONDITIONER
-Btn_ACSeatHeatOffId = "com.android.car.carlauncher:id/rb_warm_off"
-Btn_ACSeatHeatLowId = "com.android.car.carlauncher:id/rb_warm_low"
-Btn_ACSeatHeatMidId = "com.android.car.carlauncher:id/rb_warm_medium"
-Btn_ACSeatHeatHighId = "com.android.car.carlauncher:id/rb_warm_high"
-Btn_ACSeatHeatId = [Btn_ACSeatHeatOffId,Btn_ACSeatHeatLowId,Btn_ACSeatHeatMidId,Btn_ACSeatHeatHighId]
+Btn_ACSeatHeatId_1 = "com.android.car.carlauncher:id/rb_warm_off"
+Btn_ACSeatHeatId_2 = "com.android.car.carlauncher:id/rb_warm_low"
+Btn_ACSeatHeatId_3 = "com.android.car.carlauncher:id/rb_warm_medium"
+Btn_ACSeatHeatId_4 = "com.android.car.carlauncher:id/rb_warm_high"
+Btn_ACSeatHeatId = [Btn_ACSeatHeatId_1,Btn_ACSeatHeatId_2,Btn_ACSeatHeatId_3,Btn_ACSeatHeatId_4]
 
 Btn_ACSeatHeatId_Value_map = {
-    Btn_ACSeatHeatOffId: 1,
-    Btn_ACSeatHeatLowId: 2,
-    Btn_ACSeatHeatMidId: 3,
-    Btn_ACSeatHeatHighId: 4,
+    Btn_ACSeatHeatId_1: 1,
+    Btn_ACSeatHeatId_2: 2,
+    Btn_ACSeatHeatId_3: 3,
+    Btn_ACSeatHeatId_4: 4,
 }
 Btn_warm_wheelId = "com.android.car.carlauncher:id/btn_warm_wheel"
+Btn_AC_PowerId = "com.android.car.carlauncher:id/btn_switch"
 
 #VehicleSettings
 Seekbar_DrivingPwrId = "com.bihu.carcontrol:id/seek_bar_driving"
@@ -399,13 +445,17 @@ Seekbar_RecuperatePwrId = "com.bihu.carcontrol:id/seek_bar_energy"
 Txt_DrivingPwrId = "com.bihu.carcontrol:id/tv_seek_progress_driving"
 Txt_RecuperatePwrId = "com.bihu.carcontrol:id/tv_seek_progress_energy"
 Txt_TPMSLearningId = "com.bihu.carcontrol:id/tv_tire_pressure_learning"
+Txt_TPMSResetId = "com.bihu.carcontrol:id/tv_tire_pressure_reset"
 Img_MaintainenceAlarmId = "com.bihu.carcontrol:id/switch_maintain_tips"
 Txt_ClusterWaringID = "com.android.systemui:id/tv_tips"
+
 
 #ACC
 Img_ACC_tar_obj_main = "com.android.systemui:id/car_model_tar_obj_main"
 Txt_ACC_Active_Fail_Reason_ID = "com.android.systemui:id/adas_not_avail_reason"
 Txt_ADAS_Quit_Reason_ID = "com.android.systemui:id/adas_quit_reason"
+Txt_ADAS_TakeOver_SteerWheel_ID = "com.android.systemui:id/adas_take_over_steer_wheel_text"
+
 Txt_ADAS_Work_State_ID = "com.android.systemui:id/one_line_text_dialog_text"
 Img_ACC_Camera_restrained = "com.android.systemui:id/adas_fault_reason_img"
 Txt_ADAS_Fault_Reason_ID = "com.android.systemui:id/adas_fault_reason_text"
@@ -460,6 +510,7 @@ Img_ACC_Redar_Error_RL = 'com.android.systemui:id/adas_fault_reason_img'
 Txt_ACC_Redar_Error_RL = '后左方雷达故障'
 Txt_ACC_Redar_Error_RR = '后右方雷达故障'
 Txt_ACC_Redar_Error_R = '后方雷达故障'
+Txt_ACC_FCM_Camera_Init_Fail = '摄像头初始化失败'
 
 
 #ACC SETTINGS
@@ -520,6 +571,10 @@ country_id_0x1D="挪威"
 country_id_0x1E="瑞士"
 country_id_0x3F="其他"
 
+#Charging View
+Btn_ChargCloseRes_Id= 'com.android.car.carlauncher:id/iv_charge_close'
+Img_Charg_view_battery_mode_Id= 'com.android.car.carlauncher:id/view_battery_mode'
+Img_Charg_State_thumbnail_view_Id= 'com.android.car.carlauncher:id/tv_charge_state'
 
 
 

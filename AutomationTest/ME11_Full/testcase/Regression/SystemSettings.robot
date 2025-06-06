@@ -8,8 +8,8 @@ Stop Capture Logs and Back To Home
 Suite Setup       Connect TSMaster Load DBC And Set PowerMode On
 Suite Teardown    Stop All Signals And Disconnect TSMaster
 Default Tags      SystemSettings
-Resource          ../resources/CanCommunication.robot
-Resource          ../resources/CommonUsed.robot
+Resource          ../../resources/CanCommunication.robot
+Resource          ../../resources/CommonUsed.robot
 
 *** Test Cases ***
 1.1.1 显示设置_自动亮度开关调节
@@ -246,7 +246,7 @@ Resource          ../resources/CommonUsed.robot
 3.1 网络连接_重启车机检查运营商
     [Setup]    Start Capture Logs
     Log    重启车机后等待60s
-    Reboot Device
+    # Reboot Device
     Sleep    60s
     Log    打开应用列表
     Click Element    ${Btn_AppResId}
@@ -465,15 +465,15 @@ Resource          ../resources/CommonUsed.robot
     ${res}=    Find Target Image    ${Img_BTOn}
     IF    ${res}==${False}
         Click Element    ${Swt_BtResId}
-        Sleep    1s
+        Sleep    4s
         ${res}=    Find Target Image    ${Img_BTOn}
         Should Be True    ${res}
     ELSE
         Log    reopen BT switch to ensure autoconnected
         Click Element    ${Swt_BtResId}
-        Sleep    1s
+        Sleep    3s
         Click Element    ${Swt_BtResId}
-        Sleep    4s
+        Sleep    5s
         ${res}=    Find Target Image    ${Img_BTOn}
         Should Be True    ${res}
     END

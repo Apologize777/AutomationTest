@@ -1,7 +1,7 @@
 import time
 import uiautomator2 as u2
-from libraries.can_test import TSMasterController
-from libraries.can_test import DbcParser
+import TSMasterController
+import DbcParser
 import os
 root_dir = os.path.join(os.path.dirname(__file__), '../')
 
@@ -20,7 +20,7 @@ def get_image():
     t = TSMasterController.TSMasterController()
     t.connect_tsmaster()
     dbc = DbcParser.DbcParser()
-    dbc.load_dbc('./dbc/ME11.dbc')
+    dbc.load_dbc('./dbc/ME11_CMX_BACCANFD_PPVCar_V01.12_20250324.dbc')
     data = dbc.generate_can_message_by_signal_name("CRRR_A_Chksum1",0)
     t.send_tsmaster_can_message_cyclic(data[0], data[1], data[2])
     time.sleep(1)

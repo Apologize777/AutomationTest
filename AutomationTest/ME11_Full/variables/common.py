@@ -12,4 +12,4 @@ TarImagePath = os.path.join(root_dir, 'targetimages/')
 CaseLogsPath = os.path.join(root_dir, 'logs/') 
 
 # dbc文件
-DbcFilePath = os.path.join(root_dir, 'dbc/ME11.dbc') 
+DbcFilePath = os.path.join(root_dir, 'dbc/ME11_CMX_BACCANFD_PPVCar_V01.12_20250324.dbc') 

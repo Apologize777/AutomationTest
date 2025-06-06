@@ -76,13 +76,13 @@ class AdbLib:
         """
         return self.run_adb_command('reboot')
     
-    def get_mcu_version(self):
+    def get_device_mcu_version(self) -> str:
         """
-        get device mcu version
+        get target device mcu version
         """
         ret =  self.run_adb_command('shell getprop gecko.mcu.version')
         return  ret.strip()
 
 if __name__ == "__main__":
    d = AdbLib()
-   d.get_mcu_version()
+   d.get_device_mcu_version()
