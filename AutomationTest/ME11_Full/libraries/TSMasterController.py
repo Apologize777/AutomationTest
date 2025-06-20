@@ -1,26 +1,20 @@
 from TSMasterAPI import *
 from ctypes import *
 import time
-from UiAutomatorLib import *
+from UiAutomatorLib import  UiAutomatorLib as   UiAutomatorLib2
 import threading
 from queue import Queue
-import uiautomator2 as u2
-from DbcParser import *
 class TSMasterController:
     ROBOT_LIBRARY_SCOPE = 'GLOBAL'
     
     def __init__(self):
         self.appname = b'TSMaster'
         self.message = None
-        self.db = DbcParser()
-        
-        self.dev = UiAutomatorLib()
-        
+        self.dev = UiAutomatorLib2()
         self.filtered_msg_data = []
         self.raw_msg_buffer = Queue()
         self.stop_event = threading.Event()
         self.collection_done = threading.Event()
-        # self.device = u2.connect()
         
         # CAN Interface
         self.msg_buffer = (TLIBCANFD * 500)()
@@ -350,21 +344,8 @@ class TSMasterController:
         停止TSMaster循环发送的CAN消息
         parameter: args, singnalname 
         """
-        
-        # if len(args) == 0:
-        #     tsapp_delete_cyclic_msgs()
-        # else:
-        # msg = self._wrapper_message(msgid, data, canchn, canfd)
-        
-##        if canfd:
-##            tsapp_delete_cyclic_msg_canfd(self.message)
-##        else:
-##            tsapp_delete_cyclic_msg_can(self.message)
         # delete systempower on is not allowed:
         if self.message.FIdentifier == 416:
-            # msg_416 = self.db.generate_can_message_by_signal_name('BCM_SysPwrMode',2,'BCM_SysPwrModeV',1)   
-            # self.send_tsmaster_can_message_cyclic(msg_416[0],msg_416[1],msg_416[2])
-            # time.sleep(3)
             print(f"Delete systempower frame is not allowed:{hex(self.message.FIdentifier)}!")
             return 0
             
@@ -474,7 +455,7 @@ class TSMasterController:
         # 等待两个线程结束
         click_thread.join()
         can_thread.join()
-    
+
     def get_filtered_message_datas(self):
         """
         返回通过报文ID过滤后的CAN消息
@@ -501,13 +482,6 @@ class TSMasterController:
         '''
         self.filter_received_message_by_id(frameid)
         return self.filtered_msg_data
-
-    def get_timely_ODO(self):
-        '''
-        get ODO timely
-        '''
-        self.filter_received_message_by_id('26E')
-        return self.db.get_signal_value_from_message('26E',self.filtered_msg_data, 'ICU_ICUTotalOdometer')
     
 
 if __name__ == "__main__":

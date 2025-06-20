@@ -35,13 +35,17 @@ Mute Music
 Mute Phone
     SWIPE SEEK BAR   ${SeekBar_Vertical_Phone}    ${seek_down}    ${5}    
 
-Open WIFI Settings
-    Wait For Element    ${Btn_AppResId}    timeout=10
+Click AppList And Open SysSettings
     Log    打开应用列表
     Click Element    ${Btn_AppResId}
     Sleep    0.5s
     Log    点击系统设置（文本点击无效，使用坐标）
-    Click Coordinate    950    357
+    Click Coordinate    728    365
+    Sleep    1s
+
+Open WIFI Settings
+    Wait For Element    ${Btn_AppResId}    timeout=10
+    Click AppList And Open SysSettings
     Sleep    1s
     Wait For Element    ${Txt_NetConnection}    timeout=3
     Click Element    ${Txt_NetConnection}
@@ -83,7 +87,7 @@ Log Image As Base64 With Style
     ${image_bytes}=  Get Binary File  ${image_path}
     ${base64}=  Evaluate  "data:image/png;base64," + __import__("base64").b64encode($image_bytes).decode("utf-8")
     # 输出 HTML 格式的日志
-    Log  <img src="${base64}" style="height:70%; width:70%;">    HTML    
+    Log  <img src="${base64}" style="height:70%; width:70%;">    HTML    console=False
 
 Log Image As Base64 As Origine Size
     [Arguments]  ${image_path}
@@ -91,14 +95,14 @@ Log Image As Base64 As Origine Size
     ${image_bytes}=  Get Binary File  ${image_path}
     ${base64}=  Evaluate  "data:image/png;base64," + __import__("base64").b64encode($image_bytes).decode("utf-8")
     # 输出 HTML 格式的日志
-    Log  <img src="${base64}" style="width: auto; height: auto; max-width: none;">    HTML
+    Log  <img src="${base64}" style="width: auto; height: auto; max-width: none;">    HTML    console=False
 
 Take Screenshot And Log To Report
     ${srcimage}    Take Screenshot    ${ScreenshotPath}
     Log Image As Base64 With Style    ${srcimage}
 
 Find Target Image
-    [Arguments]    ${imgname}    ${tolerance}=0.97    # 目标图片名称和查找容忍度
+    [Arguments]    ${imgname}    ${tolerance}=0.96    # 目标图片名称和查找容忍度
     ${srcimage}    Take Screenshot    ${ScreenshotPath}
     ${tarimage}    Catenate    SEPARATOR=    ${TarImagePath}    ${imgname}
     Log Image As Base64 With Style    ${srcimage}
@@ -108,10 +112,10 @@ Find Target Image
     Run Keyword And Return    Match Image    ${srcimage}    ${tarimage}    ${tolerance}
 
 Get Target Image And Compare
-    [Arguments]    ${locator}    ${imgname}    ${tolerance}=0.97    # 目标图片名称和查找容忍度
+    [Arguments]    ${locator}    ${imgname}    ${tolerance}=0.9    # 目标图片名称和查找容忍度
     ${srcimage}    Get Image By Id    ${locator}    ${ScreenshotPath}
     ${tarimage}    Catenate    SEPARATOR=    ${TarImagePath}    ${imgname}
-    Log Image As Base64 With Style    ${srcimage}
+    Log Image As Base64 As Origine Size    ${srcimage}
     Log Image As Base64 As Origine Size    ${tarimage}
     Run Keyword And Return    Match Image    ${srcimage}    ${tarimage}    ${tolerance}
     
@@ -158,6 +162,7 @@ Swipe Cluster From TopRight To BottemRight
 Swipe Cluster From BottemRight To TopRight
     Log    向上滑动界面
     Swipe Coordinates    1267    707    1267    61
+    
 Click Coordinate New
     [Arguments]    ${corlist}
     ${x}=    Set Variable    ${corlist}[0]

@@ -26,6 +26,10 @@ class Common:
     def get_iterable_data (self, iter_item, index):
         return iter_item[index]
     
+    def round_traditional(self, n, decimals=0):
+        epsilon = 1e-10  # 防止浮点误差
+        return int(round(n + epsilon, decimals))
+    
 if __name__ == "__main__":
     b = Common()
-    print(b.evaluate_temperature(-7.354245))
+    print(b.round_traditional(10.5,0))

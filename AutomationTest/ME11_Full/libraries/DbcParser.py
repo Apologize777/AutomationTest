@@ -47,7 +47,7 @@ class DbcParser:
 
             # 获取指定信号的值
             if signal_name in decoded_message:
-                singal_values.append(int(decoded_message[signal_name]))# type: ignore
+                singal_values.append(int(decoded_message[signal_name]))
             else:
                 raise ValueError(f"信号名称 '{signal_name}' 不存在于报文中")
 
@@ -91,10 +91,10 @@ class DbcParser:
             if signal_name in decoded_message:
                 return decoded_message[signal_name]# type: ignore
             else:
-                print(f"信号名称 '{signal_name}' 不存在于报文中")
+                print(f'信号名称 {signal_name} 不存在于报文中')
                 return  None
 
-    def generate_can_message_by_signal_name(self, *args):
+    def generate_can_message_by_signal_name(self,  *args, **kwargs):
         """
         通过信号名和信号值来生成待发送的报文。
 
@@ -105,13 +105,15 @@ class DbcParser:
         :param args: 信号名称和值的键值对，例如：'signal1', value1, 'signal2', value2, ...
         信号要发送的物理值，必需是十进制数
         
+        :param kwargs: SysPwrMode=True ,当messageID = 416 且SysPwrMode不在信号列表内时,是否设置系统电源模式为ON, default:True
+        
         :return: 封装后的消息id, 数据，周期值
         """
         msg_data = {}
         message = None
         
         # 遍历所有报文，查找包含该信号的报文
-        for msg in self.database.messages:# type: ignore
+        for msg in self.database.messages:
             if args[0] in msg.signal_tree:
                 message = msg
                 break
@@ -138,73 +140,12 @@ class DbcParser:
                 value = 0
              
             msg_data[signal.name] = value
-
+        powermode = True
+        if 'SysPwrMode' in kwargs.keys():
+            powermode = kwargs['SysPwrMode']
         if message.frame_id == 416: # 0x1A0，ME11电源模式
-            if not "BCM_SysPwrMode" in args[::2]: 
+            if not "BCM_SysPwrMode" in args[::2]  and powermode: 
                 msg_data["BCM_SysPwrMode"] = 2
-            msg_data["BCM_SysPwrModeV"] = 1
-        if message.frame_id == 491: # 0x1EB
-            if not "HU_vSetDis" in args[::2]:
-                msg_data["HU_vSetDis"] = 30 # 该信号的最小值为30
-        
-        if message.frame_id == 285: # 0x11D
-            if not "BMS_PwrTrainConnectSta" in args[::2]:
-                msg_data["BMS_PwrTrainConnectSta"] = 1 # set   动力电池断开告警关闭      
-
-        # 编码报文
-        encoded_data = message.encode(msg_data)
-##        print(f"Message Data: {encoded_data}")
-
-        return message.frame_id, encoded_data, message.cycle_time
-  
-    def generate_can_message_by_signal_name_power_off(self, *args):
-        """
-        通过信号名和信号值来生成待发送的报文。
-
-        有2种情况：
-        一、只提供1组信号名和信号值；
-        二、提供2组或以上信号名和信号值，这种情况下，信号名必须是同一报文ID下面的，否则会报错
-        
-        :param args: 信号名称和值的键值对，例如：'signal1', value1, 'signal2', value2, ...
-        信号要发送的物理值，必需是十进制数
-        
-        :return: 封装后的消息id, 数据，周期值
-        """
-        msg_data = {}
-        message = None
-        
-        # 遍历所有报文，查找包含该信号的报文
-        for msg in self.database.messages:# type: ignore
-            if args[0] in msg.signal_tree:
-                message = msg
-                break
-        
-        if not message:
-            # print(f"信号名{signal_name}未找到")
-            raise Exception("信号名未找到")
-
-##        # 打印报文信息  
-##        print(f"Message Name: {message.name}")  
-##        print("Message ID: {}".format(hex(message.frame_id)))
-##        print(f"Message Period: {message.cycle_time}")
-##        print(f"Message DLC: {message.length}")
-        
-        # 设置信号值
-        for signal in message.signals:
-            if signal.name in args[::2]:
-                raw_value = args[args.index(signal.name) + 1]
-                if "." in str(raw_value):
-                    value = float(raw_value)
-                else:
-                    value = int(raw_value)
-            else:
-                value = 0
-             
-            msg_data[signal.name] = value
-
-        if message.frame_id == 416: # 0x1A0，ME11电源模式
-            if not "BCM_SysPwrMode" in args[::2]: 
-                msg_data["BCM_SysPwrMode"] = 0
             msg_data["BCM_SysPwrModeV"] = 1
         if message.frame_id == 491: # 0x1EB
             if not "HU_vSetDis" in args[::2]:
@@ -252,7 +193,7 @@ if __name__ == "__main__":
     DbcFilePath = "dbc\ME11_CMX_BACCANFD_PPVCar_V01.12_20250324.dbc"
     dbparser = DbcParser()
     dbparser.load_dbc(DbcFilePath)
-    print(dbparser.get_can_message_id_by_signal_name("FCM_AccModeHMI"))
+    print(dbparser.generate_can_message_by_signal_name('VCU_VhclActlGearPos' ,  0, 'VCU_VhclActlGearPosV',  1, powermode= False ))
     
 
 

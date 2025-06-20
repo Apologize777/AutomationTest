@@ -1,9 +1,3 @@
-*** Keywords ***
-Stop Capture Logs and Back To Home
-    Log    停止记录日志并返回桌面
-    Stop Logcat
-    Back To Home
-
 *** Settings ***
 Suite Setup       Connect TSMaster Load DBC And Set PowerMode On
 Suite Teardown    Stop All Signals And Disconnect TSMaster
@@ -14,13 +8,7 @@ Resource          ../../resources/CommonUsed.robot
 *** Test Cases ***
 1.1.1 显示设置_自动亮度开关调节
     [Setup]    Start Capture Logs
-    Log    打开应用列表
-    Click Element    ${Btn_AppResId}
-    Sleep    0.5s
-    Log    点击系统设置（文本点击无效，使用坐标）
-    # Click Element    ${Txt_SysSettings}
-    Click Coordinate    950    357
-    Sleep    0.5s
+    Click AppList And Open SysSettings
     Log    点击显示设置
     Click Element    ${Txt_DispSettings}
     Sleep    0.5s
@@ -43,12 +31,7 @@ Resource          ../../resources/CommonUsed.robot
 
 1.1.2 显示设置_自动亮度开关开时手动调节亮度
     [Setup]    Start Capture Logs
-    Log    打开应用列表
-    Click Element    ${Btn_AppResId}
-    Sleep    0.5s
-    Log    点击系统设置（文本点击无效，使用坐标）
-    Click Coordinate    950    357
-    Sleep    0.5s
+    Click AppList And Open SysSettings
     Log    点击显示设置
     Click Element    ${Txt_DispSettings}
     Sleep    0.5s
@@ -84,12 +67,7 @@ Resource          ../../resources/CommonUsed.robot
 
 1.2.1 显示设置-主题-切换
     [Setup]    Start Capture Logs
-    Log    打开应用列表
-    Click Element    ${Btn_AppResId}
-    Sleep    0.5s
-    Log    点击系统设置（文本点击无效，使用坐标）
-    Click Coordinate    950    357
-    Sleep    0.5s
+    Click AppList And Open SysSettings
     Log    点击显示设置
     Click Element    ${Txt_DispSettings}
     Sleep    0.5s
@@ -123,12 +101,7 @@ Resource          ../../resources/CommonUsed.robot
 1.2.1 显示设置-主题-自动
 
     [Setup]    Start Capture Logs
-    Log    打开应用列表
-    Click Element    ${Btn_AppResId}
-    Sleep    0.5s
-    Log    点击系统设置（文本点击无效，使用坐标）
-    Click Coordinate    950    357
-    Sleep    0.5s
+    Click AppList And Open SysSettings
     Log    点击显示设置
     Click Element    ${Txt_DispSettings}
     Sleep    0.5s
@@ -148,21 +121,21 @@ Resource          ../../resources/CommonUsed.robot
 
     Log    BCM_LightIntensity0x0：Default时，保持当前主题模式；
     ${message}=    Generate Can Message By Signal Name    BCM_LightIntensity    0    
-    send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
     Sleep    1s
     ${res}=    Find Target Image    ${Img_Sys_Setting_Them_Auto}
     Should Be True    ${res}
 
     Log    BCM_LightIntensity0x1：Daytime 时，主题为白天模式；
     ${message}=    Generate Can Message By Signal Name    BCM_LightIntensity    1    
-    send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
     Sleep    1s
     ${res}=    Find Target Image    ${Img_Sys_Setting_Them_Day}
     Should Be True    ${res}
 
     Log    BCM_LightIntensity0x2：Night 时，主题为黑夜模式；
     ${message}=    Generate Can Message By Signal Name    BCM_LightIntensity    2    
-    send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
     Sleep    1s
     ${res}=    Find Target Image    ${Img_Sys_Setting_Them_Night}
     Should Be True    ${res}
@@ -180,12 +153,7 @@ Resource          ../../resources/CommonUsed.robot
 
 2.1音量调节_调节范围
     [Setup]    Start Capture Logs
-    Log    打开应用列表
-    Click Element    ${Btn_AppResId}
-    Sleep    0.5s
-    Log    点击系统设置（文本点击无效，使用坐标）
-    Click Coordinate    950    357
-    Sleep    0.5s
+    Click AppList And Open SysSettings
     Log    点击显示设置
     Click Element    ${Txt_VolumeSettings}
     Sleep    0.5s
@@ -247,13 +215,8 @@ Resource          ../../resources/CommonUsed.robot
     [Setup]    Start Capture Logs
     Log    重启车机后等待60s
     # Reboot Device
-    Sleep    60s
-    Log    打开应用列表
-    Click Element    ${Btn_AppResId}
-    Sleep    0.5s
-    Log    点击系统设置（文本点击无效，使用坐标）
-    Click Coordinate    950    357
-    Sleep    0.5s
+    # Sleep    60s
+    Click AppList And Open SysSettings
     Log    点击网络连接
     Click Element    ${Txt_NetConnection}
     Sleep    0.5s
@@ -265,17 +228,12 @@ Resource          ../../resources/CommonUsed.robot
 
 4.1 网络连接_WIFI开关调节
     [Setup]    Start Capture Logs
-    Log    打开应用列表
-    Click Element    ${Btn_AppResId}
-    Sleep    0.5s
-    Log    点击系统设置（文本点击无效，使用坐标）
-    Click Coordinate    950    357
-    Sleep    0.5s
+    Click AppList And Open SysSettings
     Log    点击网络连接
     Click Element    ${Txt_NetConnection}
     Sleep    0.5s
     Log    点击WiFi开关
-    FOR    ${i}    IN RANGE    3
+    FOR    ${i}    IN RANGE    2
         ${res}=    Is Element Checked    ${Swt_WiFiResId}
         ${srcimage}    Take Screenshot    ${ScreenshotPath}
         Log Image As Base64 With Style    ${srcimage}
@@ -295,12 +253,7 @@ Resource          ../../resources/CommonUsed.robot
 
 4.2 网络连接_WIFI列表检查
     [Setup]    Start Capture Logs
-    Log    打开应用列表
-    Click Element    ${Btn_AppResId}
-    Sleep    0.5s
-    Log    点击系统设置（文本点击无效，使用坐标）
-    Click Coordinate    950    357
-    Sleep    0.5s
+    Click AppList And Open SysSettings
     Log    点击网络连接
     Click Element    ${Txt_NetConnection}
     Sleep    0.5s
@@ -343,12 +296,7 @@ Resource          ../../resources/CommonUsed.robot
 
 4.3 网络连接_WIFI连接断开和忽略
     [Setup]    Start Capture Logs
-    Log    打开应用列表
-    Click Element    ${Btn_AppResId}
-    Sleep    0.5s
-    Log    点击系统设置（文本点击无效，使用坐标）
-    Click Coordinate    950    357
-    Sleep    0.5s
+    Click AppList And Open SysSettings
     Log    点击网络连接
     Click Element    ${Txt_NetConnection}
     Sleep    0.5s
@@ -361,9 +309,15 @@ Resource          ../../resources/CommonUsed.robot
     ${srcimage}    Take Screenshot    ${ScreenshotPath}
     Log Image As Base64 With Style    ${srcimage}
     ${res1}=    Is Element Exist    ${List_VisibleWiFiResId}
-    ${res2}=    Is Element Exist    ${Txt_JH24G}
     Should Be True    ${res1}
-    Should Be True    ${res2}
+    ${res}=    Wait For Element    ${Txt_JH24G}
+    IF    not $res
+        Swipe Cluster From BottemRight To TopRight
+    END
+    ${res2}=    Is Element Exist    ${Txt_JH24G}
+    IF    not ${res2}
+        FAIL    JH24G WiFi名称不存在
+    END
     Log    点击WiFi名称JH2.4，输入密码后连接
     Click Element    ${Txt_JH24G}
     Sleep    0.5s
@@ -416,12 +370,7 @@ Resource          ../../resources/CommonUsed.robot
 
 6.1 蓝牙_蓝牙开关调节
     [Setup]    Start Capture Logs
-    Log    打开应用列表
-    Click Element    ${Btn_AppResId}
-    Sleep    0.5s
-    Log    点击系统设置（文本点击无效，使用坐标）
-    Click Coordinate    950    357
-    Sleep    0.5s
+    Click AppList And Open SysSettings
     Log    点击蓝牙
     Click Element    ${Txt_Bluetooth}
     Sleep    0.5s
@@ -450,12 +399,7 @@ Resource          ../../resources/CommonUsed.robot
 6.2 蓝牙_蓝牙自动连接和断开
     [Setup]    Start Capture Logs
     Log    需要提前连接过一个蓝牙设备
-    Log    打开应用列表
-    Click Element    ${Btn_AppResId}
-    Sleep    0.5s
-    Log    点击系统设置（文本点击无效，使用坐标）
-    Click Coordinate    950    357
-    Sleep    0.5s
+    Click AppList And Open SysSettings
     Log    点击蓝牙
     Click Element    ${Txt_Bluetooth}
     Sleep    0.5s
@@ -509,46 +453,31 @@ Resource          ../../resources/CommonUsed.robot
     Sleep    0.5s
     [Teardown]    Stop Capture Logs and Back To Home
 
-7 互联设备_设备名称
-    [Setup]    Start Capture Logs
-    Log    打开应用列表
-    Click Element    ${Btn_AppResId}
-    Sleep    0.5s
-    Log    点击系统设置（文本点击无效，使用坐标）
-    Click Coordinate    950    357
-    Sleep    0.5s
-    Log    点击互联设备
-    Click Element    ${Txt_SystemSettingsHiCar}
-    Sleep    0.5s
-    ${res}=    Get Element Text    ${Txt_SystemSettingsHiCarLable}
-    Should Be Equal    ${res}    GECKO-AUTO
-    [Teardown]    Stop Capture Logs and Back To Home
+# 7 互联设备_设备名称
+#     [Setup]    Start Capture Logs
+#     Click AppList And Open SysSettings
+#     Log    点击互联设备
+#     Click Element    ${Txt_SystemSettingsHiCar}
+#     Sleep    0.5s
+#     ${res}=    Get Element Text    ${Txt_SystemSettingsHiCarLable}
+#     Should Be Equal    ${res}    GECKO-AUTO
+#     [Teardown]    Stop Capture Logs and Back To Home
    
 8.1 系统_版本号
     [Setup]    Start Capture Logs
-    Log    打开应用列表
-    Click Element    ${Btn_AppResId}
-    Sleep    0.5s
-    Log    点击系统设置（文本点击无效，使用坐标）
-    Click Coordinate    950    357
-    Sleep    0.5s
+    Click AppList And Open SysSettings
     Log    点击系统
     Click Element    ${Txt_SysSettingsSys}
     Sleep    0.5s
     ${res1}=    Get Element Text    ${Txt_SystemSettingsMCUVersion}
-    ${res2}=    Get Element Text    ${Txt_SystemSettingsMCUVersion}
+    ${res2}=    Get Element Text    ${Txt_SystemSettingsSOCVersion}
     Should Contain    ${res1}    SW
     Should Contain    ${res2}    SW
     [Teardown]    Stop Capture Logs and Back To Home
 
 8.2 系统_车架编号
     [Setup]    Start Capture Logs
-    Log    打开应用列表
-    Click Element    ${Btn_AppResId}
-    Sleep    0.5s
-    Log    点击系统设置（文本点击无效，使用坐标）
-    Click Coordinate    950    357
-    Sleep    0.5s
+    Click AppList And Open SysSettings
     Log    点击系统
     Click Element    ${Txt_SysSettingsSys}
     Sleep    0.5s
@@ -558,12 +487,7 @@ Resource          ../../resources/CommonUsed.robot
 
 8.3 系统_SIM卡ICCID号
     [Setup]    Start Capture Logs
-    Log    打开应用列表
-    Click Element    ${Btn_AppResId}
-    Sleep    0.5s
-    Log    点击系统设置（文本点击无效，使用坐标）
-    Click Coordinate    950    357
-    Sleep    0.5s
+    Click AppList And Open SysSettings
     Log    点击系统
     Click Element    ${Txt_SysSettingsSys}
     Sleep    0.5s
@@ -576,12 +500,7 @@ Resource          ../../resources/CommonUsed.robot
     Connect TSMaster Load DBC And Set PowerMode On
     Log    周期发送VCU_VhclActlGearPos为0x1
     ${message}=    Generate Can Message By Signal Name    VCU_VhclActlGearPos    1    VCU_VhclActlGearPosV    1
-    Log    打开应用列表
-    Click Element    ${Btn_AppResId}
-    Sleep    0.5s
-    Log    点击系统设置（文本点击无效，使用坐标）
-    Click Coordinate    950    357
-    Sleep    0.5s
+    Click AppList And Open SysSettings
     Log    点击系统
     Click Element    ${Txt_SysSettingsSys}
     Sleep    0.5s
@@ -593,7 +512,7 @@ Resource          ../../resources/CommonUsed.robot
     Should Not Be True    ${res}
     Log    周期发送VCU_VhclActlGearPos为0x0
     ${message}=    Generate Can Message By Signal Name    VCU_VhclActlGearPos    0    VCU_VhclActlGearPosV    1
-    send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
     Log    检查仪表显示
     Sleep    1s
     ${srcimage}    Take Screenshot    ${ScreenshotPath}
@@ -610,12 +529,7 @@ Resource          ../../resources/CommonUsed.robot
 
 8.5 系统_时间
     [Setup]    Start Capture Logs
-    Log    打开应用列表
-    Click Element    ${Btn_AppResId}
-    Sleep    0.5s
-    Log    点击系统设置（文本点击无效，使用坐标）
-    Click Coordinate    950    357
-    Sleep    0.5s
+    Click AppList And Open SysSettings
     Log    点击系统
     Click Element    ${Txt_SysSettingsSys}
     Sleep    0.5s

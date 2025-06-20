@@ -152,7 +152,7 @@ class UiAutomatorLib:
                 # 截取控件区域
                 bounds = image.info["bounds"]
                 screenshot = self.device.screenshot()
-                cropped_img = screenshot.crop((bounds["left"], bounds["top"], bounds["right"], bounds["bottom"])) # type: ignore
+                cropped_img = screenshot.crop((bounds["left"], bounds["top"], bounds["right"], bounds["bottom"]))
                 cropped_img.save(img_name + ".png")
             else:
                 print("未找到图片控件")
@@ -250,7 +250,7 @@ class UiAutomatorLib:
                     #     delta_step = 13
                     # else:
                     #     delta_step = 17
-                    self.device.long_click(x1 + delta_step + round(step * (pos_value - min_value)), center_y)
+                    self.device.click(x1 + delta_step + round(step * (pos_value - min_value)), center_y)
                     # print(f"成功点击元素: {locator}")
                 else:
                     raise ValueError("要设置的位置数据错误")
@@ -439,11 +439,10 @@ class UiAutomatorLib:
 
     def get_element_text_and_match(self, locator,target_txt):
         """
-        获取元素的文本内容
-        
+        获取元素的文本内容并做比较
         :param locator: 元素定位器，如resourceId或text
-        
-        :return: 元素的文本内容
+        :param target_txt: 查找目标文本，作为pattern
+        :return: boolean
         """
         try:
             element = self._wrapper_element_locator(locator)
@@ -460,7 +459,7 @@ class UiAutomatorLib:
                 if re.match(target_txt, text):
                     return True
                 else:
-                    print(f"元素文本内容不匹配:{text}!={target_txt}")
+                    print(f"元素文本内容不匹配: {text} != {target_txt}")
                     return False
             else:
                 print(f"元素不存在: {locator}")

@@ -5,7 +5,7 @@ Stop Capture Logs and Back To Home
     Back To Home
 
 *** Settings ***
-Default Tags      SystemPressure
+Default Tags      Perf_CheckMCUVersion
 Resource          ../../resources/CommonUsed.robot
 
 *** Test Cases ***

@@ -5,7 +5,7 @@ Stop Capture Logs and Back To Home
     Back To Home
 
 *** Settings ***
-Default Tags      SystemSettings
+Default Tags      Perf_BTSwitch
 Resource          ../../resources/CommonUsed.robot
 
 *** Test Cases ***

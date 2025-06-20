@@ -40,7 +40,7 @@ Resource          ../../resources/CanCommunication.robot
     ${value}=    Evaluate    random.randint(51,100)    random
     ${disval}=    Evaluate    str(${value})
     ${message}=    Generate Can Message By Signal Name    BMS_BatSOC_Rpt    ${value}
-    send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
     Log    检查状态栏显示
     Sleep    2s
     ${res}    Find Target Image    ${Img_BatteryLevGreen}
@@ -51,7 +51,7 @@ Resource          ../../resources/CanCommunication.robot
     ${value}=    Evaluate    random.randint(21,50)    random
     ${disval}=    Evaluate    str(${value})
     ${message}=    Generate Can Message By Signal Name    BMS_BatSOC_Rpt    ${value}
-    send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
     Log    检查状态栏显示
     Sleep    2s
     ${res}    Find Target Image    ${Img_BatteryLevYellow}
@@ -62,7 +62,7 @@ Resource          ../../resources/CanCommunication.robot
     ${value}=    Evaluate    random.randint(0,20)    random
     ${disval}=    Evaluate    str(${value})
     ${message}=    Generate Can Message By Signal Name    BMS_BatSOC_Rpt    ${value}
-    send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
     Log    检查状态栏显示
     Sleep    2s
     ${res}    Find Target Image    ${Img_BatteryLevRed}
@@ -71,30 +71,30 @@ Resource          ../../resources/CanCommunication.robot
     Should Be Equal    ${res}    ${disval}
 
     Log    BMS_BatSOC_Rpt信号丢失
-    delete_last_cyclic_can_message
+    Delete Last Cyclic Can Message
     Sleep    3s
-    ${res}    Find Target Image    ${Img_BatteryLevZero}
+    ${res}    Find Target Image    ${Img_BatteryLevRed}
     Should Be True    ${res}
-    ${res}=    Get Element Text    ${Txt_BatteryLevelId}
-    Should Be Equal    ${res}    --
+    ${res}=    Get Element Text    ${Txt_StatusBatResId}
+    Should Be Equal    ${res}    ${disval}
     [Teardown]    Stop Logcat
 
 2.1.2 状态栏_充电中
     [Setup]    Start Capture Logs
     Log    周期发送BMS_RunState><0x5
     ${message}=    Generate Can Message By Signal Name    BMS_RunState    1 
-    send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
     Log    周期发送BMS_BatSOC_Rpt等于51
     ${message}=    Generate Can Message By Signal Name    BMS_BatSOC_Rpt    51
-    send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
     Log    周期发送IPU_OBC_ActlOprtMode为0x2
     ${message}=    Generate Can Message By Signal Name    IPU_OBC_ActlOprtMode    2    IPU_OBC_InletConnctSta    2 
-    send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
     Log    检查仪表显示
     Sleep    1s
     ${res}    Find Target Image    ${Img_BatteryCharging51}
     Should Be True    ${res}
-    delete_last_cyclic_can_message
+    Delete Last Cyclic Can Message
     Sleep    2s
     ${res}    Find Target Image    ${Img_BatteryCharging51}
     Should Not Be True    ${res}    信号消失不显示充电图标
@@ -107,7 +107,7 @@ Resource          ../../resources/CanCommunication.robot
     ${value}=    Evaluate    random.randint(1,1023)    random
     ${disval}=    Evaluate    str(${value})
     ${message}=    Generate Can Message By Signal Name    VCU_DrvRangeDistEst    ${value}    VCU_DrvRangeDistEstV    1
-    send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
     Log    检查状态栏显示
     Sleep    1s
     ${srcimage}    Take Screenshot    ${ScreenshotPath}
@@ -119,7 +119,7 @@ Resource          ../../resources/CanCommunication.robot
     ${value}=    Evaluate    random.randint(1,1023)    random
     ${disval}=    Evaluate    str(${value})
     ${message}=    Generate Can Message By Signal Name    VCU_DrvRangeDistEst    500    VCU_DrvRangeDistEstV    0
-    send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
     Log    检查状态栏显示
     Sleep    1s
     ${srcimage}    Take Screenshot    ${ScreenshotPath}
@@ -129,7 +129,7 @@ Resource          ../../resources/CanCommunication.robot
 
     Log    周期发送VCU_DrvRangeDistEst为0
     ${message}=    Generate Can Message By Signal Name    VCU_DrvRangeDistEst    0    VCU_DrvRangeDistEstV    1
-    send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
     Log    检查状态栏显示
     Sleep    1s
     ${srcimage}    Take Screenshot    ${ScreenshotPath}
@@ -149,7 +149,7 @@ Resource          ../../resources/CanCommunication.robot
     ${value}=    Evaluate    random.uniform(-40,87.5)    random
     ${dispval}=    evaluate temperature    ${value}
     ${message}=    Generate Can Message By Signal Name    AC_EnvirTemp    ${value}    AC_EnvirTempV    1
-    send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
     Log    检查仪表显示
     Sleep    1s
     ${res}=    Get Element Text    ${Txt_OutDoorTempId}
@@ -195,9 +195,15 @@ Resource          ../../resources/CanCommunication.robot
     ${srcimage}    Take Screenshot    ${ScreenshotPath}
     Log Image As Base64 With Style    ${srcimage}
     ${res1}=    Is Element Exist    ${List_VisibleWiFiResId}
-    ${res2}=    Is Element Exist    ${Txt_JH24G}
     Should Be True    ${res1}
-    Should Be True    ${res2}
+    ${res}=    Wait For Element    ${Txt_JH24G}
+    IF    not $res
+        Swipe Cluster From BottemRight To TopRight
+    END
+    ${res2}=    Is Element Exist    ${Txt_JH24G}
+    IF    not ${res2}
+        FAIL    JH24G WiFi名称不存在
+    END
     Log    点击WiFi名称JH2.4，输入密码后连接
     Click Element    ${Txt_JH24G}
     Sleep    0.5s
@@ -339,7 +345,7 @@ Resource          ../../resources/CanCommunication.robot
 
 #     [Teardown]    Stop Capture Logs and Back To Home
            
-2.2.5车辆设置
+2.2.5桌面组件_车辆设置
     [Setup]    Start Capture Logs
     Log    在任意界面点击此按键，跳转到车辆设置界面，点击左上角 ，关闭此界面
     ${srcimage}    Take Screenshot    ${ScreenshotPath}

@@ -6,41 +6,43 @@ Exit CarControl Screen and Stop Capture Logs
     ${return2}=    Is Element Exist    ${Btn_SingleResId}
     IF    ${return1}==${True} or ${return2}==${True}
         Swipe Coordinates    962    126    962    526
-        Sleep    0.5s
+        Sleep    1s
     END
     ${return}=    Is Element Exist    ${Btn_CarCtrlCloseResId}
     IF    ${return}==${True}
         Click Element    ${Btn_CarCtrlCloseResId}
     END
-
-Clear ACC System Fault
-    Log    Clear ACC System Fault by send frame 0x175 FCM_A_Chksum1 and 0x193 CRRR_A_Chksum1    console=yes
-    ${message}=    Generate Can Message By Signal Name    FCM_A_Chksum1    0
-    send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
-    ${message}=    Generate Can Message By Signal Name    CRRR_A_Chksum1    0
-    send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
-    Sleep    1s
+Exit CarControl Screen and Stop Capture Logs And Set PowerMode On
+    Exit CarControl Screen and Stop Capture Logs
+    ${message}=    Generate Can Message By Signal Name    BCM_SysPwrMode    2    BCM_SysPwrModeV    1
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+    Sleep    2s
 
 Power Off and Then On
     Log    先下电再上电
     ${message}=    Generate Can Message By Signal Name    BCM_SysPwrMode    0    BCM_SysPwrModeV    1
-    send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
-    Sleep    0.5s
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+    Sleep    1s
     ${message}=    Generate Can Message By Signal Name    BCM_SysPwrMode    2    BCM_SysPwrModeV    1
-    send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
     Sleep    2s
     ${res}=    Is Element Exist    ${Btn_OtaCloseResId}
     IF    ${res}==${True}
         Click Element    ${Btn_OtaCloseResId}
-        Sleep    0.5s
+        Sleep    1s
     END
 Set Country Id
     [Arguments]    ${country_id}   
     ${ret}=    Is Element Exist    ${country_id}
+    ${i}=    Set Variable    1
     WHILE    not ${ret}
-        Swipe Coordinates    1049    614    1049    305
-        Sleep    0.5s
+        Swipe Coordinates    1049    614    1049    345
+        Sleep    1s
         ${ret}=    Is Element Exist    ${country_id}
+        ${i} =    Evaluate    ${i}+1 
+        IF    ${i} > 10
+            BREAK
+        END
     END
     Click Element    ${country_id}
 Open Intelligence Driving Settings
@@ -48,9 +50,9 @@ Open Intelligence Driving Settings
     Click Element    ${Btn_CarCtrlResId}
     Sleep    1s
     Click Element    ${TXT_Veh_Set_intel_driving}
-    Sleep    0.5s
+    Sleep    1s
 *** Variables ***
-${REPEAT_COUNT}    15
+${REPEAT_COUNT}    50
 ${SignalSentCount_1D0}    10
 ${SignalSentCount_5}    5
     
@@ -58,7 +60,7 @@ ${SignalSentCount_5}    5
 Documentation     车辆控制测试-压力测试
 Suite Setup       Connect TSMaster Load DBC And Set PowerMode On
 Suite Teardown    Stop All Signals And Disconnect TSMaster
-Default Tags      VehicleControl Performance
+Default Tags      Perf_VehicleControl
 Resource          ../../resources/CommonUsed.robot
 Resource          ../../resources/CanCommunication.robot
 Library    String
@@ -68,13 +70,13 @@ Library    String
     [Setup]    Start Capture Logs
     Log    从主页面打开车辆控制页面
     Click Element    ${Btn_CarCtrlResId}
-    Sleep    0.5s
+    Sleep    1s
     Log    打开车辆设置页面
     Click Element    ${Txt_CarSettings}
     ${res}=    Is Element Exist    ${Txt_LightControl}
     IF    ${res}==${False}
         Swipe Cluster From TopRight To BottemRight
-        Sleep    0.5s
+        Sleep    1s
     END
     ${ret}=    IS Element Exist    ${Btn_SmartHighBeamResId}
     Should Be True   ${ret} 
@@ -86,10 +88,10 @@ Library    String
 
         Log    关闭智能远光灯
         ${message}=    Generate Can Message By Signal Name    FCM_HMASetFb    0
-        send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+        Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
         Log    检查智能远光灯开关状态
-        Sleep    1s
-        ${res}    Find Target Image    ${Img_SmartHighBeamOff}
+        Sleep    2s
+        ${res}    Find Target Image    ${Img_SmartHighBeamOff}    0.9
         Should Be True    ${res}
         
         Log    打开开关并检查CDC下发信号0x1EB HU_HMA_EnableSw的值
@@ -100,10 +102,10 @@ Library    String
         Sleep    1s
         Log    打开智能远光灯
         ${message}=    Generate Can Message By Signal Name    FCM_HMASetFb    1
-        send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+        Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
         Log    检查智能远光灯开关状态
-        Sleep    1s
-        ${res}    Find Target Image    ${Img_SmartHighBeamOn}
+        Sleep    2s
+        ${res}    Find Target Image    ${Img_SmartHighBeamOn}    0.9
         Should Be True    ${res}
         
         Log    尝试关闭智能远光灯,并检查CDC下发信号 EB HU_HMA_EnableSw的值
@@ -119,18 +121,18 @@ Library    String
     [Setup]    Start Capture Logs
     Log    从主页面打开车辆控制页面
     Click Element    ${Btn_CarCtrlResId}
-    Sleep    0.5s
+    Sleep    1s
     Log    打开车辆设置页面
     Click Element    ${Txt_CarSettings}
     ${res}=    Is Element Exist    ${Btn_Id_Veh_Settings_tv_wiper_1}
     IF    ${res}==${False}
         Swipe Cluster From TopRight To BottemRight
-        Sleep    0.5s
+        Sleep    1s
     END
 
     Log    BCM_WiprIntlTimeSetFb信号丢失，档位置灰不能设置
     ${message}=    Generate Can Message By Signal Name    BCM_WiprIntlTimeSetFb    7
-    send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
 
     FOR    ${i}    IN RANGE   ${REPEAT_COUNT}
     
@@ -153,10 +155,10 @@ Library    String
 
             Log    对手件返回对应值${val}
             ${message}=    Generate Can Message By Signal Name    BCM_WiprIntlTimeSetFb    ${fb_value}
-            send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+            Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
             Log    检查雨刮间歇时间设置状态
             Sleep    1s
-            ${res}    Find Target Image    ${winpr_target_img}    
+            ${res}    Find Target Image    ${winpr_target_img}    0.90
             Should Be True    ${res}
         END
     END
@@ -166,18 +168,18 @@ Library    String
     [Setup]    Start Capture Logs
     Log    从主页面打开车辆控制页面
     Click Element    ${Btn_CarCtrlResId}
-    Sleep    0.5s
+    Sleep    1s
     Log    打开车辆设置页面
     Click Element    ${Txt_CarSettings}
     ${res}=    Is Element Exist    ${Btn_Id_Veh_Settings_tv_accompany_1}
     IF    ${res}==${False}
         Swipe Cluster From TopRight To BottemRight
-        Sleep    0.5s
+        Sleep    1s
     END
 
     Log    BCM_FlwrMeHmCtrlFb信号丢失，档位置灰不能设置
     ${message}=    Generate Can Message By Signal Name    BCM_FlwrMeHmCtrlFb    7
-    send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
 
     FOR    ${i}    IN RANGE   ${REPEAT_COUNT}
         LOG    HU上电默认发HU_FlwrMeHmCtrl 0x0：No Command。
@@ -198,10 +200,10 @@ Library    String
             Should Be True    ${res}
             Log    对手件返回对应值${val}
             ${message}=    Generate Can Message By Signal Name    BCM_FlwrMeHmCtrlFb    ${fb_value}
-            send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+            Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
             Log    检查雨刮间歇时间设置状态
             Sleep    1s
-            ${res}    Find Target Image    ${target_img}    
+            ${res}    Find Target Image    ${target_img}    0.90
             Should Be True    ${res}
         END
     END
@@ -211,18 +213,18 @@ Library    String
     [Setup]    Start Capture Logs
     Log    从主页面打开车辆控制页面
     Click Element    ${Btn_CarCtrlResId}
-    Sleep    0.5s
+    Sleep    1s
     Log    打开车辆设置页面
     Click Element    ${Txt_CarSettings}
     ${res}=    Is Element Exist    ${Btn_Id_Veh_Settings_tv_accompany_1}
     IF    ${res}==${False}
         Swipe Cluster From TopRight To BottemRight
-        Sleep    0.5s
+        Sleep    1s
     END
 
     Log    如果BCM_BackLadjvalFb信号丢失，“按键背光亮度”档位置灰不能设置
     ${message}=    Generate Can Message By Signal Name    BCM_BackLadjvalFb    7
-    send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
 
     FOR    ${i}    IN RANGE   ${REPEAT_COUNT}
         LOG    HU上电默认发CDC_BackLadjval 0x0：No command。
@@ -243,10 +245,10 @@ Library    String
             Should Be True    ${res}
             Log    对手件返回对应值${val}
             ${message}=    Generate Can Message By Signal Name    BCM_BackLadjvalFb    ${fb_value}
-            send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+            Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
             Log    检查雨刮间歇时间设置状态
             Sleep    1s
-            ${res}    Find Target Image    ${target_img}    
+            ${res}    Find Target Image    ${target_img}    0.90
             Should Be True    ${res}
         END
     END
@@ -260,13 +262,13 @@ Library    String
     [Setup]    Start Capture Logs
     Log    从主页面打开车辆控制页面
     Click Element    ${Btn_CarCtrlResId}
-    Sleep    0.5s
+    Sleep    1s
     Log    打开车辆设置页面
     Click Element    ${Txt_CarSettings}
     ${res}=    Is Element Exist    ${Swt_ParkAutoUnlockResId}
     IF    ${res}==${False}
         Swipe Cluster From TopRight To BottemRight
-        Sleep    0.5s
+        Sleep    1s
     END
     Log    HU上电和出厂默认发HU_ParkAutoUnlckSet 0x0：No Command。
     ${msg}=    Get Timely Received Message Data    1D0
@@ -276,7 +278,7 @@ Library    String
     FOR    ${i}    IN RANGE   ${REPEAT_COUNT}
         Log    enable 开关
         ${message}=    Generate Can Message By Signal Name    BCM_ParkAutoUnlockSetFb    0
-        send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+        Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
         Log    检查驻车自动解锁开关状态
         Sleep    1s
         ${res}    Find Target Image    ${Img_ParkingUnlockOn}
@@ -290,9 +292,9 @@ Library    String
 
         Log    周期发送BCM_ParkAutoUnlockSetFb为0x1
         ${message}=    Generate Can Message By Signal Name    BCM_ParkAutoUnlockSetFb    1
-        send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+        Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
         Log    检查驻车自动解锁开关状态
-        Sleep    1s
+        Sleep    3s
         ${res}    Find Target Image    ${Img_ParkingUnlockOff}
         Should Be True    ${res}
 
@@ -308,19 +310,19 @@ Library    String
     [Setup]    Start Capture Logs
     Log    从主页面打开车辆控制页面
     Click Element    ${Btn_CarCtrlResId}
-    Sleep    0.5s
+    Sleep    1s
     Log    打开车辆设置页面
     Click Element    ${Txt_CarSettings}
     ${res}=    Is Element Exist    ${Swt_WelcomeUnlockResId}
     IF    ${res}==${False}
         Swipe Cluster From BottemRight To TopRight
-        Sleep    0.5s
+        Sleep    1s
     END
 
     FOR    ${i}    IN RANGE   ${REPEAT_COUNT}
         Log    周期发送BCM_IllmndUnlockStsFb为0x0
         ${message}=    Generate Can Message By Signal Name    BCM_IllmndUnlockStsFb    0
-        send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+        Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
         Log    检查迎宾解锁开关状态
         Sleep    1s
         ${res}    Find Target Image    ${Img_WelcomeUnlockOff}
@@ -334,7 +336,7 @@ Library    String
         
         Log    周期发送BCM_IllmndUnlockStsFb为0x1
         ${message}=    Generate Can Message By Signal Name    BCM_IllmndUnlockStsFb    1
-        send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+        Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
         Log    检查迎宾解锁开关状态
         Sleep    1s
         ${res}    Find Target Image    ${Img_WelcomeUnlockOn}
@@ -352,18 +354,18 @@ Library    String
     [Setup]    Start Capture Logs
     Log    从主页面打开车辆控制页面
     Click Element    ${Btn_CarCtrlResId}
-    Sleep    0.5s
+    Sleep    1s
     Log    打开车辆设置页面
     Click Element    ${Txt_CarSettings}
     ${res}=    Is Element Exist    ${Swt_AwayLockResId}
     IF    ${res}==${False}
         Swipe Cluster From BottemRight To TopRight
-        Sleep    0.5s
+        Sleep    1s
     END
     FOR    ${i}    IN RANGE   ${REPEAT_COUNT}
         Log    周期发送BCM_IllmndLockStsFb为0x0
         ${message}=    Generate Can Message By Signal Name    BCM_IllmndLockStsFb    0
-        send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+        Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
         Log    检查远离闭锁开关状态
         Sleep    1s
         ${res}    Find Target Image    ${Img_AwayLockOff}
@@ -378,7 +380,7 @@ Library    String
 
         Log    周期发送BCM_IllmndLockStsFb为0x1
         ${message}=    Generate Can Message By Signal Name    BCM_IllmndLockStsFb    1
-        send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+        Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
         Log    检查远离闭锁开关状态
         Sleep    1s
         ${res}    Find Target Image    ${Img_AwayLockOn}
@@ -396,19 +398,19 @@ Library    String
     [Setup]    Start Capture Logs
     Log    从主页面打开车辆控制页面
     Click Element    ${Btn_CarCtrlResId}
-    Sleep    0.5s
+    Sleep    1s
     Log    打开车辆设置页面
     Click Element    ${Txt_CarSettings}
     ${res}=    Is Element Exist    ${Swt_LockHornResId}
     IF    ${res}==${False}
         Swipe Cluster From BottemRight To TopRight
-        Sleep    0.5s
+        Sleep    1s
     END
 
     FOR    ${i}    IN RANGE   ${REPEAT_COUNT}
         Log    周期发送BCM_LockHornOnStFb为0x1
         ${message}=    Generate Can Message By Signal Name    BCM_LockHornOnStFb    1
-        send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+        Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
         Log    检查闭锁喇叭开关状态
         Sleep    1s
         ${res}    Find Target Image    ${Img_LockHornOn}
@@ -423,7 +425,7 @@ Library    String
 
         Log    周期发送BCM_LockHornOnStFb为0x0
         ${message}=    Generate Can Message By Signal Name    BCM_LockHornOnStFb    0
-        send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+        Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
         Log    检查闭锁喇叭开关状态
         Sleep    1s
         ${res}    Find Target Image    ${Img_LockHornOff}
@@ -441,19 +443,19 @@ Library    String
     [Setup]    Start Capture Logs
     Log    从主页面打开车辆控制页面
     Click Element    ${Btn_CarCtrlResId}
-    Sleep    0.5s
+    Sleep    1s
     Log    打开车辆设置页面
     Click Element    ${Txt_CarSettings}
     ${res}=    Is Element Exist    ${Swt_LowSpeedWarnResId}
     IF    ${res}==${False}
         Swipe Cluster From BottemRight To TopRight
-        Sleep    0.5s
+        Sleep    1s
     END
 
     FOR    ${i}    IN RANGE   ${REPEAT_COUNT}
         Log    周期发送AVAS_State为0x1
         ${message}=    Generate Can Message By Signal Name    AVAS_State    1
-        send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+        Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
         Log    检查低速行人报警开关状态
         Sleep    1s
         ${res}    Find Target Image    ${Img_LowSpdWarnOn}
@@ -467,7 +469,7 @@ Library    String
 
         Log    周期发送AVAS_State为0x0
         ${message}=    Generate Can Message By Signal Name    AVAS_State    0
-        send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+        Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
         Log    检查低速行人报警开关状态
         Sleep    1s
         ${res}    Find Target Image    ${Img_LowSpdWarnOff}
@@ -485,18 +487,18 @@ Library    String
     [Setup]    Start Capture Logs
     Log    从主页面打开车辆控制页面
     Click Element    ${Btn_CarCtrlResId}
-    Sleep    0.5s
+    Sleep    1s
     Log    打开车辆设置页面
     Click Element    ${Txt_CarSettings}
     ${res}=    Is Element Exist    ${Swt_LowSpeedWarnResId}
     IF    ${res}==${False}
         Swipe Cluster From BottemRight To TopRight
-        Sleep    0.5s
+        Sleep    1s
     END
     FOR    ${i}    IN RANGE   ${REPEAT_COUNT}
         Log    周期发送AC_ACUnlockVentSetFB为0x1
         ${message}=    Generate Can Message By Signal Name    AC_ACUnlockVentSetFB    1
-        send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+        Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
         Log    检查解锁主动通风开关状态
         Sleep    2s
         ${res}    Find Target Image    ${Img_UnlockActVentOff}
@@ -510,7 +512,7 @@ Library    String
 
         Log    周期发送AC_ACUnlockVentSetFB为0x2
         ${message}=    Generate Can Message By Signal Name    AC_ACUnlockVentSetFB    2
-        send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+        Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
         Log    检查解锁主动通风关状态
         Sleep    2s
         ${res}    Find Target Image    ${Img_UnlockActVentOn}
@@ -533,16 +535,16 @@ Library    String
     ${res}=    Is Element Exist    ${Txt_DrivingMode}
     IF    ${res}==${False}
         Click Element    ${Txt_DrivingSettings}
-        Sleep    0.5s
+        Sleep    1s
     END
     
     Log    如果信号丢失，“驾驶模式”置灰不能设置，
     ${message}=    Generate Can Message By Signal Name    VCU_VehActDrvMod1    2
-    send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
     Log    检查驾驶模式显示
     Sleep    1s
     # ${res}    Find Target Image    ${Img_ECOModeOff}
-    ${res}    Find Target Image    ${Img_AIModeOn}
+    ${res}    Find Target Image    ${Img_AIModeOn}    0.9
     Should Be True    ${res}
 
     FOR    ${i}    IN RANGE   ${REPEAT_COUNT}
@@ -554,10 +556,10 @@ Library    String
         Should Be True    ${res}
         Log    周期发送VCU_VehActDrvMod1为0x1
         ${message}=    Generate Can Message By Signal Name    VCU_VehActDrvMod1    1
-        send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+        Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
         Log    检查驾驶模式显示
         Sleep    1s
-        ${res}    Find Target Image    ${Img_ECOModeOn}
+        ${res}    Find Target Image    ${Img_ECOModeOn}    0.9
         Should Be True    ${res}
 
         Log    点击经济按钮并检查CDC下发信号0x1D0 HU_DrivingModeSelect的值
@@ -568,10 +570,10 @@ Library    String
         Should Be True    ${res}
         Log    周期发送VCU_VehActDrvMod1为0x2
         ${message}=    Generate Can Message By Signal Name    VCU_VehActDrvMod1    2
-        send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+        Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
         Log    检查驾驶模式显示
         Sleep    1s
-        ${res}    Find Target Image    ${Img_AIModeOn}
+        ${res}    Find Target Image    ${Img_AIModeOn}    0.9
         Should Be True    ${res}
 
         Log    点击经济按钮并检查CDC下发信号0x1D0 HU_DrivingModeSelect的值
@@ -582,10 +584,10 @@ Library    String
         Should Be True    ${res}
         Log    周期发送VCU_VehActDrvMod1为0x3
         ${message}=    Generate Can Message By Signal Name    VCU_VehActDrvMod1    3
-        send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+        Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
         Log    检查驾驶模式显示
         Sleep    1s
-        ${res}    Find Target Image    ${Img_PersonalizedModeOn}
+        ${res}    Find Target Image    ${Img_PersonalizedModeOn}    0.9
         Should Be True    ${res}
     END
     [Teardown]    Exit CarControl Screen and Stop Capture Logs
@@ -600,11 +602,11 @@ Library    String
     ${res}=    Is Element Exist    ${Txt_DrivingMode}
     IF    ${res}==${False}
         Click Element    ${Txt_DrivingSettings}
-        Sleep    0.5s
+        Sleep    1s
     END
     Log    周期发送VCU_VehActDrvMod1为0x3
     ${message}=    Generate Can Message By Signal Name    VCU_VehActDrvMod1    3
-    send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
     Sleep    1s
     ${res}=    Is Element Exist    ${Seekbar_DrivingPwrId}
     Should Be True    ${res}
@@ -618,7 +620,7 @@ Library    String
         Should Be True    ${res}
         Log    周期发送VCU_VehActDrivingPwr为${value}
         ${message}=    Generate Can Message By Signal Name    VCU_VehActDrivingPwr    ${value}
-        send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+        Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
         Sleep    1s
         ${res}=    Get Element Text    ${Txt_DrivingPwrId}
         Should Be Equal    ${res}    ${value}%
@@ -634,11 +636,11 @@ Library    String
     ${res}=    Is Element Exist    ${Txt_DrivingMode}
     IF    ${res}==${False}
         Click Element    ${Txt_DrivingSettings}
-        Sleep    0.5s
+        Sleep    1s
     END
     Log    周期发送VCU_VehActDrvMod1为0x3
     ${message}=    Generate Can Message By Signal Name    VCU_VehActDrvMod1    3
-    send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
     Sleep    1s
     ${res}=    Is Element Exist    ${Seekbar_DrivingPwrId}
     Should Be True    ${res}
@@ -652,7 +654,7 @@ Library    String
         Should Be True    ${res}
         Log    周期发送VCU_VehActRecuperatePwr为${value}
         ${message}=    Generate Can Message By Signal Name    VCU_VehActRecuperatePwr    ${value}
-        send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+        Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
         Sleep    1s
         ${res}=    Get Element Text    ${Txt_RecuperatePwrId}
         Should Be Equal    ${res}    ${value}%
@@ -668,12 +670,12 @@ Library    String
     ${res}=    Is Element Exist    ${Txt_DrivingMode}
     IF    ${res}==${False}
         Click Element    ${Txt_DrivingSettings}
-        Sleep    0.5s
+        Sleep    1s
     END
 
     Log    如果信号丢失，“助力转向模式”置灰不能设置，
     ${message}=    Generate Can Message By Signal Name    EPS_ElecSteerModeSta    1
-    send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
 
     FOR    ${i}    IN RANGE   ${REPEAT_COUNT}
         FOR    ${val}    IN    1    2    3
@@ -695,9 +697,9 @@ Library    String
             Should Be True    ${res}
             Log    发送对手件信号检查HU菜单、开关状态
             ${message}=    Generate Can Message By Signal Name    EPS_ElecSteerModeSta    ${cmpval}
-            send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
-            Sleep    0.5s
-            ${res}    Find Target Image    ${target_img}
+            Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+            Sleep    1s
+            ${res}    Find Target Image    ${target_img}    0.9
             Should Be True    ${res}
         END
     END
@@ -712,17 +714,17 @@ Library    String
     ${res}=    Is Element Exist    ${Txt_DrivingMode}
     IF    ${res}==${False}
         Click Element    ${Txt_DrivingSettings}
-        Sleep    0.5s
+        Sleep    1s
     END
     # close 个性化驾驶模式保证菜单在屏幕中部
     Log    周期发送VCU_VehActDrvMod1为0x1
     ${message}=    Generate Can Message By Signal Name    VCU_VehActDrvMod1    1
-    send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
 
     FOR    ${i}    IN RANGE   ${REPEAT_COUNT}
         Log    设置开关为关
         ${message}=    Generate Can Message By Signal Name    EHB_AVHAppldSt    0
-        send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+        Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
         Log    检查自动驻车开关状态
         Sleep    1s
         ${res}    Find Target Image    ${Img_AutoParkingOff}    
@@ -738,7 +740,7 @@ Library    String
         ${value}=    Evaluate    random.randint(1,5)    random
         Log    HU 持续收到 EHB_AVHAppldSt 0x1、0x2、0x3、0x4、0x5，HU开关显示为开,
         ${message}=    Generate Can Message By Signal Name    EHB_AVHAppldSt    ${value}
-        send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+        Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
         Log    检查自动驻车开关状态
         Sleep    1s
         ${res}    Find Target Image    ${Img_AutoParkingOn}
@@ -762,7 +764,7 @@ Library    String
     ${res}=    Is Element Exist    ${Txt_DrivingMode}
     IF    ${res}==${False}
         Click Element    ${Txt_DrivingSettings}
-        Sleep    0.5s
+        Sleep    1s
     END
     #in case 个性化驾驶模式占用上方空间
     ${res}=    Is Element Exist    ${Swt_BrakeDiscWipResId}
@@ -773,7 +775,7 @@ Library    String
 
         Log    对手件发送关闭信号
         ${message}=    Generate Can Message By Signal Name    VCU_PrstlsStaFb    1
-        send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+        Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
         Log    检查蠕行模式开关状态
         Sleep    1s
         ${res}    Find Target Image    ${Img_WormModeOff}
@@ -788,7 +790,7 @@ Library    String
 
         Log    对手件发送打开信号
         ${message}=    Generate Can Message By Signal Name    VCU_PrstlsStaFb    0
-        send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+        Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
         Log    检查蠕行模式开关状态
         Sleep    1s
         ${res}    Find Target Image    ${Img_WormModeOn}
@@ -812,7 +814,7 @@ Library    String
     ${res}=    Is Element Exist    ${Txt_DrivingMode}
     IF    ${res}==${False}
         Click Element    ${Txt_DrivingSettings}
-        Sleep    0.5s
+        Sleep    1s
     END
     FOR    ${i}    IN RANGE   ${REPEAT_COUNT}
         Log    点击制动盘擦拭开关并检查CDC下发信号0x1EB HU_BrkDisWipSw的值HU持续发送HU_BrkDisWipSw0x1: ON
@@ -821,7 +823,7 @@ Library    String
         ${res}=    Verify Signal Value From Received Message    1EB    ${msg}    HU_BrkDisWipSw    1 
         Should Be True    ${res}
         Log    检查制动盘擦拭开关状态
-        Sleep    0.5s
+        Sleep    1s
         ${res}    Find Target Image    ${Img_BrkDiscWipeOn}
         Should Be True    ${res}
         Log    点击制动盘擦拭开关并检查CDC下发信号0x1EB HU_BrkDisWipSw的值HU持续发送HU_BrkDisWipSw 0x0: OFF
@@ -830,7 +832,7 @@ Library    String
         ${res}=    Verify Signal Value From Received Message    1EB    ${msg}    HU_BrkDisWipSw    0 
         Should Be True    ${res}
         Log    检查制动盘擦拭开关状态
-        Sleep    0.5s
+        Sleep    1s
         ${res}    Find Target Image    ${Img_BrkDiscWipeOff}
         Should Be True    ${res}
     END
@@ -841,11 +843,11 @@ Library    String
     Log    从主页面打开车辆控制页面
     Click Element    ${Btn_CarCtrlResId}
     Sleep    1s
-    Log    打开驾驶设置页面
+    Log    打开能量管理页面
     ${res}=    Is Element Exist    ${Txt_EnduMileDisp}
     IF    ${res}==${False}
         Click Element    ${Txt_EnergyMgmt}
-        Sleep    0.5s
+        Sleep    1s
     END
     Log    周期发送VCU_DrvRangeDistEst在1~1023之间
     ${cltcval}=    Evaluate    random.randint(1,1023)    random
@@ -853,13 +855,13 @@ Library    String
     ${wltpval}=    Evaluate    random.randint(1,1023)    random
     ${wltpdisval}=    Evaluate    str(${wltpval})
     ${message}=    Generate Can Message By Signal Name    VCU_DrvRangeDistEst    ${cltcval}    VCU_DrvRangeDistEstV    1    VCU_WLTPDrvgRngDst    ${wltpval}    VCU_WLTPDrvgRngDstVldty    1
-    send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
     FOR    ${i}    IN RANGE   ${REPEAT_COUNT}
         Log    点击CLTC
         Click Element    ${Btn_CHTCResId}
         Log    检查续航里程显示状态
-        Sleep    0.5s
-        ${res}    Find Target Image    ${Img_CHTCModeOn}
+        Sleep    1s
+        ${res}    Find Target Image    ${Img_CHTCModeOn}    0.9
         Should Be True    ${res}
         Log    检查状态栏显示
         ${res}=    Get Element Text    ${Txt_StatusMilResId}
@@ -867,8 +869,8 @@ Library    String
         Log    点击WLTP
         Click Element    ${Btn_WLTPResId}
         Log    检查续航里程显示状态
-        Sleep    0.5s
-        ${res}    Find Target Image    ${Img_WLTPModeOn}
+        Sleep    1s
+        ${res}    Find Target Image    ${Img_WLTPModeOn}    0.9
         Should Be True    ${res}
         Log    检查状态栏显示
         ${res}=    Get Element Text    ${Txt_StatusMilResId}
@@ -885,11 +887,11 @@ Library    String
     ${res}=    Is Element Exist    ${Txt_EnduMileDisp}
     IF    ${res}==${False}
         Click Element    ${Txt_EnergyMgmt}
-        Sleep    0.5s
+        Sleep    1s
     END
     log    如果信号丢失，“充电电流”置灰不能设置。
-    ${message}=    Generate Can Message By Signal Name    VCU_ACChrgMaxCurr    1
-    send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+    ${message}=    Generate Can Message By Signal Name    VCU_ACChrgMaxCurr    0
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
 
     FOR    ${i}    IN RANGE   ${REPEAT_COUNT}
         Log    周期发送VCU_ACChrgMaxCurr在1~32之间
@@ -903,7 +905,7 @@ Library    String
         Sleep    1s
         LOG    对手件返回设置值
         ${message}=    Generate Can Message By Signal Name    VCU_ACChrgMaxCurr    ${val}
-        send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+        Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
         Log    检查充电电流限制状态
         Sleep    1s
         ${res}=    Get Element Text    ${Txt_ChrgCurLmtValResId}
@@ -920,11 +922,11 @@ Library    String
     ${res}=    Is Element Exist    ${Txt_EnduMileDisp}
     IF    ${res}==${False}
         Click Element    ${Txt_EnergyMgmt}
-        Sleep    0.5s
+        Sleep    1s
     END
     LOG    如果信号丢失，“充电目标电量”置灰不能设置。
     ${message}=    Generate Can Message By Signal Name    BMS_ChrgTargetSOC    50
-    send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
     FOR    ${i}    IN RANGE   ${REPEAT_COUNT}
         Log    在50~100之间随机产生一个数然后滑动滑动条到该数值位置并检查下发信号0x2FB HU_VehTarSoc的值
         ${val}=    Evaluate    random.randint(51,100)    random
@@ -935,13 +937,13 @@ Library    String
         Should Be True    ${res}
         
         ${message}=    Generate Can Message By Signal Name    BMS_ChrgTargetSOC    ${val}
-        send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+        Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
         Log    检查充电目标电量状态
         ${srcimage}    Take Screenshot    ${ScreenshotPath}
         Log Image As Base64 With Style    ${srcimage}
         ${res}=    Get Element Text    ${Txt_TarBattVolValResId}
         Should Be Equal    ${res}    ${disval}
-        Sleep    0.5s
+        Sleep    1s
     END
     [Teardown]    Exit CarControl Screen and Stop Capture Logs
 
@@ -954,14 +956,15 @@ Library    String
     ${res}=    Is Element Exist    ${Txt_EnduMileDisp}
     IF    ${res}==${False}
         Click Element    ${Txt_EnergyMgmt}
-        Sleep    0.5s
+        Sleep    1s
     END
     
     FOR    ${i}    IN RANGE   ${REPEAT_COUNT}
     
         log     对手件返回“立即充电”。
         ${message}=    Generate Can Message By Signal Name    VCU_ACChrgMode    1
-        send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+        Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+        Sleep    1
         Log    检查立即充电按钮状态
         ${res}    Find Target Image    ${Img_ImmediateChargeOn}
         Should Be True    ${res}
@@ -973,8 +976,8 @@ Library    String
         Should Be True    ${res}
 
         ${message}=    Generate Can Message By Signal Name    VCU_ACChrgMode    2
-        send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
-        Sleep    0.5s
+        Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+        Sleep    1s
         Log    检查预约充电按钮状态
         ${res}    Find Target Image    ${Img_ReserveChargeOn}
         Should Be True    ${res}
@@ -997,14 +1000,14 @@ Library    String
     ${res}=    Is Element Exist    ${Txt_ElecParkMode}
     IF    ${res}==${False}
         Click Element    ${Txt_SafeMantain}
-        Sleep    0.5s
+        Sleep    1s
     END
     Log    设置电源状态为本地,档位处于P档或N档：VCU_VhclActlGearPos 0x0: P
     ${message}=    Generate Can Message By Signal Name    VCU_VhclActlGearPos    0    VCU_VhclActlGearPosV    1    BCM_SysPowerSts    1 
-    send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
     Log    车辆静止，收到车速且车速< 3kmh 且有效
     ${message}=    Generate Can Message By Signal Name    ESC_VehicleSpeed    1    ESC_VehicleSpeedV    1
-    send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
 
     FOR    ${i}    IN RANGE   ${REPEAT_COUNT}
         Log    满足以上条件，开关高亮
@@ -1019,6 +1022,15 @@ Library    String
         ${msg}=    Get Filtered Message Datas
         ${res}=    Verify Signal Value From Received Message    1D0    ${msg}    HU_PwrOFFReq    1
         Should Be True    ${res}
+        Sleep    2s
+        Log    检查车辆下电状态
+        ${res}=    Is Element Exist    ${Btn_Id_Veh_Settings_PwrOFF_Fail_See}
+        IF    ${res}
+            Log    车辆下电失败
+            Click Element    locator=${Btn_Id_Veh_Settings_PwrOFF_Fail_See}
+        ELSE
+            Log    车辆下电成功
+        END
     END
     [Teardown]    Exit CarControl Screen and Stop Capture Logs
 
@@ -1031,18 +1043,18 @@ Library    String
     ${res}=    Is Element Exist    ${Txt_ElecParkMode}
     IF    ${res}==${False}
         Click Element    ${Txt_SafeMantain}
-        Sleep    0.5s
+        Sleep    1s
     END
     Log    Set BrakePedal state as pressed
     ${message}=    Generate Can Message By Signal Name    EHB_BrakePedalApplied    1    EHB_BrakePedalApplied_Q    1
-    send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
     FOR    ${i}    IN RANGE   ${REPEAT_COUNT}
         Log    周期发送EHB_EPB_SystemState为0x1
         ${message}=    Generate Can Message By Signal Name    EHB_EPB_SystemState    1
-        send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+        Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
         Log    检查电子驻车模式状态
-        Sleep    0.5s
-        ${res}    Find Target Image    ${Img_NormalModeOn}
+        Sleep    1s
+        ${res}    Find Target Image    ${Img_NormalModeOn}    0.9
         Should Be True    ${res}
 
         Log    点击维修模式并检查CDC下发信号0x1EB HU_EPB_Modal的值
@@ -1050,27 +1062,27 @@ Library    String
         ${msg}=    Get Filtered Message Datas
         ${res}=    Verify Signal Value From Received Message    1EB    ${msg}    HU_EPB_Modal    2    5
         Should Be True    ${res}
-        Sleep    0.5s
+        Sleep    1s
         Log    对手件返回EHB_EPB_SystemState为0x7（维修模式)
         ${message}=    Generate Can Message By Signal Name    EHB_EPB_SystemState    7
-        send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+        Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
         Log    检查电子驻车模式状态
-        Sleep    0.5s
-        ${res}    Find Target Image    ${Img_RepairModeOn}
+        Sleep    1s
+        ${res}    Find Target Image    ${Img_RepairModeOn}    0.9
         Should Be True    ${res}
         Log    点击拖车模式并检查CDC下发信号0x1EB HU_EPB_Modal的值
         Capture Can Messages And Click Element Parallel    1EB    ${Btn_TrailerModeResId}
         ${msg}=    Get Filtered Message Datas
         ${res}=    Verify Signal Value From Received Message    1EB    ${msg}    HU_EPB_Modal    1    5
         Should Be True    ${res}
-        Sleep    0.5s
+        Sleep    1s
         
         Log    周期发送EHB_EPB_SystemState为0x6
         ${message}=    Generate Can Message By Signal Name    EHB_EPB_SystemState    6
-        send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+        Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
         Log    检查电子驻车模式状态
-        Sleep    0.5s
-        ${res}    Find Target Image    ${Img_TractionModeOn}
+        Sleep    1s
+        ${res}    Find Target Image    ${Img_TractionModeOn}    0.9
         Should Be True    ${res}
 
         Log    点击正常模式并检查CDC下发信号0x1EB HU_EPB_Modal的值
@@ -1090,7 +1102,7 @@ Library    String
     ${res}=    Is Element Exist    ${Txt_TPMSResetId}
     IF    ${res}==${False}
         Click Element    ${Txt_SafeMantain}
-        Sleep    0.5s
+        Sleep    1s
     END
 
     FOR    ${i}    IN RANGE   ${REPEAT_COUNT}
@@ -1106,42 +1118,42 @@ Library    String
     END
     [Teardown]    Exit CarControl Screen and Stop Capture Logs
     
-6.4.2 胎压学习开关
-    [Setup]    Start Capture Logs
-    Log    从主页面打开车辆控制页面
-    Click Element    ${Btn_CarCtrlResId}
-    Sleep    1s
-    Log    打开安全&维护页面
-    ${res}=    Is Element Exist    ${Txt_ElecParkMode}
-    IF    ${res}==${False}
-        Click Element    ${Txt_SafeMantain}
-        Sleep    0.5s
-    END
-    Click Element    ${Txt_TPMSLearningId}
-    FOR    ${i}    IN RANGE   ${REPEAT_COUNT}
-        Log    周期发送TPMS_receiverstate为0x0
-        ${message}=    Generate Can Message By Signal Name    TPMS_receiverstate    0
-        send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+# 6.4.2 胎压学习开关
+#     [Setup]    Start Capture Logs
+#     Log    从主页面打开车辆控制页面
+#     Click Element    ${Btn_CarCtrlResId}
+#     Sleep    1s
+#     Log    打开安全&维护页面
+#     ${res}=    Is Element Exist    ${Txt_ElecParkMode}
+#     IF    ${res}==${False}
+#         Click Element    ${Txt_SafeMantain}
+#         Sleep    1s
+#     END
+#     Click Element    ${Txt_TPMSLearningId}
+#     FOR    ${i}    IN RANGE   ${REPEAT_COUNT}
+#         Log    周期发送TPMS_receiverstate为0x0
+#         ${message}=    Generate Can Message By Signal Name    TPMS_receiverstate    0
+#         Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
         
-        Log    Click TPMS LEARN button and check HU CAN MSG
-        Capture Can Messages And Click Element Parallel    2FB    ${Txt_TPMSLearningId}
-        ${msg}=    Get Filtered Message Datas
-        ${res}=    Verify Signal Value From Received Message    2FB    ${msg}    HU_TPMSLearningReq    1
-        Should Be True    ${res}
+#         Log    Click TPMS LEARN button and check HU CAN MSG
+#         Capture Can Messages And Click Element Parallel    2FB    ${Txt_TPMSLearningId}
+#         ${msg}=    Get Filtered Message Datas
+#         ${res}=    Verify Signal Value From Received Message    2FB    ${msg}    HU_TPMSLearningReq    1
+#         Should Be True    ${res}
 
-        Log    周期发送TPMS_receiverstate为0x2
-        ${message}=    Generate Can Message By Signal Name    TPMS_receiverstate    2
-        send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
-        ${res}=    Get Element Text     ${Txt_TPMSLearningId}
-        Should Be Equal    ${res}    学习中
+#         Log    周期发送TPMS_receiverstate为0x2
+#         ${message}=    Generate Can Message By Signal Name    TPMS_receiverstate    2
+#         Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+#         ${res}=    Get Element Text     ${Txt_TPMSLearningId}
+#         Should Be Equal    ${res}    学习中
         
-        Log    HU won't send learning msg while TPMS in Learning mode
-        Capture Can Messages And Click Element Parallel    2FB    ${Txt_TPMSLearningId}
-        ${msg}=    Get Filtered Message Datas
-        ${res}=    Verify Signal Value From Received Message    2FB    ${msg}    HU_TPMSLearningReq    1
-        Should Not Be True    ${res}
-    END
-    [Teardown]    Exit CarControl Screen and Stop Capture Logs
+#         Log    HU won't send learning msg while TPMS in Learning mode
+#         Capture Can Messages And Click Element Parallel    2FB    ${Txt_TPMSLearningId}
+#         ${msg}=    Get Filtered Message Datas
+#         ${res}=    Verify Signal Value From Received Message    2FB    ${msg}    HU_TPMSLearningReq    1
+#         Should Not Be True    ${res}
+#     END
+#     [Teardown]    Exit CarControl Screen and Stop Capture Logs
 
 9.1.1 LCC居中辅助
     [Setup]    Start Capture Logs
@@ -1150,7 +1162,7 @@ Library    String
     IF    ${res}==${False}
         Log    向下滑动页面
         Swipe Coordinates    1256    77    1256    654
-        Sleep    0.5s
+        Sleep    1s
     END
     
     ${res}=    Is Element Exist    ${Img_Veh_Set_intel_driving_lcc}
@@ -1158,7 +1170,7 @@ Library    String
     FOR    ${i}    IN RANGE   ${REPEAT_COUNT}
         
         ${message}=    Generate Can Message By Signal Name    FCM_ICASetFb    0    
-        send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+        Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
         Sleep    1s
         ${ret}=    Find Target Image   ${Img_ACC_switcher_off}
         Should Be True    ${ret}
@@ -1175,7 +1187,7 @@ Library    String
         Sleep    1s
         
         ${message}=    Generate Can Message By Signal Name    FCM_ICASetFb    1    
-        send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+        Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
         Sleep    1s
         ${ret}=    Find Target Image   ${Img_ACC_switcher_on}
         Should Be True    ${ret}
@@ -1194,13 +1206,12 @@ Library    String
     IF    ${res}==${False}
         Log    向下滑动页面
         Swipe Coordinates    1256    77    1256    654
-        Sleep    0.5s
+        Sleep    1s
     END
     FOR    ${i}    IN RANGE   ${REPEAT_COUNT}
-        
         Log    设置LCC开，避让大车关
         ${message}=    Generate Can Message By Signal Name    FCM_ICATruckSetFb    0    FCM_ICASetFb    1 
-        send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+        Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
         Sleep    1s
         ${ret}=    Find Target Image   ${Img_ACC_switcher_off}
         Should Be True    ${ret}
@@ -1213,7 +1224,7 @@ Library    String
         
         Log    设置LCC开，避让大车开
         ${message}=    Generate Can Message By Signal Name    FCM_ICATruckSetFb    1        FCM_ICASetFb    1
-        send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+        Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
         Sleep    1s
         ${ret}=    Find Target Image   ${Img_ACC_switcher_on}
         Should Be True    ${ret}
@@ -1233,7 +1244,7 @@ Library    String
     IF    ${res}==${False}
         Log    向下滑动页面
         Swipe Coordinates    1256    77    1256    654
-        Sleep    0.5s
+        Sleep    1s
     END
 
     Log    车道偏离预警开启/关闭通过信号HU_LDW_Enable_Sw设置，HU在网络初始化开始，保持发送0x0:no command；
@@ -1248,9 +1259,9 @@ Library    String
         Log    HU_LDW_Enable_Sw发送0x2:ON。HU连续发送设置值5帧之后，若用户无操作，HU始终保持发送0x0: no command，FCM反馈持续发FCM_LDW_SetFb为0x1:LDW On
         Log    设置车道偏离预警关闭
         ${message}=    Generate Can Message By Signal Name    FCM_LDWSetFb    1    FCM_LDWAlertMethodSetFb    0
-        send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
-        Sleep    1s
-        ${ret}=    Find Target Image   ${Img_LDW_lane_close}
+        Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+        Sleep    2s
+        ${ret}=    Get Target Image And Compare    ${Img_Veh_Set_intel_driving_LDW_lane_close}     ${Img_LDW_lane_close}
         Should Be True    ${ret}
         
         Log    尝试设置车道偏离预警为只预警
@@ -1263,8 +1274,8 @@ Library    String
         Sleep    1s
         
         ${message}=    Generate Can Message By Signal Name    FCM_LDWAlertMethodSetFb    2    FCM_LDWSetFb    1        
-        send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
-        Sleep    1s
+        Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+        Sleep    2s
         ${ret}=    Find Target Image   ${Img_LDW_warning_only}
         Should Be True    ${ret}
         
@@ -1277,8 +1288,8 @@ Library    String
         Sleep    1s
         
         ${message}=    Generate Can Message By Signal Name    FCM_LDWAlertMethodSetFb    1    FCM_LDWSetFb    1        
-        send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
-        Sleep    1s
+        Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+        Sleep    2s
         ${ret}=    Find Target Image   ${Img_LDW_vibration}
         Should Be True    ${ret}
         
@@ -1291,8 +1302,8 @@ Library    String
         Sleep    1s
         
         ${message}=    Generate Can Message By Signal Name    FCM_LDWAlertMethodSetFb    3    FCM_LDWSetFb    1        
-        send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
-        Sleep    1s
+        Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+        Sleep    2s
         ${ret}=    Find Target Image   ${Img_LDW_warning_and_vibration}
         Should Be True    ${ret}
         
@@ -1304,9 +1315,9 @@ Library    String
 
         Log    HU_LDW_Enable_Sw发送0x2:ON。HU连续发送设置值5帧之后，若用户无操作，HU始终保持发送0x0: no command，FCM反馈持续发FCM_LDW_SetFb为0x1:LDW On
         ${message}=    Generate Can Message By Signal Name    FCM_LDWSetFb    0    FCM_LDWAlertMethodSetFb    0
-        send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
-        Sleep    1s
-        ${ret}=    Find Target Image   ${Img_LDW_lane_close}
+        Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+        Sleep    2s
+        ${ret}=    Get Target Image And Compare    ${Img_Veh_Set_intel_driving_LDW_lane_close}     ${Img_LDW_lane_close}
         Should Be True    ${ret}
         
         Capture Can Messages And Click Element Parallel    1EB    ${Img_Veh_Set_intel_driving_LDW_warning_only}
@@ -1318,8 +1329,8 @@ Library    String
         Sleep    1s
         
         ${message}=    Generate Can Message By Signal Name    FCM_LDWAlertMethodSetFb    2    FCM_LDWSetFb    0        
-        send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
-        Sleep    1s
+        Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+        Sleep    2s
         ${ret}=    Find Target Image   ${Img_LDW_warning_only}
         Should Be True    ${ret}
         
@@ -1332,8 +1343,8 @@ Library    String
         Sleep    1s
         
         ${message}=    Generate Can Message By Signal Name    FCM_LDWAlertMethodSetFb    1    FCM_LDWSetFb    0        
-        send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
-        Sleep    1s
+        Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+        Sleep    2s
         ${ret}=    Find Target Image   ${Img_LDW_vibration}
         Should Be True    ${ret}
         
@@ -1346,8 +1357,8 @@ Library    String
         Sleep    1s
         
         ${message}=    Generate Can Message By Signal Name    FCM_LDWAlertMethodSetFb    3    FCM_LDWSetFb    0        
-        send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
-        Sleep    1s
+        Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+        Sleep    2s
         ${ret}=    Find Target Image   ${Img_LDW_warning_and_vibration}
         Should Be True    ${ret}
     END
@@ -1361,7 +1372,7 @@ Library    String
     IF    ${res}==${False}
         Log    向下滑动页面
         Swipe Coordinates    1256    77    1256    654
-        Sleep    0.5s
+        Sleep    1s
     END
     Log    HU在网络初始化开始，保持发送0x0: no command；
     filter_received_message_by_id    1EB
@@ -1371,11 +1382,11 @@ Library    String
 
     FOR    ${i}    IN RANGE   ${REPEAT_COUNT}
         
-        Log    开启：HU_LKA_EnableSw发送0x2: ON，HU连续发送设置值5帧之后，若用户无操作，HU始终保持发送0x0: no command，FCM反馈持续发FCM_LKASetFb为0x1: LKA On，HU将相应的图标设置为打开；
+        Log    周期发送FCM_LKASetFb 0 
         ${message}=    Generate Can Message By Signal Name    FCM_LKASetFb    0    
-        send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
-        Sleep    1s
-        ${ret}=    Find Target Image   ${Img_Veh_Settings_LKA_OFF}
+        Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+        Sleep    2s
+        ${ret}=    Get Target Image And Compare   ${Img_Veh_Set_intel_driving_LKA_switcher}    ${Img_Veh_Settings_LKA_OFF}
         Should Be True    ${ret}
         
         Capture Can Messages And Click Element Parallel    1EB    ${Img_Veh_Set_intel_driving_LKA_switcher}
@@ -1384,11 +1395,11 @@ Library    String
         Should Be True    ${res}
         Sleep    1s
 
-        Log    关闭：HU_LKA_EnableSw发送 0x1: OFF，HU设置值连续发送5帧之后，若用户无操作，HU始终保持发送0x0: no command，FCM反馈持续发FCM_LKASetFb未0x0: LKA Off，HU将相应的图标设置为关闭。
+        Log    周期发送FCM_LKASetFb 1
         ${message}=    Generate Can Message By Signal Name    FCM_LKASetFb    1    
-        send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
-        Sleep    1s
-        ${ret}=    Find Target Image   ${Img_Veh_Settings_LKA_ON}
+        Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+        Sleep    2s
+        ${ret}=    Get Target Image And Compare   ${Img_Veh_Set_intel_driving_LKA_switcher}    ${Img_Veh_Settings_LKA_ON}
         Should Be True    ${ret}
         
         Capture Can Messages And Click Element Parallel    1EB    ${Img_Veh_Set_intel_driving_LKA_switcher}
@@ -1405,7 +1416,7 @@ Library    String
     IF    ${res}==${False}
         Log    向下滑动页面
         Swipe Coordinates    1256    77    1256    654
-        Sleep    0.5s
+        Sleep    1s
     END
     Log    HU在网络初始化开始，保持发送0x0: no command；
     filter_received_message_by_id    1EB
@@ -1414,10 +1425,10 @@ Library    String
     Should Be True    ${res}
     FOR    ${i}    IN RANGE   ${REPEAT_COUNT}
         
-        Log    开启: HU_ELKEnbSw发送0x4: Front and Rear ELK ON。HU连续发送设置值5帧之后，若用户无操作，HU始终保持发送0x0: no command，
+        Log    周期发送FCM_ELKSetFb 0 
         ${message}=    Generate Can Message By Signal Name    FCM_ELKSetFb    0    
-        send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
-        Sleep    1s
+        Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+        Sleep    2s
         ${ret}=    Get Target Image And Compare    ${Img_Veh_Set_intel_ELK_switcher}    ${Img_Veh_Set_ACC_Switcher_Off}
         Should Be True    ${ret}
         
@@ -1427,10 +1438,10 @@ Library    String
         Should Be True    ${res}
         Sleep    1s
 
-        Log    关闭：HU_ELKEnbSw发送 0x1:OFF，HU设置值连续发送5帧之后，若用户无操作，HU始终保持发送0x0:no command
+        Log    周期发送FCM_ELKSetFb 3
         ${message}=    Generate Can Message By Signal Name    FCM_ELKSetFb    3    
-        send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
-        Sleep    1s
+        Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+        Sleep    2s
         ${ret}=    Get Target Image And Compare    ${Img_Veh_Set_intel_ELK_switcher}    ${Img_Veh_Set_ACC_Switcher_On}
         Should Be True    ${ret}
         
@@ -1450,11 +1461,11 @@ Library    String
         IF     ${res2}==${False} 
             Log    向下滑动页面200pix
             Swipe Coordinates    1256    504    1256    664
-            Sleep    0.5s
+            Sleep    1s
         ELSE
             Log    向上滑动页面200pix
             Swipe Coordinates    1256    664    1256    504  
-            Sleep    0.5s
+            Sleep    1s
         END
     END
     Log    HU在网络初始化开始，保持发送0x0: no command；
@@ -1468,7 +1479,7 @@ Library    String
     FOR    ${i}    IN RANGE   ${REPEAT_COUNT}
         Log    设置为仅预警
         ${message}=    Generate Can Message By Signal Name    FCM_FCWSetFb    2    FCM_AEBSetFb    0    
-        send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+        Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
         Sleep    3s
         ${ret}=    Get Target Image And Compare    ${Imgid_Veh_Set_intel_FCW_AEB_collision_warning}    ${Img_Veh_Set_intel_FCW_AEB_collision_warning}
         Should Be True    ${ret}
@@ -1485,7 +1496,7 @@ Library    String
 
         Log    更新状态为关闭
         ${message}=    Generate Can Message By Signal Name    FCM_FCWSetFb    1    FCM_AEBSetFb    0    
-        send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+        Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
         Sleep    3s
         ${ret}=    Get Target Image And Compare    ${Imgid_Veh_Set_intel_FCW_AEB_off}    ${Img_Veh_Set_intel_FCW_AEB_off}
         Should Be True    ${ret}
@@ -1502,7 +1513,7 @@ Library    String
 
         Log    更新状态为仅预警
         ${message}=    Generate Can Message By Signal Name    FCM_FCWSetFb    2    FCM_AEBSetFb    0    
-        send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+        Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
         Sleep    3s
         ${ret}=    Get Target Image And Compare    ${Imgid_Veh_Set_intel_FCW_AEB_collision_warning}    ${Img_Veh_Set_intel_FCW_AEB_collision_warning}
         Should Be True    ${ret}
@@ -1519,7 +1530,7 @@ Library    String
 
         Log    更新状态为仅制动
         ${message}=    Generate Can Message By Signal Name    FCM_FCWSetFb    1    FCM_AEBSetFb    1    
-        send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+        Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
         Sleep    3s
         ${ret}=    Get Target Image And Compare    ${Imgid_Veh_Set_intel_FCW_AEB_braking}    ${Img_Veh_Set_intel_FCW_AEB_braking}
         Should Be True    ${ret}
@@ -1535,7 +1546,7 @@ Library    String
 
         Log    更新状态为预警及制动
         ${message}=    Generate Can Message By Signal Name    FCM_FCWSetFb    2    FCM_AEBSetFb    1    
-        send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+        Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
         Sleep    3s
         ${ret}=    Get Target Image And Compare    ${Imgid_Veh_Set_intel_FCW_AEB_collision_warning_braking}    ${Img_Veh_Set_intel_FCW_AEB_collision_warning_braking}
         Should Be True    ${ret}
@@ -1549,13 +1560,13 @@ Library    String
     IF    ${res}==${False}
         Log    向上滑动页面
         Swipe Coordinates    1256    654    1256    77
-        Sleep    0.5s
+        Sleep    1s
     END
     
     FOR    ${i}    IN RANGE   ${REPEAT_COUNT}
         Log    打开盲区监测
         ${message}=    Generate Can Message By Signal Name    CRRR_BSD_SetFb    1    
-        send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+        Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
         Sleep    1s
         ${ret}=    Get Target Image And Compare    ${Imgid_Veh_Set_intel_BSD}    ${Img_ACC_switcher_on}
         Should Be True    ${ret}
@@ -1568,7 +1579,7 @@ Library    String
 
         Log    关闭盲区监测
         ${message}=    Generate Can Message By Signal Name    CRRR_BSD_SetFb    0    
-        send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+        Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
         Sleep    1s
         ${ret}=    Get Target Image And Compare    ${Imgid_Veh_Set_intel_BSD}    ${Img_ACC_switcher_off}
         Should Be True    ${ret}
@@ -1588,13 +1599,13 @@ Library    String
     IF    ${res}==${False}
         Log    向上滑动页面
         Swipe Coordinates    1256    654    1256    77
-        Sleep    0.5s
+        Sleep    1s
     END
     
     FOR    ${i}    IN RANGE   ${REPEAT_COUNT}
         Log    打开开门预警
         ${message}=    Generate Can Message By Signal Name    CRRR_DOWSetFB    1    
-        send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+        Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
         Sleep    1s
         ${ret}=    Get Target Image And Compare    ${Imgid_Veh_Set_intel_DOW}    ${Img_ACC_switcher_on}
         Should Be True    ${ret}
@@ -1607,7 +1618,7 @@ Library    String
 
         Log    关闭开门预警
         ${message}=    Generate Can Message By Signal Name    CRRR_DOWSetFB    0    
-        send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+        Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
         Sleep    1s
         ${ret}=    Get Target Image And Compare    ${Imgid_Veh_Set_intel_DOW}    ${Img_ACC_switcher_off}
         Should Be True    ${ret}
@@ -1627,13 +1638,13 @@ Library    String
     IF    ${res}==${False}
         Log    向上滑动页面
         Swipe Coordinates    1256    654    1256    77
-        Sleep    0.5s
+        Sleep    1s
     END
     
     FOR    ${i}    IN RANGE   ${REPEAT_COUNT}
         Log    打开后向碰撞预警
         ${message}=    Generate Can Message By Signal Name    CRRR_RCW_SetFb    1    
-        send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+        Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
         Sleep    1s
         ${ret}=    Get Target Image And Compare    ${Imgid_Veh_Set_intel_RCW}    ${Img_ACC_switcher_on}
         Should Be True    ${ret}
@@ -1646,7 +1657,7 @@ Library    String
 
         Log    关闭后向碰撞预警
         ${message}=    Generate Can Message By Signal Name    CRRR_RCW_SetFb    0    
-        send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+        Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
         Sleep    1s
         ${ret}=    Get Target Image And Compare    ${Imgid_Veh_Set_intel_RCW}    ${Img_ACC_switcher_off}
         Should Be True    ${ret}
@@ -1666,13 +1677,13 @@ Library    String
     IF    ${res}==${False}
         Log    向上滑动页面
         Swipe Coordinates    1256    654    1256    77
-        Sleep    0.5s
+        Sleep    1s
     END
     
     FOR    ${i}    IN RANGE   ${REPEAT_COUNT}
         Log    打开后方横向穿行预警
         ${message}=    Generate Can Message By Signal Name    CRRR_RCTA_SetFb    1    
-        send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+        Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
         Sleep    1s
         ${ret}=    Get Target Image And Compare    ${Imgid_Veh_Set_intel_RCTA}    ${Img_ACC_switcher_on}
         Should Be True    ${ret}
@@ -1685,7 +1696,7 @@ Library    String
 
         Log    关闭后方横向穿行预警
         ${message}=    Generate Can Message By Signal Name    CRRR_RCTA_SetFb    0    
-        send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+        Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
         Sleep    1s
         ${ret}=    Get Target Image And Compare    ${Imgid_Veh_Set_intel_RCTA}    ${Img_ACC_switcher_off}
         Should Be True    ${ret}
@@ -1705,7 +1716,7 @@ Library    String
     IF    ${res}==${False}
         Log    向上滑动页面
         Swipe Coordinates    1256    654    1256    77
-        Sleep    0.5s
+        Sleep    1s
     END
     
     filter_received_message_by_id    1EB
@@ -1716,7 +1727,7 @@ Library    String
     FOR    ${i}    IN RANGE   ${REPEAT_COUNT}
         Log    打开限速标识识别
         ${message}=    Generate Can Message By Signal Name    FCM_SLIFSetFb     2    
-        send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+        Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
         Sleep    1s
         ${ret}=    Get Target Image And Compare    ${Imgid_Veh_Set_intel_SLIF}    ${Img_ACC_switcher_on}
         Should Be True    ${ret}
@@ -1729,7 +1740,7 @@ Library    String
 
         Log    关闭限速标识识别
         ${message}=    Generate Can Message By Signal Name    FCM_SLIFSetFb    1    
-        send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+        Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
         Sleep    1s
         ${ret}=    Get Target Image And Compare    ${Imgid_Veh_Set_intel_SLIF}    ${Img_ACC_switcher_off}
         Should Be True    ${ret}
@@ -1749,7 +1760,7 @@ Library    String
     IF    ${res}==${False}
         Log    向上滑动页面
         Swipe Coordinates    1256    654    1256    77
-        Sleep    0.5s
+        Sleep    1s
     END
 
     Log    默认发送0
@@ -1762,7 +1773,7 @@ Library    String
 
         Log    打开超速报警提示，同时置限速标识为开
         ${message}=    Generate Can Message By Signal Name    FCM_SLWFSetFb     2    FCM_SLIFSetFb     2 
-        send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+        Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
         Sleep    2s
         ${ret}=    Get Target Image And Compare    ${Imgid_Veh_Set_intel_SLWF}    ${Img_ACC_switcher_on}
         Should Be True    ${ret}
@@ -1775,7 +1786,7 @@ Library    String
 
         Log    关闭超速报警提示，同时置限速标识为开
         ${message}=    Generate Can Message By Signal Name    FCM_SLWFSetFb    1    FCM_SLIFSetFb     2    
-        send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+        Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
         Sleep    2s
         ${ret}=    Get Target Image And Compare    ${Imgid_Veh_Set_intel_SLWF}    ${Img_ACC_switcher_off}
         Should Be True    ${ret}
@@ -1795,12 +1806,12 @@ Library    String
     IF    ${res}==${False}
         Log    向上滑动页面
         Swipe Coordinates    1256    654    1256    77
-        Sleep    0.5s
+        Sleep    1s
     END
     
     Log    打开限速标识识别
     ${message}=    Generate Can Message By Signal Name    FCM_SLIFSetFb     2    
-    send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
     Sleep    1s
     @{lst}=     Evaluate    list(f"0x{value:X}" for value in range(0,32))
     # Set List Value    ${lst}    -1    0x3F

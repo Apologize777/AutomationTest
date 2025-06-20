@@ -2,7 +2,7 @@
 Exit AC Screen and Stop Capture Logs
     Log    关闭空调
     ${message}=    Generate Can Message By Signal Name    AC_ACPowerFb    0
-    send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
     Sleep    1s
     Log    退出空调页面
     ${return}=    Is Element Exist    ${Btn_ACCloseResId}
@@ -40,11 +40,11 @@ Resource          ../../resources/CanCommunication.robot
     Log    从主页面打开空调页面
     Open AC Main View
     ${message}=    Generate Can Message By Signal Name    AC_ACPowerFb    1
-    send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
     Sleep    2s    
     Log    若空调开启状态车辆电源电源模式OFF时，空调自动关闭，界面置灰显示，此时点击空调界面各个按键后提示“请启动车辆后，再操作空调”
     ${message}=    Generate Can Message By Signal Name    BCM_SysPwrMode    0    BCM_SysPwrModeV    1
-    send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
     Sleep    2s    
     
     Log    检查空调开关状态
@@ -53,7 +53,7 @@ Resource          ../../resources/CanCommunication.robot
 
     Log    systempower ON
     ${message}=    Generate Can Message By Signal Name    BCM_SysPwrMode    2    BCM_SysPwrModeV    1
-    send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
     Sleep    1s    
     
     Log    检查空调开关状态
@@ -72,14 +72,14 @@ Resource          ../../resources/CanCommunication.robot
     Should Be True    ${res}
     Log    周期发送AC_ACPowerFb为0x1打开空调
     ${message}=    Generate Can Message By Signal Name    AC_ACPowerFb    1
-    send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
     Log    检查空调开关状态
     Sleep    1s
     ${res}    Find Target Image    ${Img_ACSwitchOn}
     Should Be True    ${res}
     Log    周期发送BCM_PosLampSta为0x0关闭空调
     ${message}=    Generate Can Message By Signal Name    AC_ACPowerFb    0
-    send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
     Log    检查空调开关状态
     Sleep    1s
     ${res}    Find Target Image    ${Img_ACSwitchOff}
@@ -117,7 +117,7 @@ Resource          ../../resources/CanCommunication.robot
 
     Log    周期发送AC_ACPowerFb为0x1打开空调
     ${message}=    Generate Can Message By Signal Name    AC_ACPowerFb    1
-    send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
     Log    检查空调开关状态
     Sleep    1s
     ${res}    Find Target Image    ${Img_ACSwitchOn}
@@ -139,7 +139,7 @@ Resource          ../../resources/CanCommunication.robot
 
     Log    周期发送BCM_PosLampSta为0x0关闭空调
     ${message}=    Generate Can Message By Signal Name    AC_ACPowerFb    0
-    send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
     Log    检查空调开关状态
     Sleep    1s
     ${res}    Find Target Image    ${Img_ACSwitchOff}
@@ -155,17 +155,17 @@ Resource          ../../resources/CanCommunication.robot
     ${msg}=    Get Timely Received Message Data    1D0
     ${res}=    Verify Signal Value From Received Message    1D0    ${msg}    HU_LeftTempSet    0    
     Should Be True    ${res}
-    # Log    设置空调为开
-    # ${message}=    Generate Can Message By Signal Name    AC_ACPowerFb    1    AC_leftTempValue    0
-    # send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
-
-    # Set Left Temp to LOW
-    # Log    CDC持续发送：HU_LeftTempSet0x1：LOW
-    # ${msg}=    Get Timely Received Message Data    1D0
-    # ${res}=    Verify Signal Value From Received Message    1D0    ${msg}    HU_LeftTempSet    1    
-    # Should Be True    ${res}
+    
+    # Log    设置空调为开空调温度为LOW
+    ${message}=    Generate Can Message By Signal Name     AC_leftTempValue    0    AC_ACPowerFb    1
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+    Sleep    1s
+    Take Screenshot And Log To Report
+    ${res}=    get_airconditionar_temp    1
+    Should Be Equal As Strings    ${res}    Low 
+    
     Log    遍历所有温度设置值
-    FOR     ${fb_value}    IN RANGE    0    33
+    FOR     ${fb_value}    IN RANGE    1    33
         ${HU_Send_value}=    Evaluate    ${fb_value}+1
         IF    ${fb_value} == 32
             ${dispval}=    Set Variable    High
@@ -179,13 +179,13 @@ Resource          ../../resources/CanCommunication.robot
             ${dispval}=    Evaluate    str(${temp}).split('.')[0] if str(${temp}).endswith('.0') else str(${temp})
         END
         Log    左滑动增加一档温度
-        Capture Can Messages And swipe_coordinates Parallel    1D0    998    161    857    158
+        Capture Can Messages And Swipe Coordinates Parallel    1D0    998    161    857    158
         ${msg}=    Get Filtered Message Datas
         ${res}=    Verify Signal Value From Received Message    1D0    ${msg}    HU_LeftTempSet    ${HU_Send_value}    10
         Should Be True    ${res}
 
         ${message}=    Generate Can Message By Signal Name    AC_leftTempValue    ${fb_value}    AC_ACPowerFb    1
-        send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+        Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
         Sleep    1s
         ${srcimage}    Take Screenshot    ${ScreenshotPath}
         Log Image As Base64 With Style    ${srcimage}
@@ -201,7 +201,7 @@ Resource          ../../resources/CanCommunication.robot
     Sleep    1s
     Log    设置风量为1
     ${message}=    Generate Can Message By Signal Name    AC_FrontFanSpdValue    0    AC_ACPowerFb    1
-    send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
     Log    检查风量显示
     Sleep    1s
     ${srcimage}    Take Screenshot    ${ScreenshotPath}
@@ -215,13 +215,13 @@ Resource          ../../resources/CanCommunication.robot
         ${dispval}=    Evaluate    ${fb_value}+1
         
         Log    左滑动增加一档风量 CDC发送HU_FrontFanSpdSet 风量值，连续发送10帧
-        Capture Can Messages And swipe_coordinates Parallel    1D0    744    150    640    150
+        Capture Can Messages And Swipe Coordinates Parallel    1D0    744    150    640    150
         ${msg}=    Get Filtered Message Datas
         ${res}=    Verify Signal Value From Received Message    1D0    ${msg}    HU_FrontFanSpdSet    ${HU_Send_value}    10
         Should Be True    ${res}
 
         ${message}=    Generate Can Message By Signal Name    AC_FrontFanSpdValue    ${fb_value}    AC_ACPowerFb    1
-        send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+        Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
         Sleep    1s
         ${srcimage}    Take Screenshot    ${ScreenshotPath}
         Log Image As Base64 With Style    ${srcimage}
@@ -243,7 +243,7 @@ Resource          ../../resources/CanCommunication.robot
 
     Log    当AC_ACStatuts_BAC 0x0 OFF时，按键置灰
     ${message}=    Generate Can Message By Signal Name    AC_ACAutoFb    0    AC_ACPowerFb    1
-    send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
     Log    检查Auto模式
     Sleep    1s
     ${res}    Find Target Image    ${Img_ACAutoOff}
@@ -258,7 +258,7 @@ Resource          ../../resources/CanCommunication.robot
 
     Log    AC_ACStatuts_BAC 0x1 ON时，按键高亮
     ${message}=    Generate Can Message By Signal Name    AC_ACAutoFb    1    AC_ACPowerFb    1
-    send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
     Log    检查Auto模式
     Sleep    1s
     ${res}    Find Target Image    ${Img_ACAutoOn}
@@ -285,8 +285,8 @@ Resource          ../../resources/CanCommunication.robot
 
     Log    当AC_ManualDefrostFb 0x0 OFF时，按键置灰
     ${message}=    Generate Can Message By Signal Name    AC_ManualDefrostFb    0    AC_ACPowerFb    1
-    send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
-    Log    检查Auto模式
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+    Log    检查前除霜
     Sleep    1s
     ${res}    Find Target Image    ${Img_DefrostOff}
     Should Be True    ${res}
@@ -300,8 +300,8 @@ Resource          ../../resources/CanCommunication.robot
 
     Log    AC_ManualDefrostFb 0x1 ON时，按键高亮
     ${message}=    Generate Can Message By Signal Name    AC_ManualDefrostFb    1    AC_ACPowerFb    1
-    send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
-    Log    检查Auto模式
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+    Log    检查前除霜
     Sleep    1s
     ${res}    Find Target Image    ${Img_DefrostOn}
     Should Be True    ${res}
@@ -321,7 +321,7 @@ Resource          ../../resources/CanCommunication.robot
     Sleep    1s
     Log    打开空调电源
     ${message}=    Generate Can Message By Signal Name    AC_ACPowerFb    1
-    send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
 
     Log    默认状态下，CDC持续发送：HU_BlowerModeSet 0x0：No Command
     ${msg}=    Get Timely Received Message Data    1D0
@@ -340,7 +340,7 @@ Resource          ../../resources/CanCommunication.robot
             Should Be True    ${res}
             Log    周期发送AC_BlowerModeSta为${fb_value}
             ${message}=    Generate Can Message By Signal Name    AC_BlowerModeSta    ${fb_value}    AC_ACPowerFb    1
-            send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+            Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
             Sleep    0.5s
             ${res}    Find Target Image    ${Img_BlowWindOn}
             ${bkgres1}    Is Element Exist    ${Bkg_BlowWindLResId}
@@ -354,7 +354,7 @@ Resource          ../../resources/CanCommunication.robot
             Should Be True    ${res}
             Log    周期发送AC_BlowerModeSta为${fb_value}
             ${message}=    Generate Can Message By Signal Name    AC_BlowerModeSta    ${fb_value}    AC_ACPowerFb    1
-            send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+            Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
             Sleep    0.5s
             ${res}    Find Target Image    ${Img_BlowFeetOn}
             ${bkgres1}    Is Element Exist    ${Bkg_BlowFeetLResId}
@@ -368,7 +368,7 @@ Resource          ../../resources/CanCommunication.robot
             Should Be True    ${res}
             Log    周期发送AC_BlowerModeSta为${fb_value}
             ${message}=    Generate Can Message By Signal Name    AC_BlowerModeSta    ${fb_value}    AC_ACPowerFb    1
-            send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+            Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
             Sleep    0.5s
             ${res}    Find Target Image    ${Img_BlowFeetWinOn}
             ${bkgres1}    Is Element Exist    ${Bkg_BlowWindLResId}
@@ -382,7 +382,7 @@ Resource          ../../resources/CanCommunication.robot
             Should Be True    ${res}
             Log    周期发送AC_BlowerModeSta为${fb_value}
             ${message}=    Generate Can Message By Signal Name    AC_BlowerModeSta    ${fb_value}    AC_ACPowerFb    1
-            send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+            Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
             Sleep    0.5s
             ${res}    Find Target Image    ${Img_BlowFaceFeetOn}
             ${bkgres1}    Is Element Exist    ${Bkg_BlowFaceLResId}
@@ -396,7 +396,7 @@ Resource          ../../resources/CanCommunication.robot
             Should Be True    ${res}
             Log    周期发送AC_BlowerModeSta为${fb_value}
             ${message}=    Generate Can Message By Signal Name    AC_BlowerModeSta    ${fb_value}    AC_ACPowerFb    1
-            send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+            Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
             Sleep    0.5s
             ${res}    Find Target Image    ${Img_BlowFaceOn}
             ${bkgres1}    Is Element Exist    ${Bkg_BlowFaceLResId}
@@ -412,7 +412,7 @@ Resource          ../../resources/CanCommunication.robot
     END
     Log    周期发送AC_BlowerModeSta为0x0
     ${message}=    Generate Can Message By Signal Name    AC_BlowerModeSta    0    AC_ACPowerFb    1
-    send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
     Log    检查吹风模式状态
     Sleep    1s
     ${res}    Find Target Image    ${Img_ACBlowModeOff}
@@ -434,7 +434,7 @@ Resource          ../../resources/CanCommunication.robot
 
     Log    设置为内循环并检查状态
     ${message}=    Generate Can Message By Signal Name    AC_AirInletModeSta    1    AC_ACPowerFb    1
-    send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
     Sleep    1s
     ${res}    Find Target Image    ${Img_RecirculModeOn}
     Should Be True    ${res}
@@ -447,7 +447,7 @@ Resource          ../../resources/CanCommunication.robot
         
     Log    设置为外循环并检查状态
     ${message}=    Generate Can Message By Signal Name    AC_AirInletModeSta    2    AC_ACPowerFb    1
-    send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
     Sleep    1s
     ${res}    Find Target Image    ${Img_FreshAirModeOn}
     Should Be True    ${res}
@@ -471,7 +471,7 @@ Resource          ../../resources/CanCommunication.robot
     
     Log    周期发送AC_HybridEcoModeSta为0x1
     ${message}=    Generate Can Message By Signal Name    AC_HybridEcoModeSta    1    AC_ACPowerFb    1
-    send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
     Log    检查空调工作模式状态
     Sleep    1s
     ${res}    Find Target Image    ${Img_ACComfortModeOn}
@@ -485,7 +485,7 @@ Resource          ../../resources/CanCommunication.robot
 
     Log    周期发送AC_HybridEcoModeSta为0x2
     ${message}=    Generate Can Message By Signal Name    AC_HybridEcoModeSta    2    AC_ACPowerFb    1
-    send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
     Log    检查空调工作模式状态
     Sleep    1s
     ${res}    Find Target Image    ${Img_ACSaveModeOn}
@@ -510,7 +510,7 @@ Resource          ../../resources/CanCommunication.robot
 
     Log    如果BCM_MaiDrvrSeatSts信号丢失，各个档位置灰不能设置。
     ${message}=    Generate Can Message By Signal Name    BCM_MaiDrvrSeatSts    1
-    send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
     Sleep    0.5s
     ${res}    Find Target Image    ${Img_SeatHeatLv1}
     Should Be True    ${res}
@@ -528,7 +528,7 @@ Resource          ../../resources/CanCommunication.robot
         Should Be True    ${res}
         Log    对手件返回对应值${val}
         ${message}=    Generate Can Message By Signal Name    BCM_MaiDrvrSeatSts    ${fb_value}
-        send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+        Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
         Log    检查雨刮间歇时间设置状态
         Sleep    1s
         ${res}    Find Target Image    ${target_img}    
@@ -548,7 +548,7 @@ Resource          ../../resources/CanCommunication.robot
 
     Log    对手件返回对应值0
     ${message}=    Generate Can Message By Signal Name    BCM_SteerWhlHeatSts    0
-    send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
     Log    检查雨刮间歇时间设置状态
     Sleep    1s
     ${res}    Find Target Image    ${Img_SteerWhlHeatStsOff}    
@@ -561,7 +561,7 @@ Resource          ../../resources/CanCommunication.robot
     Should Be True    ${res}
     Log    对手件返回对应值1
     ${message}=    Generate Can Message By Signal Name    BCM_SteerWhlHeatSts    1
-    send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
     Log    检查雨刮间歇时间设置状态
     Sleep    1s
     ${res}    Find Target Image    ${Img_SteerWhlHeatStsOn}    
@@ -590,13 +590,6 @@ Resource          ../../resources/CanCommunication.robot
     Should Be True    ${res}
     Sleep    1s
     
-    Log     开启空调
-    ${message}=    Generate Can Message By Signal Name    AC_ACPowerFb    1
-    send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
-    Sleep    1s
-    ${res}    Find Target Image    ${Img_ACSwitchOn}
-    Should Be True    ${res}
-    
     Log   点击按键，若AC系统为关闭状态，则CDC发送HU_ACState 0x2：ON持续发送10帧
     Capture Can Messages And Click Element Parallel    1D0    ${Btn_AC_AC_Id}
     ${msg}=    Get Filtered Message Datas
@@ -604,11 +597,11 @@ Resource          ../../resources/CanCommunication.robot
     Should Be True    ${res}
     Sleep    1s
 
-    Log    AC开启后，按键填充为蓝色
-    ${message}=    Generate Can Message By Signal Name    AC_ACStaFb    1
-    send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+    Log    开启空调，AC开启后，按键填充为蓝色
+    ${message}=    Generate Can Message By Signal Name    AC_ACStaFb    1    AC_ACPowerFb    1
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
     Sleep    1s
-    ${res}=    Get Target Image And Compare    ${Btn_AC_AC_Id}    ${Img_Btn_AC_AC_Gray}
+    ${res}=    Get Target Image And Compare    ${Btn_AC_AC_Id}    ${Img_Btn_AC_AC_ON}
     Should Be True    ${res}
         
     Log   若AC系统为开启状态，则CDC发送HU_ACState 0x1: OFF，持续发送10帧
@@ -618,8 +611,8 @@ Resource          ../../resources/CanCommunication.robot
     Should Be True    ${res}
 
     Log    对手件返回对应值0
-    ${message}=    Generate Can Message By Signal Name    AC_ACStaFb    0
-    send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+    ${message}=    Generate Can Message By Signal Name    AC_ACStaFb    0    AC_ACPowerFb    1
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
     Sleep    1s
     ${res}=    Get Target Image And Compare    ${Btn_AC_AC_Id}    ${Img_Btn_AC_AC_Gray}
     Should Be True    ${res}

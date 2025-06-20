@@ -56,7 +56,7 @@ Btn_Id_Veh_Settings_tv_key_2 = "com.bihu.carcontrol:id/tv_key_2"
 Btn_Id_Veh_Settings_tv_key_3 = "com.bihu.carcontrol:id/tv_key_3"
 Btn_Id_Veh_Settings_tv_key_4 = "com.bihu.carcontrol:id/tv_key_4"
 Btn_Id_Veh_Settings_tv_key_5 = "com.bihu.carcontrol:id/tv_key_5"
-
+Btn_Id_Veh_Settings_PwrOFF_Fail_See = "com.bihu.carcontrol:id/tv_i_see"
 
 # 如下几个等级设置变量需要拼接最后的数字
 Btn_WiprIntlTimeLvResId = "com.bihu.carcontrol:id/tv_wiper_"
@@ -84,7 +84,6 @@ Btn_Them_Day_Id = "com.ub.settings:id/tv_tab_day"
 Btn_Them_Night_Id = "com.ub.settings:id/tv_tab_night"
 Btn_Them_Auto_Id = "com.ub.settings:id/tv_tab_auto"
 
-
 # 提示框
 Tip_SimCardResId = "com.android.car.carlauncher:id/tip_identify"
 Tip_ChargeStartTimeResId = "com.bihu.carcontrol:id/ll_time"
@@ -101,7 +100,7 @@ Txt_AvgPowerConsResId = "com.android.systemui:id/tv_value1"
 Txt_ActPowerConsResId = "com.android.systemui:id/tv_value"
 Txt_OdoMileResId = "com.android.systemui:id/tv_value2"
 Txt_VehSpeedResId = "com.android.systemui:id/tv_speed"
-Txt_VCU_CruiseCtrTgtSpdId = "com.android.systemui:id/tv_speed"#TODO
+Txt_VCU_CruiseCtrTgtSpdId = "com.android.systemui:id/tiv_cruising_speed"
 Txt_GearPosResId = "com.android.systemui:id/tv_drive"
 Txt_ReservePowerResId = "com.android.systemui:id/tv_pb_left"
 Txt_ActualPowerResId = "com.android.systemui:id/tv_pb_right"
@@ -164,9 +163,6 @@ Btn_ACtv_comfortId = "com.android.car.carlauncher:id/tv_comfort"
 Btn_ACtv_saveId = "com.android.car.carlauncher:id/tv_save"
 Btn_AC_AC_Id = "com.android.car.carlauncher:id/btn_ac"
 
-
-
-
 # RVC背景
 Bkg_RVCLineResId = "com.gecko.car.dvr:id/rvc_line"
 
@@ -207,8 +203,6 @@ Img_BTConnectedResId = "com.ub.settings:id/v_connected"
 Img_BTMenuResId = "com.ub.settings:id/img_menu"
 Img_btn_reboot = "com.ub.settings:id/btn_reboot"
 Img_AffirmId = "com.ub.settings:id/tv_add"
-
-
 Img_PDCLogoResId = "com.gecko.car.dvr:id/iv_pdc_logo"
 
 #Launcher&SysUI
@@ -223,7 +217,7 @@ Btn_ACTemperatureId = "com.android.car.carlauncher:id/tv_temperature"
 Btn_CarLinkId = "com.android.car.carlauncher:id/card_car_link"
 
 LauncherIconList = [Btn_HomeResId,Btn_AppResId,Btn_VolumeId,Btn_CarCtlResId,Btn_FirstOneId,\
-                    Btn_FirstTwoId,Btn_FirstThreeId,Btn_ACBlowId,Btn_ACId,Btn_ACTemperatureId,Btn_CarLinkId]
+                    Btn_FirstTwoId,Btn_FirstThreeId,Btn_ACBlowId,Btn_ACId,Btn_ACTemperatureId]
 Txt_BatteryLevelId = "com.android.systemui:id/tv_battery"
 Img_BatteryLevelId = "com.android.systemui:id/iv_battery_level"
 Txt_BatteryUnit = "%"
@@ -275,8 +269,6 @@ Txt_FirstCallRecord = '(//*[@resource-id="com.jh.btphone:id/tv_name"])[1]'
 TxtEditor_ContactSearchBox = 'com.jh.btphone:id/et_search'
 TxtEditor_ContactInputArea = 'android:id/inputArea'
 	
-
-
 #Music
 Txt_MusicUSBTabId = "com.bihu.bhmusic:id/rb_usb_music"  #USB音乐
 Txt_MusicBTMusicTabId = "com.bihu.bhmusic:id/rb_bt_music"  #蓝牙音乐
@@ -286,7 +278,6 @@ Txt_SystemSettingsBTForgetId = "com.ub.settings:id/tvRemove"  #忽略此设备
 Txt_MusicBTNOPairedDev = "您的系统还未连接过设备，点击连接设备"  
 Txt_MusicBTPairNewDevId = "com.bihu.bhmusic:id/tv_connect_bt_btn1"  #连接设备
 	
-
 '''文本'''
 Txt_SysSettings = "系统设置"
 Txt_DispSettings = "显示设置"
@@ -317,9 +308,6 @@ Txt_SystemSettingsTimeFormat12 = "12小时制"
 Txt_SystemSettingsTimeFormat24 = "24小时制"
 Txt_MusicBTSwitchOFF = "蓝牙未开启"
 Txt_MusicBTNotConnected = "蓝牙未连接"
-
-	
-
 
 Txt_FaultLevel2 = "请进站维修"
 Txt_FaultLevel3 = "请靠边停车"
@@ -357,7 +345,12 @@ Txt_VCU_DrvMotorSta = "电机故障"
 Txt_VCU_LimpHomeSta = "进入跛行模式"
 Txt_VCU_MotorHighTempWrning = "电机过热"
 Txt_VCU_MCUHighTempWrning = "电机控制器过热"
-Txt_TMPS_AbnmPrsrWarn = "胎压系统故障"
+Txt_TMPS_AbnmPrsrWarn2 = "胎压系统故障"
+Txt_TMPS_AbnmPrsrWarn = "胎压不足，请检查所有轮胎气压，并在车辆设置安全维护中进行胎压复位"
+Txt_TMPS_AbnmPrsrWarnFL = "左前轮胎传感器丢失"
+Txt_TMPS_AbnmPrsrWarnFR = "右前轮胎传感器丢失"
+Txt_TMPS_AbnmPrsrWarnRL = "左后轮胎传感器丢失"
+Txt_TMPS_AbnmPrsrWarnRR = "右后轮胎传感器丢失"
 Txt_BMS_InsulationWrningDistgsh0X1 = "车辆绝缘故障"
 Txt_BMS_InsulationWrningDistgsh0X2 = "充电桩绝缘故障"
 Txt_BMS_ThermalrunawayWrn = "动力电池过热\\n有自燃风险，请立即下车逃生"
@@ -379,8 +372,8 @@ Txt_Heating_new = "电池加热中，即将充电"
 Txt_V2LDischarging = "放电枪已连接，正在放电中"
 Txt_InCarDischarging = "车内放电中"
 Txt_ChargingError = "充电错误，请检查充电枪"
-Txt_ChargingStopped = "放电已停止，请移除放电枪"
-Txt_ChargingReserved = "充电枪已连接，预约充电执行中"
+Txt_ChargingStopped = "放电停止"
+Txt_ChargingReserved = "预约中"
 Txt_ChargingWaitting = "待充电"
 
 Txt_12VBattLow = "低压电池电量不足"
@@ -414,12 +407,14 @@ Txt_DCS_ActOprtMode_0x6 = "充电完成"
 Txt_AutoBrightness = "自动调节亮度"
 Txt_Operator = "运营商"
 Txt_ChinaUnicom = "中国联通"
+
 # 测试用WiFi（根据实际情况更新）
 Txt_JH24G = "JH2.4" 
 Txt_WiFiPwd = "jinhu888888"
 Txt_AlreadyConnected = "已连接"
 Txt_AlreadySaved = "已保存"
 Txt_DevcieMgmt = "设备管理"
+
 # 测试用蓝牙设备（根据实际情况更新）
 Txt_TestBTDevice = "OPPO Reno10 Pro+ 5G" 
 
@@ -446,9 +441,10 @@ Txt_DrivingPwrId = "com.bihu.carcontrol:id/tv_seek_progress_driving"
 Txt_RecuperatePwrId = "com.bihu.carcontrol:id/tv_seek_progress_energy"
 Txt_TPMSLearningId = "com.bihu.carcontrol:id/tv_tire_pressure_learning"
 Txt_TPMSResetId = "com.bihu.carcontrol:id/tv_tire_pressure_reset"
-Img_MaintainenceAlarmId = "com.bihu.carcontrol:id/switch_maintain_tips"
+Btn_MaintainenceAlarmId = "com.bihu.carcontrol:id/switch_maintain_tips"
 Txt_ClusterWaringID = "com.android.systemui:id/tv_tips"
-
+Btn_MaintainMileageID = "com.bihu.carcontrol:id/rb_left"
+Btn_MaintainTimeID = "com.bihu.carcontrol:id/rb_right"
 
 #ACC
 Img_ACC_tar_obj_main = "com.android.systemui:id/car_model_tar_obj_main"
@@ -459,8 +455,6 @@ Txt_ADAS_TakeOver_SteerWheel_ID = "com.android.systemui:id/adas_take_over_steer_
 Txt_ADAS_Work_State_ID = "com.android.systemui:id/one_line_text_dialog_text"
 Img_ACC_Camera_restrained = "com.android.systemui:id/adas_fault_reason_img"
 Txt_ADAS_Fault_Reason_ID = "com.android.systemui:id/adas_fault_reason_text"
-
-
 
 Txt_ACC_Active_Fail = "辅助驾驶无法激活"
 Txt_ACC_Active_Fail_Reason_Door = "车门未关闭"
@@ -575,12 +569,40 @@ country_id_0x3F="其他"
 Btn_ChargCloseRes_Id= 'com.android.car.carlauncher:id/iv_charge_close'
 Img_Charg_view_battery_mode_Id= 'com.android.car.carlauncher:id/view_battery_mode'
 Img_Charg_State_thumbnail_view_Id= 'com.android.car.carlauncher:id/tv_charge_state'
+Img_Charg_State_Main_view_Id= 'com.android.car.carlauncher:id/tv_main_charge_state'
 
+#FM Main View
+Btn_FM_Cover_Id= 'com.bihu.car.radio:id/rl_fm_cover'
+Btn_FM_Num_Id= 'com.bihu.car.radio:id/tv_fm_num'
+Btn_FM_Volume_Id= 'com.bihu.car.radio:id/iv_volume'
+Btn_FM_Previous_Id='com.bihu.car.radio:id/iv_previous'
+Btn_Play_Id='com.bihu.car.radio:id/iv_play'
+Btn_Next_Id='com.bihu.car.radio:id/iv_next'
+Btn_Collect_Id='com.bihu.car.radio:id/iv_collect'
+Btn_Item_Collect_Id='com.bihu.car.radio:id/iv_item_collect'
+Txt_Item_FM_Freq_Id='com.bihu.car.radio:id/tv_item_fm_num'
+Img_Item_Play_Status_Id='com.bihu.car.radio:id/iv_item_play'
+Btn_FM_Exit_Id='com.bihu.car.radio:id/iv_exit'
+Btn_FM_Search_Id='com.bihu.car.radio:id/iv_search'
+Btn_FM_Cancel_Search_Id='com.bihu.car.radio:id/tv_cancel_search'
+Btn_FM_Search_Exit_Id='com.bihu.car.radio:id/iv_search_exit'
+Txt_FM_NoneSearched ='无可播放电台，请点击'
+#FM playing view
+Btn_FM_Detail_Exit_Id='com.bihu.car.radio:id/iv_detail_exit'
+Btn_FM_Step_P_Id='com.bihu.car.radio:id/iv_step_previous'
+Txt_FM_Detail_Freq_Id='com.bihu.car.radio:id/tv_detail_fm_num'
+Btn_FM_Step_N_Id='com.bihu.car.radio:id/iv_step_next'
+Btn_FM_Detail_Volume_Id='com.bihu.car.radio:id/iv_volume1'
+Btn_FM_Detail_List_Id='com.bihu.car.radio:id/iv_radio_list'
+Btn_FM_Detail_Previous_Id='com.bihu.car.radio:id/iv_previous1'
+Btn_FM_Detail_Play_Id='com.bihu.car.radio:id/iv_play1'
+Btn_FM_Detail_Next_Id='com.bihu.car.radio:id/iv_next1'
+Btn_FM_Detail_Collect_Id='com.bihu.car.radio:id/iv_collect1'
 
-
-
-
-
+#Cluster Light
+Img_Driv_Seat_Belt_Id='com.android.systemui:id/iv_main_seat_safety_belt'
+Img_Other_Seat_Belt_Id='com.android.systemui:id/iv_other_safety_belt'
+Img_Auto_High_Beam_Id='com.android.systemui:id/iv_high_beam'
 
 
 	
