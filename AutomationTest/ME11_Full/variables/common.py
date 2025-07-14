@@ -9,7 +9,14 @@ ScreenshotPath = os.path.join(root_dir, 'screenshots/')
 TarImagePath = os.path.join(root_dir, 'targetimages/') 
 
 # 车机日志
-CaseLogsPath = os.path.join(root_dir, 'logs/') 
+CaseLogsPath = os.path.join(root_dir, 'logs/logcat/') 
+#串口日志
+SerialLogsPath = os.path.join(root_dir, 'logs/serial/') 
 
 # dbc文件
-DbcFilePath = os.path.join(root_dir, 'dbc/ME11_CMX_BACCANFD_PPVCar_V01.12_20250324.dbc') 
+DbcFilePath = os.path.join(root_dir, 'dbc/E99项目整车网络通信协议-V4.2-EVCAN.dbc')
+DbcFilePath2 = os.path.join(root_dir, 'dbc/E99项目整车网络通信协议-V4.2- BODY CAN.dbc')
+
+#WAN-ipaddress
+IpAddressPort = '172.20.210.158:5555'
+

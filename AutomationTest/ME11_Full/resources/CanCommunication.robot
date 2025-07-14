@@ -1,9 +1,9 @@
 *** Keywords ***
 Set System PowerMode On
-    ${message}=    Generate Can Message By Signal Name    BCM_SysPwrMode    2    BCM_SysPwrModeV    1
-    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
-    ${message}=    Generate Can Message By Signal Name    BMS_PwrTrainConnectSta    1
-    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+    ${message}=    Generate Can Message By Signal Name    BCM_PowerSts    2
+    send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}    1
+#    ${message}=    Generate Can Message By Signal Name    BMS_PwrTrainConnectSta    1
+#    send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
     Sleep    3s
     ${res}=    Is Element Exist    ${Btn_OtaCloseResId}
     IF    ${res}==${True}
@@ -12,9 +12,9 @@ Set System PowerMode On
     END
 
 Connect TSMaster Load DBC
-    Set Log Level    INFO
-    Connect Tsmaster    1
-    Load Dbc    ${DbcFilePath}
+    Set Log Level    DEBUG
+    Connect Tsmaster    ${True}    2
+    Load Dbc    ${DbcFilePath}    ${DbcFilePath2}
 
 Connect TSMaster Load DBC And Set PowerMode On
     Connect TSMaster Load DBC
@@ -23,7 +23,7 @@ Connect TSMaster Load DBC And Set PowerMode On
 
 Set System PowerMode Off
     ${message}=    Generate Can Message By Signal Name    BCM_SysPwrMode    0    BCM_SysPwrModeV    1
-    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+    send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
     Sleep    1s
 
 Reset SystemPowerMode On
@@ -36,9 +36,9 @@ Start Capture Logs And Set System PowerMode On
 
 Connect TSMaster Load DBC And Set PowerMode Off
     Connect Tsmaster    1
-    Load Dbc    ${DbcFilePath}
+    Load Dbc    ${DbcFilePath}    ${DbcFilePath2}
     ${message}=    Generate Can Message By Signal Name    BCM_SysPwrMode    0    BCM_SysPwrModeV    1
-    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+    send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
     Sleep    2s
     ${res}=    Is Element Exist    ${Btn_OtaCloseResId}
     IF    ${res}==${True}
@@ -54,20 +54,25 @@ Stop All Signals And Stop Logcat
     Stop Tsmaster Cyclic Can Message
     stop logcat
 
+Stop All Signals And Stop Logcat And Close Serial
+    Stop Tsmaster Cyclic Can Message
+    stop logcat
+    stop_continuous_serial_read
+
+    
+Stop All Signals And Stop Logcat And Close Serial Webcamera
+    Stop Tsmaster Cyclic Can Message
+    stop logcat
+    stop_continuous_serial_read
+    Close Webcamera
 Open AC Main View
     ${res}=    Get Element Text    ${Txt_GearPosResId}
     # ${gearposition}    Set Variable    R
     IF     $res == 'R'
         Log    发送N档
         ${message}=    Generate Can Message By Signal Name    VCU_VhclActlGearPos    1    VCU_VhclActlGearPosV    1
-        Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+        send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
         Sleep    1
-    END
-    ${res}=    Is Element Exist    ${Btn_CloseResId}
-    IF     ${res}
-        Log    点击'关闭'
-        Click Element    ${Btn_CloseResId}
-        Sleep    1s
     END
     ${res}=    Is Element Exist    ${Btn_ACBlowIconResId}
     IF     not ${res}
@@ -85,7 +90,7 @@ Open AC Main View
 Set Gear Position To N
     Log    发送N档
     ${message}=    Generate Can Message By Signal Name    VCU_VhclActlGearPos    1    VCU_VhclActlGearPosV    1
-    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+    send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
     Sleep    1
 Set Gear Position To N And Stop Logcat
     Set Gear Position To N
@@ -94,15 +99,15 @@ Set Gear Position To N And Stop Logcat
 Close Doors Set Gear Position To N And Stop LogCat
     Log    Set Door Closed
     ${message}=    Generate Can Message By Signal Name    BCM_DoorAjarSta_FL    0    BCM_DoorAjarSta_FR    0    BCM_DoorAjarSta_RR    0    
-    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+    send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
     Sleep    1
     Set Gear Position To N And Stop Logcat
 Clear ACC System Fault
     Log    Clear ACC System Fault by send frame 0x175 FCM_A_Chksum1 and 0x193 CRRR_A_Chksum1    console=yes
     ${message}=    Generate Can Message By Signal Name    FCM_A_Chksum1    0
-    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+    send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
     ${message}=    Generate Can Message By Signal Name    CRRR_A_Chksum1    0
-    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+    send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
     Sleep    1s
     
 *** Settings ***
@@ -110,5 +115,6 @@ Library           ../libraries/TSMasterController.py
 Library           ../libraries/DbcParser.py
 Library           ../libraries/UiAutomatorLib.py
 Library           ../libraries/LogCat.py
+Library    ../libraries/CapCompImg.py
 Variables         ../variables/common.py
 Variables         ../variables/element_locators.py

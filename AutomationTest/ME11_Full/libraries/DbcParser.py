@@ -1,8 +1,6 @@
 import os
 import re
 import cantools
-import numpy as np
-import pandas as pd 
 
 class DbcParser:
     
@@ -10,15 +8,17 @@ class DbcParser:
     
     def __init__(self):
         self.database = None
-
+        self.database2 = None
     # 加载DBC文件
-    def load_dbc(self, dbc_file):
+    def load_dbc(self, dbc_file, dbc_file2):
         """
         加载DBC文件
         
         :param dbc_file: 待加载的DBC文件的完整路径
         """
         self.database = cantools.db.load_file(dbc_file, encoding='gbk')
+        self.database2 = cantools.db.load_file(dbc_file2, encoding='gbk')
+
 
     def verify_signal_value_from_received_message(self, can_id:str, can_datas:list, signal_name:str, expected_signal_value:int,expected_value_counts:int=0):
         """
@@ -117,6 +117,13 @@ class DbcParser:
             if args[0] in msg.signal_tree:
                 message = msg
                 break
+        #incase signal not in db1
+        if not message:
+            print(f'{args[0]} not found in dbc1,tring to find it in dbc2')
+            for msg in self.database2.messages:
+                if args[0] in msg.signal_tree:
+                    message = msg
+                    break
         
         if not message:
             # print(f"信号名{signal_name}未找到")

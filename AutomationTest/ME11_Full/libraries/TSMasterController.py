@@ -1,7 +1,7 @@
 from TSMasterAPI import *
 from ctypes import *
 import time
-from UiAutomatorLib import  UiAutomatorLib as   UiAutomatorLib2
+from UiAutomatorLib import  UiAutomatorLib
 import threading
 from queue import Queue
 class TSMasterController:
@@ -10,7 +10,7 @@ class TSMasterController:
     def __init__(self):
         self.appname = b'TSMaster'
         self.message = None
-        self.dev = UiAutomatorLib2()
+        self.dev = UiAutomatorLib()
         self.filtered_msg_data = []
         self.raw_msg_buffer = Queue()
         self.stop_event = threading.Event()
@@ -284,7 +284,7 @@ class TSMasterController:
         else:
             print(ret)
 
-    def send_tsmaster_can_message_cyclic(self, msgid: int, data: list, period: int, canchn: int=0, canfd: bool=True):
+    def send_tsmaster_can_message_cyclic(self, msgid: int, data: list, period: int, canchn: int=0, canfd: bool=False):
         """
         TSMaster循环发送CAN消息，默认都是标准帧
         
@@ -436,26 +436,6 @@ class TSMasterController:
         click_thread.join()
         can_thread.join()
 
-    def capture_can_messages_and_swipe_coordinates_parallel(self, filtered_id, *args):
-        """
-        并行执行关键字函数
-        使用自定义函数filter_received_message_by_id抓取日志的同时，点击界面上的元素，然后检查下发信号
-        
-        :param filtered_id: 用来过滤CAN信号的ID
-        
-        :param *args: 如果operation_type是slide，该参数用来给函数slide_seekbar_to_position传参
-        """        
-        # 创建并启动线程
-        can_thread = threading.Thread(target=self.filter_received_message_by_id, args=(filtered_id,))
-        click_thread = threading.Thread(target=self.dev.swipe_coordinates, args=(args[0], args[1], args[2],args[3]))
-
-        can_thread.start()
-        click_thread.start()
-
-        # 等待两个线程结束
-        click_thread.join()
-        can_thread.join()
-
     def get_filtered_message_datas(self):
         """
         返回通过报文ID过滤后的CAN消息
@@ -486,7 +466,8 @@ class TSMasterController:
 
 if __name__ == "__main__":
     can_controller = TSMasterController()
-    can_controller.stop_tsmaster_cyclic_can_message()
+    can_controller.connect_tsmaster()
+    print(can_controller.get_timely_ODO())
 ##    Txt_WiprIntlTimeLv2 = "com.bihu.carcontrol:id/tv_wiper_3"
 ##    
 ##    try:

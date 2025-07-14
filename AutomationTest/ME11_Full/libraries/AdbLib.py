@@ -12,6 +12,23 @@ class AdbLib:
         设置要操作的设备ID
         """
         self.device_id = device_id
+    def connect_adb (self, ip_port):
+
+        command = f'adb connect {ip_port}'
+        result = subprocess.run(command, shell=False, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+        if result.returncode != 0:
+            print (f"ADB command failed: {result.stderr}")
+        return result.stdout
+    def set_adb_mode(self, adb_mode='usb'):
+        """
+        设置adb 模式 u
+        param:adb_mode :sb/tcpip 5555，default : usb， default tcpip port: 5555 
+        """
+        command = f'adb {adb_mode} '
+        result = subprocess.run(command, shell=False, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+        if result.returncode != 0:
+            raise Exception(f"ADB command failed: {result.stderr}")
+        return result.stdout
 
     def run_adb_command(self, command):
         """

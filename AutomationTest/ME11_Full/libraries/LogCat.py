@@ -1,7 +1,7 @@
 import subprocess
 import time
 import psutil
-
+from datetime import datetime
 
 class LogCat:
     
@@ -10,16 +10,22 @@ class LogCat:
     def __init__(self):
         self.process = None
 
-    def start_logcat(self, file_path, test_name, method = "w"):
+    def start_logcat(self, file_path, test_name, method = "w", timestamp = False):
         """
         启动logcat日志抓取
 
         :param file_path: 日志保持的路径
 
         :param test_name: 测试用例名称
+        :param method:  写入方法
+        :param timestamp: 是否添加时间戳2
         """
-        output_file = f"{file_path}{test_name}_logcat.log"
-        print(output_file)
+        if not timestamp:
+            output_file = f"{file_path}{test_name}_logcat.log"  
+        else:
+            now = datetime.now()
+            formatted_time = now.strftime("%Y-%m-%d_%H%M%S")
+            output_file = f"{file_path}{test_name}_logcat_{formatted_time}.log"  
         try:
             # 打开文件用于写入日志
             with open(output_file, method) as log_file:

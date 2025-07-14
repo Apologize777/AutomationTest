@@ -1,0 +1,850 @@
+VERSION ""
+
+
+NS_ : 
+        NS_DESC_
+        CM_
+        BA_DEF_
+        BA_
+        VAL_
+        CAT_DEF_
+        CAT_
+        FILTER
+        BA_DEF_DEF_
+        EV_DATA_
+        ENVVAR_DATA_
+        SGTYPE_
+        SGTYPE_VAL_
+        BA_DEF_SGTYPE_
+        BA_SGTYPE_
+        SIG_TYPE_REF_
+        VAL_TABLE_
+        SIG_GROUP_
+        SIG_VALTYPE_
+        SIGTYPE_VALTYPE_
+        BO_TX_BU_
+        BA_DEF_REL_
+        BA_REL_
+        BA_DEF_DEF_REL_
+        BU_SG_REL_
+        BU_EV_REL_
+        BU_BO_REL_
+        SG_MUL_VAL_
+
+BS_:
+
+BU_: BCM CCM AC EAS AVAS PDC TPMS 
+
+
+BO_ 545 GW_EAS_221: 8 EAS
+ SG_ EAS_Motspd : 7|16@0+ (0.25,0) [0|16383.75] "rpm"  CCM,AC
+ SG_ EAS_Crtsts : 17|2@0+ (1,0) [0|3] ""  CCM,AC
+ SG_ EAS_EASHVILSta : 19|1@0+ (1,0) [0|1] ""  CCM
+ SG_ EAS_IPMtemp : 31|8@0+ (1,-40) [-40|215] "℃"  CCM,AC
+ SG_ EAS_Ctrlrsts : 39|8@0+ (1,0) [0|255] ""  CCM,AC
+ SG_ EAS_Crtpwr : 47|8@0+ (0.1,0) [0|25.5] "Kw"  CCM,AC
+ SG_ EAS_Ctrlrcrt : 55|8@0+ (0.1,0) [0|25.5] "A"  CCM,AC
+ SG_ EAS_Ctrlrvolt : 63|8@0+ (4,0) [0|1020] "V"  CCM,AC
+
+BO_ 562 GW_AC_232: 8 AC
+ SG_ AC_FrontDefrostState : 0|1@0+ (1,0) [0|1] ""  CCM,EAS
+ SG_ AC_FreshReciState : 2|2@0+ (1,0) [0|3] ""  CCM,EAS
+ SG_ AC_FanReq : 3|1@0+ (1,0) [0|1] ""  CCM
+ SG_ AC_BlowerLevel : 7|4@0+ (1,0) [0|15] ""  CCM,EAS
+ SG_ AC_ACstate : 9|2@0+ (1,0) [0|3] ""  CCM,EAS
+ SG_ AC_AIRdistributionMode : 12|3@0+ (1,0) [0|7] ""  CCM,EAS
+ SG_ AC_HAVCState : 14|2@0+ (1,0) [0|3] ""  CCM,EAS
+ SG_ AC_HeatState : 15|1@0+ (1,0) [0|1] ""  CCM,EAS
+ SG_ AC_LeftSetTemperature : 23|8@0+ (1,0) [0|255] ""  CCM,EAS
+ SG_ AC_Fan_PWM : 31|8@0+ (1,0) [0|255] ""  CCM,EAS
+ SG_ AC_Fan_FeedBackVoltage : 39|8@0+ (0.1,0) [0|25.5] ""  CCM,EAS
+ SG_ AC_EvaporatorTemp : 47|8@0+ (0.5,-40) [-40|87.5] ""  EAS
+ SG_ AC_PTCtemp : 55|11@0+ (0.5,-40) [-40|983.5] ""  CCM,EAS
+
+BO_ 563 GW_AC_233: 8 AC
+ SG_ AC_BlowerFailure : 1|2@0+ (1,0) [0|3] ""  EAS
+ SG_ AC_UnderVoltage_Protection : 3|2@0+ (1,0) [0|3] ""  EAS
+ SG_ AC_OverVoltage_Protection : 5|2@0+ (1,0) [0|3] ""  EAS
+ SG_ AC_EvaporatortempFailure : 7|2@0+ (1,0) [0|3] ""  EAS
+ SG_ AC_PTCtempFailure : 9|2@0+ (1,0) [0|3] ""  EAS
+ SG_ AC_PTC_OverHeat : 11|2@0+ (1,0) [0|3] ""  CCM
+ SG_ AC_FaultStatus : 12|1@0+ (1,0) [0|1] ""  CCM
+ SG_ AC_AIRdistributionModeFailure : 15|2@0+ (1,0) [0|3] ""  EAS
+ SG_ AC_EAS_SpeedREQ : 23|14@0+ (1,0) [0|16383] "rpm"  CCM,EAS
+ SG_ AC_PressSwtichState : 36|1@0+ (1,0) [0|1] ""  CCM
+ SG_ AC_PTCP_PowerREQ : 39|3@0+ (1,0) [0|7] ""  CCM,EAS
+ SG_ AC_Checksum_0x233 : 59|4@0+ (1,0) [0|15] ""  CCM,EAS
+ SG_ AC_Livecounter_0x233 : 61|2@0+ (1,0) [0|3] ""  CCM,EAS
+
+BO_ 592 GW_VCU_250: 8 CCM
+ SG_ VCU_PumpState : 6|7@0+ (1,0) [0|127] ""  AC
+ SG_ VCU_accmenable : 8|1@0+ (1,0) [0|1] ""  AC,EAS
+ SG_ VCU_PTCenable : 12|1@0+ (1,0) [0|1] ""  AC,EAS
+ SG_ VCU_CLTCRemaRangeVd : 13|1@0+ (1,0) [0|1] ""  Vector__XXX
+ SG_ VCU_ActualRemaRangeVd : 14|1@0+ (1,0) [0|1] ""  Vector__XXX
+ SG_ VCU_MidDoorAjarStatus : 15|1@0+ (1,0) [0|1] ""  Vector__XXX
+ SG_ VCU_VehicleSpd : 23|16@0+ (0.01,0) [0|655.35] "km/h"  BCM,AC,EAS,AVAS,PDC,TPMS
+ SG_ VCU_ActualRemaRange : 39|13@0+ (0.1,0) [0|819.1] ""  Vector__XXX
+ SG_ VCU_CLTCRemaRange : 42|13@0+ (0.1,0) [0|819.1] ""  Vector__XXX
+ SG_ VCU_Checksum_0x250 : 59|4@0+ (1,0) [0|15] ""  BCM,AC,EAS,AVAS,PDC,TPMS
+ SG_ VCU_Livecounter_0x250 : 61|2@0+ (1,0) [0|3] ""  BCM,AC,EAS,AVAS,PDC,TPMS
+
+BO_ 784 CCM_310: 8 CCM
+ SG_ CCM_ACkey : 1|2@0+ (1,0) [0|3] ""  AC
+ SG_ CCM_FrontDefrostKey : 5|2@0+ (1,0) [0|3] ""  AC
+ SG_ CCM_FreshReciKey : 7|2@0+ (1,0) [0|3] ""  AC
+ SG_ CCM_AC_HAVCState : 9|2@0+ (1,0) [0|3] ""  AC
+ SG_ CCM_BlowerLevel : 13|4@0+ (1,0) [0|15] ""  AC
+ SG_ CCM_AIRDistributionModeReq : 18|3@0+ (1,0) [0|7] ""  AC
+ SG_ CCM_LeftSetTemp : 29|6@0+ (1,0) [0|63] ""  AC
+ SG_ CCM_HeatKey : 31|2@0+ (1,0) [0|3] ""  AC
+ SG_ CCM_AVASSET : 32|1@0+ (1,0) [0|1] ""  AVAS
+ SG_ CCM_Checksum_0x310 : 59|4@0+ (1,0) [0|15] ""  AC,AVAS
+ SG_ CCM_Livecounter_0x310 : 61|2@0+ (1,0) [0|3] ""  AC,AVAS
+
+BO_ 785 CCM_311: 8 CCM
+ SG_ CCM_AutoUnlockReq : 0|1@0+ (1,0) [0|1] ""  BCM
+ SG_ CCM_AutoLockReq : 1|1@0+ (1,0) [0|1] ""  BCM
+ SG_ CCM_ParkUnLockReq : 2|1@0+ (1,0) [0|1] ""  BCM
+ SG_ CCM_LeftMirrorSet : 5|3@0+ (1,0) [0|7] ""  BCM
+ SG_ CCM_RightMirrorSet : 10|3@0+ (1,0) [0|7] ""  BCM
+ SG_ CCM_RearFogLampSet : 6|1@0+ (1,0) [0|1] ""  BCM
+ SG_ CCM_RemoteLock : 12|2@0+ (1,0) [0|3] ""  BCM
+ SG_ CCM_RemoteCarSearch : 13|1@0+ (1,0) [0|1] ""  BCM
+ SG_ CCM_RemtContrLampCtrCmd : 14|1@0+ (1,0) [0|1] ""  BCM
+ SG_ CCM_CentralLockSwitchReq : 17|2@0+ (1,0) [0|3] ""  Vector__XXX
+ SG_ CCM_Checksum_0x311 : 59|4@0+ (1,0) [0|15] ""  BCM
+ SG_ CCM_Livecounter_0x311 : 61|2@0+ (1,0) [0|3] ""  BCM
+
+BO_ 1695 EAS_69F: 8 EAS
+ SG_ EAS_HwVers : 7|16@0+ (1,0) [0|65535] ""  AC
+ SG_ EAS_SwVers : 23|16@0+ (1,0) [0|65535] ""  AC
+ SG_ EAS_Soft_Date_year : 39|8@0+ (1,0) [0|255] ""  AC
+ SG_ EAS_Soft_Date_month : 47|8@0+ (1,0) [0|255] ""  AC
+ SG_ EAS_Soft_Date_day : 55|8@0+ (1,0) [0|255] ""  AC
+
+BO_ 816 GW_BCM_330: 8 BCM
+ SG_ BCM_HazardLightStatus : 0|1@0+ (1,0) [0|1] ""  CCM
+ SG_ BCM_TurnIndcrLe : 2|2@0+ (1,0) [0|3] ""  CCM
+ SG_ BCM_TurnIndcrRi : 4|2@0+ (1,0) [0|3] ""  CCM
+ SG_ BCM_LowBeamStatus : 5|1@0+ (1,0) [0|1] ""  CCM
+ SG_ BCM_HighBeamStatus : 6|1@0+ (1,0) [0|1] ""  CCM
+ SG_ BCM_PositionLightStatus : 7|1@0+ (1,0) [0|1] ""  CCM
+ SG_ BCM_RearFogLightStatus : 8|1@0+ (1,0) [0|1] ""  CCM
+ SG_ BCM_FLDoorAjarStatus : 9|1@0+ (1,0) [0|1] ""  CCM
+ SG_ BCM_FRDoorAjarStatus : 10|1@0+ (1,0) [0|1] ""  CCM
+ SG_ BCM_RRDoorAjarStatus : 11|1@0+ (1,0) [0|1] ""  CCM
+ SG_ BCM_PositionLightWarning : 15|1@0+ (1,0) [0|1] ""  CCM
+ SG_ BCM_DTCFaultStatus : 16|1@0+ (1,0) [0|1] ""  CCM
+ SG_ BCM_CCM_OpenDoorWarnFeed : 17|1@0+ (1,0) [0|1] ""  CCM
+ SG_ BCM_PowerSts : 19|2@0+ (1,0) [0|3] ""  CCM,AC,PDC
+ SG_ BCM_TrClsSt : 22|1@0+ (1,0) [0|1] ""  CCM
+ SG_ BCM_InteriorlightSt : 26|1@0+ (1,0) [0|1] ""  CCM
+ SG_ BCM_BrakelightSt : 27|1@0+ (1,0) [0|1] ""  CCM
+ SG_ BCM_ReversinglightSt : 28|1@0+ (1,0) [0|1] ""  CCM
+ SG_ BCM_DrivelockSt : 29|1@0+ (1,0) [0|1] ""  CCM
+ SG_ BCM_VehAlrmSysSt : 31|2@0+ (1,0) [0|3] ""  CCM
+ SG_ BCM_AutoUnlockAck : 32|1@0+ (1,0) [0|1] ""  CCM
+ SG_ BCM_AutoLockAck : 33|1@0+ (1,0) [0|1] ""  CCM
+ SG_ BCM_ParkUnLockAck : 34|1@0+ (1,0) [0|1] ""  CCM
+ SG_ BCM_LeftMirrorSet_Ack : 37|3@0+ (1,0) [0|7] ""  CCM
+ SG_ BCM_RightMirrorSet_Ack : 24|3@0+ (1,0) [0|7] ""  CCM
+ SG_ BCM_RemoteCarSearchSt : 21|2@0+ (1,0) [0|3] ""  Vector__XXX
+ SG_ BCM_Checksum_0x330 : 59|4@0+ (1,0) [0|15] ""  CCM,PDC
+ SG_ BCM_Livecounter_0x330 : 61|2@0+ (1,0) [0|3] ""  CCM,PDC
+
+BO_ 817 BCM_331: 8 BCM
+ SG_ BCM_RearFogLightErr : 0|1@0+ (1,0) [0|1] ""  CCM
+ SG_ BCM_ReversinglightErr : 1|1@0+ (1,0) [0|1] ""  CCM
+ SG_ BCM_BrakelightErr : 2|1@0+ (1,0) [0|1] ""  CCM
+ SG_ BCM_DaytimeRunningLightErr : 3|1@0+ (1,0) [0|1] ""  CCM
+ SG_ BCM_PositionLightErr : 4|1@0+ (1,0) [0|1] ""  CCM
+ SG_ BCM_TurnIndcrLeErr : 5|1@0+ (1,0) [0|1] ""  CCM
+ SG_ BCM_TurnIndcrRiErr : 6|1@0+ (1,0) [0|1] ""  CCM
+ SG_ BCM_HighBeamRlyErr : 7|1@0+ (1,0) [0|1] ""  CCM
+ SG_ BCM_LowBeamRlyErr : 8|1@0+ (1,0) [0|1] ""  CCM
+ SG_ BCM_HornRlyErr : 9|1@0+ (1,0) [0|1] ""  CCM
+ SG_ BCM_LVBattUnderVolt : 10|1@0+ (1,0) [0|1] ""  CCM
+ SG_ BCM_LVBattOverVolt : 11|1@0+ (1,0) [0|1] ""  CCM
+ SG_ BCM_LossComWithVCU : 12|1@0+ (1,0) [0|1] ""  CCM
+ SG_ BCM_LossComWithCCM : 13|1@0+ (1,0) [0|1] ""  CCM
+ SG_ BCM_LossComWithACU : 14|1@0+ (1,0) [0|1] ""  CCM
+ SG_ BCM_Checksum_0x331 : 59|4@0+ (1,0) [0|15] ""  CCM
+ SG_ BCM_Livecounter_0x331 : 61|2@0+ (1,0) [0|3] ""  CCM
+
+BO_ 307 GW_ACU_133: 8 CCM
+ SG_ ACU_CrashOutpSts : 0|1@0+ (1,0) [0|1] ""  BCM
+ SG_ ACU_AirbWarnLampSt : 2|2@0+ (1,0) [0|3] ""  Vector__XXX
+ SG_ ACU_SystemSts : 5|3@0+ (1,0) [0|7] ""  Vector__XXX
+ SG_ ACU_GsensorFault : 6|1@0+ (1,0) [0|1] ""  Vector__XXX
+ SG_ ACU_Checksum_0x133 : 59|4@0+ (1,0) [0|15] ""  BCM
+ SG_ ACU_Livecounter_0x133 : 61|2@0+ (1,0) [0|3] ""  BCM
+
+BO_ 357 PDC_165: 8 PDC
+ SG_ PDC1_Buzzer_Alarm_Pattern : 2|3@0+ (1,0) [0|7] ""  CCM
+ SG_ PDC1_MODE : 5|3@0+ (1,0) [0|7] ""  CCM
+ SG_ PDC1_ButtonPress : 6|1@0+ (1,0) [0|1] ""  CCM
+ SG_ PDC1_DISTANCE_RL : 11|4@0+ (1,0) [0|15] ""  CCM
+ SG_ PDC1_DISTANCE_RM : 15|4@0+ (1,0) [0|15] ""  CCM
+ SG_ PDC1_DISTANCE_RR : 19|4@0+ (1,0) [0|15] ""  CCM
+ SG_ PDC_Checksum_0x165 : 59|4@0+ (1,0) [0|15] ""  CCM
+ SG_ PDC_Livecounter_0x165 : 61|2@0+ (1,0) [0|3] ""  CCM
+
+BO_ 848 GW_VCU_0X350: 8 CCM
+ SG_ VCU_ActualGear : 2|3@0+ (1,0) [0|3] ""  BCM,AVAS,PDC
+ SG_ VCU_ShiftPosition : 5|3@0+ (1,0) [0|7] ""  Vector__XXX
+ SG_ VCU_ShifFault : 6|1@0+ (1,0) [0|1] ""  Vector__XXX
+ SG_ VCU_SwitchGearWarn : 10|3@0+ (1,0) [0|7] ""  Vector__XXX
+ SG_ VCU_ParkState : 12|2@0+ (1,0) [0|3] ""  BCM,PDC
+ SG_ VCU_ParkFault : 13|1@0+ (1,0) [0|1] ""  Vector__XXX
+ SG_ VCU_BPStatus : 15|2@0+ (1,0) [0|3] ""  BCM
+ SG_ VCU_APStatus : 22|7@0+ (1,0) [0|127] ""  Vector__XXX
+ SG_ VCU_DelayMonMode : 23|1@0+ (1,0) [0|1] ""  Vector__XXX
+ SG_ VCU_SinglePedSts : 25|1@0+ (1,0) [0|1] ""  Vector__XXX
+ SG_ VCU_CreepSts : 27|1@0+ (1,0) [0|1] ""  Vector__XXX
+ SG_ VCU_LockVehWarn : 29|2@0+ (1,0) [0|3] ""  Vector__XXX
+ SG_ VCU_BrkLampCtrCmd : 30|1@0+ (1,0) [0|1] ""  BCM
+ SG_ VCU_APFault : 41|1@0+ (1,0) [0|1] ""  Vector__XXX
+ SG_ VCU_BPFault : 40|1@0+ (1,0) [0|1] ""  Vector__XXX
+ SG_ VCU_BrkPdlPos : 55|8@0+ (0.4,0) [0|102] ""  Vector__XXX
+ SG_ VCU_Checksum_0x350 : 59|4@0+ (1,0) [0|15] ""  BCM,AVAS,PDC
+ SG_ VCU_Livecounter_0x350 : 61|2@0+ (1,0) [0|3] ""  BCM,AVAS,PDC
+
+BO_ 849 GW_VCU_0X351: 8 CCM
+ SG_ VCU_PtRdy : 0|1@0+ (1,0) [0|1] ""  BCM
+ SG_ VCU_ChrgCnctrSts : 3|3@0+ (1,0) [0|7] ""  Vector__XXX
+ SG_ VCU_ChrgSts : 7|4@0+ (1,0) [0|15] ""  Vector__XXX
+ SG_ VCU_ChrgSocTarSp : 15|8@0+ (1,0) [0|255] ""  Vector__XXX
+ SG_ VCU_SmartDCReq : 16|1@0+ (1,0) [0|1] ""  Vector__XXX
+ SG_ VCU_Braking_Remind : 17|1@0+ (1,0) [0|1] ""  Vector__XXX
+ SG_ VCU_DcChrgRlyAuxilCntacSts : 18|1@0+ (1,0) [0|1] ""  Vector__XXX
+ SG_ VCU_AVERAGE_ENERGY_CONSUM_VD : 19|1@0+ (1,0) [0|1] ""  Vector__XXX
+ SG_ VCU_DcChrgRlySts : 21|2@0+ (1,0) [0|3] ""  Vector__XXX
+ SG_ VCU_DisChrgSts : 23|2@0+ (1,0) [0|3] ""  Vector__XXX
+ SG_ VCU_AcsConsptPwr : 31|8@0+ (0.1,0) [0|25.5] "kw"  Vector__XXX
+ SG_ VCU_AVERAGE_ENERGY_CONSUMPTION : 39|10@0+ (0.1,0) [0|102.3] "kWh/100km"  Vector__XXX
+ SG_ VCU_INSTANT_ENERGY_CONSUM_VD : 50|1@0+ (1,0) [0|1] ""  Vector__XXX
+ SG_ VCU_INSTANT_ENERGY_CONSUMPTION : 45|11@0+ (0.1,-102.3) [-102.3|102.4] "kWh/100km"  Vector__XXX
+ SG_ VCU_ChragingModeSp : 49|2@0+ (1,0) [0|3] ""  Vector__XXX
+ SG_ VCU_Checksum_0x351 : 59|4@0+ (1,0) [0|15] ""  BCM
+ SG_ VCU_Livecounter_0x351 : 61|2@0+ (1,0) [0|3] ""  BCM
+
+BO_ 533 GW_VCU_0X215: 8 CCM
+ SG_ VCU_CompPosRelSta : 3|4@0+ (1,0) [0|15] ""  AC,EAS
+ SG_ VCU_CompNegRelSta : 7|4@0+ (1,0) [0|15] ""  AC,EAS
+ SG_ VCU_AC_HVSysERR : 8|1@0+ (1,0) [0|1] ""  Vector__XXX
+ SG_ VCU_LVElecSysErr : 9|1@0+ (1,0) [0|1] ""  Vector__XXX
+ SG_ VCU_CoolingFailWarn : 10|1@0+ (1,0) [0|1] ""  Vector__XXX
+ SG_ VCU_IPUErr : 11|1@0+ (1,0) [0|1] ""  Vector__XXX
+ SG_ VCU_PTC1RelSta : 19|4@0+ (1,0) [0|15] ""  AC
+ SG_ VCU_PTC2RelSta : 23|4@0+ (1,0) [0|15] ""  AC
+ SG_ VCU_HighpowerVoltage : 31|8@0+ (0.1,0) [0|25.5] "V"  Vector__XXX
+ SG_ VCU_AcChrgAwake_PinSts : 32|1@0+ (1,0) [0|1] ""  Vector__XXX
+ SG_ VCU_DcChrgAwake_PinSts : 33|1@0+ (1,0) [0|1] ""  Vector__XXX
+ SG_ VCU_MainRelay_PinSts : 34|1@0+ (1,0) [0|1] ""  Vector__XXX
+ SG_ VCU_AwakeMcu_PinSts : 35|1@0+ (1,0) [0|1] ""  Vector__XXX
+ SG_ VCU_AwakeBms_PinSts : 36|1@0+ (1,0) [0|1] ""  Vector__XXX
+ SG_ VCU_AwakeObc_PinSts : 37|1@0+ (1,0) [0|1] ""  Vector__XXX
+ SG_ VCU_WaterPumpRelay_PinSts : 38|1@0+ (1,0) [0|1] ""  Vector__XXX
+ SG_ VCU_FanRelay_PinSts : 39|1@0+ (1,0) [0|1] ""  AC
+ SG_ VCU_WaterPumpPwm : 46|7@0+ (1,0) [0|127] "%"  Vector__XXX
+ SG_ VCU_PowerSupplyVoltag : 55|8@0+ (0.1,0) [0|25.5] "V"  Vector__XXX
+ SG_ VCU_Checksum_0x215 : 59|4@0+ (1,0) [0|15] ""  AC,EAS
+ SG_ VCU_Livecounter_0x215 : 61|2@0+ (1,0) [0|3] ""  AC,EAS
+
+BO_ 850 GW_VCU_0X352: 8 CCM
+ SG_ VCU_EASInsSta : 0|1@0+ (1,0) [0|1] ""  Vector__XXX
+ SG_ VCU_CANTimeout_Fault : 1|1@0+ (1,0) [0|1] ""  Vector__XXX
+ SG_ VCU_LowSocWarn : 3|2@0+ (1,0) [0|3] ""  Vector__XXX
+ SG_ VCU_DriveMode : 6|2@0+ (1,0) [0|3] ""  AC
+ SG_ VCU_VehUnableDriWarn : 8|1@0+ (1,0) [0|1] ""  Vector__XXX
+ SG_ VCU_BrakSysWarn : 9|1@0+ (1,0) [0|1] ""  Vector__XXX
+ SG_ VCU_12VChargingFailWarn : 10|1@0+ (1,0) [0|1] ""  Vector__XXX
+ SG_ VCU_ACChargingFailWarn : 11|1@0+ (1,0) [0|1] ""  Vector__XXX
+ SG_ VCU_DCChargingFailWarn : 12|1@0+ (1,0) [0|1] ""  Vector__XXX
+ SG_ VCU_DCDischargingFailWarn : 13|1@0+ (1,0) [0|1] ""  Vector__XXX
+ SG_ VCU_FAULTLEVEL : 15|2@0+ (1,0) [0|3] ""  Vector__XXX
+ SG_ VCU_MotWaterPumpStatus : 19|4@0+ (1,0) [0|15] ""  Vector__XXX
+ SG_ VCU_VacumPumpFault : 20|1@0+ (1,0) [0|1] ""  Vector__XXX
+ SG_ VCU_BrkLiquidLevel_Low : 21|1@0+ (1,0) [0|1] ""  Vector__XXX
+ SG_ VCU_FaultCode : 31|8@0+ (1,0) [0|255] ""  Vector__XXX
+ SG_ VCU_HVBattErr : 32|1@0+ (1,0) [0|1] ""  Vector__XXX
+ SG_ VCU_MCUErr : 33|1@0+ (1,0) [0|1] ""  Vector__XXX
+ SG_ VCU_DrivePwrLim : 34|1@0+ (1,0) [0|1] ""  Vector__XXX
+ SG_ VCU_FaultTreatLevel : 38|4@0+ (1,0) [0|15] ""  Vector__XXX
+ SG_ VCU_ChargingConditions : 41|2@0+ (1,0) [0|3] ""  Vector__XXX
+ SG_ VCU_SpeedLimitLevel : 43|2@0+ (1,0) [0|3] ""  Vector__XXX
+ SG_ VCU_Version : 45|2@0+ (1,0) [0|3] ""  Vector__XXX
+ SG_ VCU_OperatLicence : 47|2@0+ (1,0) [0|3] ""  Vector__XXX
+ SG_ VCU_Checksum_0x352 : 59|4@0+ (1,0) [0|15] ""  AC
+ SG_ VCU_Livecounter_0x352 : 61|2@0+ (1,0) [0|3] ""  AC
+
+BO_ 1641 BCM_669: 8 BCM
+ SG_ BCM_Work_Req : 55|2@0+ (1,0) [0|3] ""  CCM
+ SG_ BCM_Checksum_0x669 : 59|4@0+ (1,0) [0|15] ""  CCM
+ SG_ BCM_Livecounter_0x669 : 61|2@0+ (1,0) [0|3] ""  CCM
+
+BO_ 1643 CCM_66B: 8 CCM
+ SG_ STR_Work_Req : 55|2@0+ (1,0) [0|3] ""  BCM
+ SG_ CCM_NM_bit : 49|2@0+ (1,0) [0|3] ""  BCM
+ SG_ CCM_Checksum_0x66B : 59|4@0+ (1,0) [0|15] ""  BCM
+ SG_ CCM_Livecounter_0x66B : 61|2@0+ (1,0) [0|3] ""  BCM
+
+BO_ 1041 AVAS_411: 8 AVAS
+ SG_ AVAS_State : 1|1@0+ (1,0) [0|1] ""  CCM
+ SG_ AVAS_Checksum_0x411 : 59|4@0+ (1,0) [0|15] ""  CCM
+ SG_ AVAS_Livecounter_0x411 : 61|2@0+ (1,0) [0|3] ""  CCM
+
+BO_ 858 BCM_35A: 8 BCM
+ SG_ BCM_CCM_ResetSt : 7|1@0+ (1,0) [0|1] ""  CCM
+
+BO_ 851 CCM_0X353: 8 CCM
+ SG_ OTA_Model : 14|1@0+ (1,0) [0|1] ""  BCM
+ SG_ CCM_BCM_OpenDoorWarnSet : 48|1@0+ (1,0) [0|1] ""  BCM
+ SG_ CCM_Checksum_0x353 : 59|4@0+ (1,0) [0|15] ""  BCM
+ SG_ CCM_Livecounter_0x353 : 61|2@0+ (1,0) [0|3] ""  BCM
+
+BO_ 852 CCM_0X354: 8 CCM
+ SG_ CCM_RemtCtrlFlag : 5|2@0+ (1,0) [0|3] ""  AC
+ SG_ CCM_TPMSLearningValid : 6|1@0+ (1,0) [0|1] ""  TPMS
+ SG_ CCM_Checksum_0x354 : 59|4@0+ (1,0) [0|15] ""  AC,TPMS
+ SG_ CCM_Livecounter_0x354 : 61|2@0+ (1,0) [0|3] ""  AC,TPMS
+
+BO_ 818 TPMS_332: 8 TPMS
+ SG_ TPMS_TransducerLocation : 3|4@0+ (1,0) [0|15] ""  CCM
+ SG_ TPMS_receiverstate : 7|4@0+ (1,0) [0|15] ""  CCM
+ SG_ TPMS_tyrestate_FL : 11|4@0+ (1,0) [0|15] ""  CCM
+ SG_ TPMS_tyrestate_FR : 15|4@0+ (1,0) [0|15] ""  CCM
+ SG_ TPMS_tyrestate_RR : 19|4@0+ (1,0) [0|15] ""  CCM
+ SG_ TPMS_tyrestate_RL : 23|4@0+ (1,0) [0|15] ""  CCM
+ SG_ TPMS_tyretemperature : 31|8@0+ (1,-40) [-40|215] "℃"  CCM
+ SG_ TPMS_tyrepressure_FL : 39|8@0+ (0.03,0) [0|7.65] "Bar"  CCM
+ SG_ TPMS_tyrepressure_FR : 47|8@0+ (0.03,0) [0|7.65] "Bar"  CCM
+ SG_ TPMS_tyrepressure_RR : 55|8@0+ (0.03,0) [0|7.65] "Bar"  CCM
+ SG_ TPMS_tyrepressure_RL : 63|8@0+ (0.03,0) [0|7.65] "Bar"  CCM
+
+BO_ 1361 TPMS_551: 8 TPMS
+ SG_ TPMS_Sofeware_num : 7|16@0+ (1,0) [0|65535] ""  Vector__XXX
+ SG_ TPMS_Hardware_num : 23|16@0+ (1,0) [0|65535] ""  Vector__XXX
+
+BO_ 1364 BCM_554: 8 BCM
+ SG_ BCM_Sofeware_num : 7|16@0+ (1,0) [0|65535] ""  Vector__XXX
+ SG_ BCM_Hardware_num : 23|16@0+ (1,0) [0|65535] ""  Vector__XXX
+
+BO_ 1365 AC_555: 8 AC
+ SG_ AC_Sofeware_num : 7|16@0+ (1,0) [0|65535] ""  Vector__XXX
+ SG_ AC_Hardware_num : 23|16@0+ (1,0) [0|65535] ""  Vector__XXX
+
+BO_ 1366 AVAS_556: 8 AVAS
+ SG_ AVAS_Sofeware_num : 7|16@0+ (1,0) [0|65535] ""  Vector__XXX
+ SG_ AVAS_Hardware_num : 23|16@0+ (1,0) [0|65535] ""  Vector__XXX
+
+BO_ 1367 PDC_557: 8 PDC
+ SG_ PDC_Sofeware_num : 7|16@0+ (1,0) [0|65535] ""  Vector__XXX
+ SG_ PDC_Hardware_num : 23|16@0+ (1,0) [0|65535] ""  Vector__XXX
+
+
+CM_ "Version:V1.0,Date:,Author:,Review:,Approval:,Description:()创建;
+Version:V1.1,Date:44449,Author:,Review:,Approval:,Description:()1、动力域新增如下信号：;
+ ";
+
+CM_ SG_ 545 EAS_Motspd "压缩机电机转速";
+CM_ SG_ 545 EAS_Crtsts "EAS当前状态";
+CM_ SG_ 545 EAS_EASHVILSta "压缩机互锁故障";
+CM_ SG_ 545 EAS_IPMtemp "压缩机IPM温度";
+CM_ SG_ 545 EAS_Ctrlrsts "EAS工作状态";
+CM_ SG_ 545 EAS_Crtpwr "压缩机当前功率";
+CM_ SG_ 545 EAS_Ctrlrcrt "压缩机控制器母线电流";
+CM_ SG_ 545 EAS_Ctrlrvolt "压缩机控制器母线电压";
+CM_ SG_ 562 AC_FrontDefrostState "除霜工作状态";
+CM_ SG_ 562 AC_FreshReciState "内外循环进气";
+CM_ SG_ 562 AC_FanReq "风扇开启请求";
+CM_ SG_ 562 AC_BlowerLevel "吹风档位";
+CM_ SG_ 562 AC_ACstate "AC制冷状态";
+CM_ SG_ 562 AC_AIRdistributionMode "吹风模式";
+CM_ SG_ 562 AC_HAVCState "空调快速开闭(ON/OFF）";
+CM_ SG_ 562 AC_HeatState "PTC加热状态";
+CM_ SG_ 562 AC_LeftSetTemperature "设定温度";
+CM_ SG_ 562 AC_Fan_PWM "鼓风机PWM值";
+CM_ SG_ 562 AC_Fan_FeedBackVoltage "鼓风机反馈电压值";
+CM_ SG_ 562 AC_EvaporatorTemp "蒸发温度传感器实际值";
+CM_ SG_ 562 AC_PTCtemp "PTC温度传感器实际值";
+CM_ SG_ 563 AC_BlowerFailure "鼓风机故障";
+CM_ SG_ 563 AC_UnderVoltage_Protection "AC控制器欠压保护";
+CM_ SG_ 563 AC_OverVoltage_Protection "AC控制器过压保护";
+CM_ SG_ 563 AC_EvaporatortempFailure "蒸发温度传感器故障状态";
+CM_ SG_ 563 AC_PTCtempFailure "PTC温度传感器故障状态";
+CM_ SG_ 563 AC_PTC_OverHeat "PTC温度过高故障";
+CM_ SG_ 563 AC_FaultStatus "空调控制器故障状态";
+CM_ SG_ 563 AC_AIRdistributionModeFailure "模式风门执行器故障状态";
+CM_ SG_ 563 AC_EAS_SpeedREQ "压缩机请求转速";
+CM_ SG_ 563 AC_PressSwtichState "空调压力开关状态";
+CM_ SG_ 563 AC_PTCP_PowerREQ "PTC请求功率";
+CM_ SG_ 592 VCU_PumpState "水泵PWM状态";
+CM_ SG_ 592 VCU_accmenable "压缩机使能";
+CM_ SG_ 592 VCU_PTCenable "PTC 使能";
+CM_ SG_ 592 VCU_CLTCRemaRangeVd "CLTC工况续驶里程有效位";
+CM_ SG_ 592 VCU_ActualRemaRangeVd "动态续驶里程有效位";
+CM_ SG_ 592 VCU_MidDoorAjarStatus "滑动隔板门状态";
+CM_ SG_ 592 VCU_VehicleSpd "车速";
+CM_ SG_ 592 VCU_ActualRemaRange "动态续驶里程";
+CM_ SG_ 592 VCU_CLTCRemaRange "CLTC工况续驶里程";
+CM_ SG_ 784 CCM_ACkey "空调AC制冷控制命令";
+CM_ SG_ 784 CCM_FrontDefrostKey "一键除雾控制命令";
+CM_ SG_ 784 CCM_FreshReciKey "内外循环切换命令";
+CM_ SG_ 784 CCM_AC_HAVCState "空调快速开闭(ON/OFF）";
+CM_ SG_ 784 CCM_BlowerLevel "前鼓风机风速档位命令";
+CM_ SG_ 784 CCM_AIRDistributionModeReq "吹风模式请求命令";
+CM_ SG_ 784 CCM_LeftSetTemp "设定温度";
+CM_ SG_ 784 CCM_HeatKey "PTC加热请求";
+CM_ SG_ 784 CCM_AVASSET "AVAS state Set";
+CM_ SG_ 785 CCM_AutoUnlockReq "自动解锁使能";
+CM_ SG_ 785 CCM_AutoLockReq "自动上锁使能";
+CM_ SG_ 785 CCM_ParkUnLockReq "自动驻车解锁使能";
+CM_ SG_ 785 CCM_LeftMirrorSet "左外后视镜方向调节";
+CM_ SG_ 785 CCM_RightMirrorSet "右外后视镜方向调节";
+CM_ SG_ 785 CCM_RearFogLampSet "后雾灯开关";
+CM_ SG_ 785 CCM_RemoteLock "远程控制锁";
+CM_ SG_ 785 CCM_RemoteCarSearch "远程寻车";
+CM_ SG_ 785 CCM_RemtContrLampCtrCmd "货箱灯点亮指令";
+CM_ SG_ 785 CCM_CentralLockSwitchReq "中控锁锁车请求信号";
+CM_ SG_ 1695 EAS_HwVers "EAS硬件版本号";
+CM_ SG_ 1695 EAS_SwVers "EAS软件版本号";
+CM_ SG_ 1695 EAS_Soft_Date_year "EAS软件编译日期(年)";
+CM_ SG_ 1695 EAS_Soft_Date_month "EAS软件编译日期(月)";
+CM_ SG_ 1695 EAS_Soft_Date_day "EAS软件编译日期(日)";
+CM_ SG_ 816 BCM_HazardLightStatus "危险报警灯";
+CM_ SG_ 816 BCM_TurnIndcrLe "左转向";
+CM_ SG_ 816 BCM_TurnIndcrRi "右转向";
+CM_ SG_ 816 BCM_LowBeamStatus "近光灯";
+CM_ SG_ 816 BCM_HighBeamStatus "远光灯";
+CM_ SG_ 816 BCM_PositionLightStatus "左/右位置灯";
+CM_ SG_ 816 BCM_RearFogLightStatus "后雾灯";
+CM_ SG_ 816 BCM_FLDoorAjarStatus "左前门碰开关";
+CM_ SG_ 816 BCM_FRDoorAjarStatus "右前门碰开关";
+CM_ SG_ 816 BCM_RRDoorAjarStatus "右后门碰开关";
+CM_ SG_ 816 BCM_PositionLightWarning "位置灯未关报警";
+CM_ SG_ 816 BCM_DTCFaultStatus "车身控制系统DTC故障状态";
+CM_ SG_ 816 BCM_CCM_OpenDoorWarnFeed "开车门双闪警示反馈";
+CM_ SG_ 816 BCM_PowerSts "电源模式信号";
+CM_ SG_ 816 BCM_TrClsSt "后背门开关信号";
+CM_ SG_ 816 BCM_InteriorlightSt "室内灯状态";
+CM_ SG_ 816 BCM_BrakelightSt "制动灯状态";
+CM_ SG_ 816 BCM_ReversinglightSt "倒车灯状态";
+CM_ SG_ 816 BCM_DrivelockSt "主驾门锁状态";
+CM_ SG_ 816 BCM_VehAlrmSysSt "车辆防盗状态";
+CM_ SG_ 816 BCM_AutoUnlockAck "自动解锁使能反馈";
+CM_ SG_ 816 BCM_AutoLockAck "自动上锁使能反馈";
+CM_ SG_ 816 BCM_ParkUnLockAck "自动驻车解锁使能反馈";
+CM_ SG_ 816 BCM_LeftMirrorSet_Ack "左外后视镜方向调节反馈";
+CM_ SG_ 816 BCM_RightMirrorSet_Ack "右外后视镜方向调节反馈";
+CM_ SG_ 816 BCM_RemoteCarSearchSt "远程寻车反馈";
+CM_ SG_ 817 BCM_RearFogLightErr "后雾灯异常";
+CM_ SG_ 817 BCM_ReversinglightErr "倒车灯异常";
+CM_ SG_ 817 BCM_BrakelightErr "制动灯异常";
+CM_ SG_ 817 BCM_DaytimeRunningLightErr "日行灯异常";
+CM_ SG_ 817 BCM_PositionLightErr "位置异常";
+CM_ SG_ 817 BCM_TurnIndcrLeErr "左转向灯异常";
+CM_ SG_ 817 BCM_TurnIndcrRiErr "右转向灯异常";
+CM_ SG_ 817 BCM_HighBeamRlyErr "远光灯继电器输出异常";
+CM_ SG_ 817 BCM_LowBeamRlyErr "近光灯继电器输出异常";
+CM_ SG_ 817 BCM_HornRlyErr "喇叭继电器输出异常";
+CM_ SG_ 817 BCM_LVBattUnderVolt "BCM检蓄电池电压过低";
+CM_ SG_ 817 BCM_LVBattOverVolt "BCM检蓄电池电压过高";
+CM_ SG_ 817 BCM_LossComWithVCU "与VCU失去通讯";
+CM_ SG_ 817 BCM_LossComWithCCM "与CCM失去通讯";
+CM_ SG_ 817 BCM_LossComWithACU "与ACU失去通讯";
+CM_ SG_ 307 ACU_CrashOutpSts "碰撞信号";
+CM_ SG_ 307 ACU_AirbWarnLampSt "气囊故障指示灯";
+CM_ SG_ 307 ACU_SystemSts "ACU系统工作状态";
+CM_ SG_ 307 ACU_GsensorFault "ACU内部传感器故障";
+CM_ SG_ 357 PDC1_Buzzer_Alarm_Pattern "蜂鸣器报警方式";
+CM_ SG_ 357 PDC1_MODE "倒车雷达的工作模式";
+CM_ SG_ 357 PDC1_ButtonPress "PDC开关动作抑制声音（前雷达）预留";
+CM_ SG_ 357 PDC1_DISTANCE_RL "后左区倒车雷达距离显示";
+CM_ SG_ 357 PDC1_DISTANCE_RM "后中区倒车雷达距离显示";
+CM_ SG_ 357 PDC1_DISTANCE_RR "后右倒车雷达距离显示";
+CM_ SG_ 848 VCU_ActualGear "实际档位";
+CM_ SG_ 848 VCU_ShiftPosition "换挡器位置状态";
+CM_ SG_ 848 VCU_ShifFault "换挡器故障状态";
+CM_ SG_ 848 VCU_SwitchGearWarn "档位切换异常提醒";
+CM_ SG_ 848 VCU_ParkState "驻车状态";
+CM_ SG_ 848 VCU_ParkFault "驻车故障状态";
+CM_ SG_ 848 VCU_BPStatus "制动踏板状态";
+CM_ SG_ 848 VCU_APStatus "加速踏板开度";
+CM_ SG_ 848 VCU_DelayMonMode "延时监控模式";
+CM_ SG_ 848 VCU_SinglePedSts "单踏板模式状态";
+CM_ SG_ 848 VCU_CreepSts "蠕行状态";
+CM_ SG_ 848 VCU_LockVehWarn "车辆锁止提示";
+CM_ SG_ 848 VCU_BrkLampCtrCmd "制动灯点亮指令";
+CM_ SG_ 848 VCU_APFault "加速踏板故障信息";
+CM_ SG_ 848 VCU_BPFault "制动踏板故障信息";
+CM_ SG_ 848 VCU_BrkPdlPos "制动踏板开度";
+CM_ SG_ 849 VCU_PtRdy "Flag to show if powertrain is ready to drive.";
+CM_ SG_ 849 VCU_ChrgCnctrSts "充/放电枪连接状态";
+CM_ SG_ 849 VCU_ChrgSts "Charging status combined";
+CM_ SG_ 849 VCU_ChrgSocTarSp "Charging system output reports actual target SOC used for charging";
+CM_ SG_ 849 VCU_SmartDCReq "Smart DC request";
+CM_ SG_ 849 VCU_Braking_Remind "停车制动提醒";
+CM_ SG_ 849 VCU_DcChrgRlyAuxilCntacSts "快充继电器辅助触点状态";
+CM_ SG_ 849 VCU_AVERAGE_ENERGY_CONSUM_VD "平均电耗有效位";
+CM_ SG_ 849 VCU_DcChrgRlySts "快充继电器状态";
+CM_ SG_ 849 VCU_DisChrgSts "直流V2V放电状态";
+CM_ SG_ 849 VCU_AcsConsptPwr "附件功率消耗";
+CM_ SG_ 849 VCU_AVERAGE_ENERGY_CONSUMPTION "平均电耗";
+CM_ SG_ 849 VCU_INSTANT_ENERGY_CONSUM_VD "瞬时电耗有效位";
+CM_ SG_ 849 VCU_INSTANT_ENERGY_CONSUMPTION "瞬时电耗";
+CM_ SG_ 849 VCU_ChragingModeSp "预约充电状态";
+CM_ SG_ 533 VCU_CompPosRelSta "压缩机正极继电器状态";
+CM_ SG_ 533 VCU_CompNegRelSta "压缩机负极继电器状态";
+CM_ SG_ 533 VCU_AC_HVSysERR "VCU检空调高压系统故障";
+CM_ SG_ 533 VCU_LVElecSysErr "VCU检低压电器系统故障";
+CM_ SG_ 533 VCU_CoolingFailWarn "VCU检冷却系统故障";
+CM_ SG_ 533 VCU_IPUErr "三合一系统故障";
+CM_ SG_ 533 VCU_PTC1RelSta "PTC1继电器状态";
+CM_ SG_ 533 VCU_PTC2RelSta "PTC2继电器状态";
+CM_ SG_ 533 VCU_HighpowerVoltage "Highpwoer电压";
+CM_ SG_ 533 VCU_AcChrgAwake_PinSts "慢充唤醒脚状态";
+CM_ SG_ 533 VCU_DcChrgAwake_PinSts "快充唤醒脚状态";
+CM_ SG_ 533 VCU_MainRelay_PinSts "主继电器驱动状态";
+CM_ SG_ 533 VCU_AwakeMcu_PinSts "唤醒输出1状态 （MCU和DC）";
+CM_ SG_ 533 VCU_AwakeBms_PinSts "唤醒输出2状态 （ BMS）";
+CM_ SG_ 533 VCU_AwakeObc_PinSts "慢充唤醒反馈脚给OBC";
+CM_ SG_ 533 VCU_WaterPumpRelay_PinSts "水泵继电器驱动状态";
+CM_ SG_ 533 VCU_FanRelay_PinSts "风扇继电器驱动状态";
+CM_ SG_ 533 VCU_WaterPumpPwm "水泵调速PWM输出脚占空比状态";
+CM_ SG_ 533 VCU_PowerSupplyVoltag "KL30电源电压";
+CM_ SG_ 850 VCU_EASInsSta "压缩机绝缘故障";
+CM_ SG_ 850 VCU_CANTimeout_Fault "通讯故障位";
+CM_ SG_ 850 VCU_LowSocWarn "电池电量低提示";
+CM_ SG_ 850 VCU_DriveMode "驾驶模式";
+CM_ SG_ 850 VCU_VehUnableDriWarn "整车系统无法行驶故障提示";
+CM_ SG_ 850 VCU_BrakSysWarn "制动系统报警提示";
+CM_ SG_ 850 VCU_12VChargingFailWarn "12V充电系统故障提示";
+CM_ SG_ 850 VCU_ACChargingFailWarn "AC充电故障提示";
+CM_ SG_ 850 VCU_DCChargingFailWarn "DC充电故障提示";
+CM_ SG_ 850 VCU_DCDischargingFailWarn "DC放电系统故障提示";
+CM_ SG_ 850 VCU_FAULTLEVEL "VCU故障等级";
+CM_ SG_ 850 VCU_MotWaterPumpStatus "水泵故障提示";
+CM_ SG_ 850 VCU_VacumPumpFault "真空泵系统故障提示";
+CM_ SG_ 850 VCU_BrkLiquidLevel_Low "制动液位过低";
+CM_ SG_ 850 VCU_FaultCode "VCU故障码";
+CM_ SG_ 850 VCU_HVBattErr "HV battery error";
+CM_ SG_ 850 VCU_MCUErr "MCU error";
+CM_ SG_ 850 VCU_DrivePwrLim "Drive power limit";
+CM_ SG_ 850 VCU_FaultTreatLevel "VCU故障处理等级";
+CM_ SG_ 850 VCU_ChargingConditions "充电条件标识";
+CM_ SG_ 850 VCU_SpeedLimitLevel "限速等级";
+CM_ SG_ 850 VCU_Version "当前程序版本";
+CM_ SG_ 850 VCU_OperatLicence "锁车指令许可";
+CM_ SG_ 1641 BCM_Work_Req "BCM工作需求标志位";
+CM_ SG_ 1643 STR_Work_Req "T-BOX工作需求标志位";
+CM_ SG_ 1643 CCM_NM_bit "CCM睡眠唤醒管理位";
+CM_ SG_ 1041 AVAS_State "AVAS state";
+CM_ SG_ 858 BCM_CCM_ResetSt "CCM复位状态指令";
+CM_ SG_ 851 OTA_Model "OTA模式指令";
+CM_ SG_ 851 CCM_BCM_OpenDoorWarnSet "开车门双闪警示设置";
+CM_ SG_ 852 CCM_RemtCtrlFlag "远程上电标志位";
+CM_ SG_ 852 CCM_TPMSLearningValid "The Signal to ask TPMS to learn Transducer 传感器学习请求";
+CM_ SG_ 818 TPMS_TransducerLocation "The transducer is located on which tyre 传感器位于哪个轮胎上";
+CM_ SG_ 818 TPMS_receiverstate "receiver state
+接收器状态";
+CM_ SG_ 818 TPMS_tyrestate_FL "The front left tyre state list 左前轮胎状态";
+CM_ SG_ 818 TPMS_tyrestate_FR "The front right tyre state list 右前轮胎状态";
+CM_ SG_ 818 TPMS_tyrestate_RR "The rear right tyre state list 右后轮胎状态";
+CM_ SG_ 818 TPMS_tyrestate_RL "The rear left tyre state list 左后轮胎状态";
+CM_ SG_ 818 TPMS_tyretemperature "The tyre temperature 轮胎温度";
+CM_ SG_ 818 TPMS_tyrepressure_FL "The front left tyre pressure  左前轮胎气压";
+CM_ SG_ 818 TPMS_tyrepressure_FR "The front right tyre pressure  右前轮胎气压";
+CM_ SG_ 818 TPMS_tyrepressure_RR "The rear right tyre pressure  右后轮胎气压";
+CM_ SG_ 818 TPMS_tyrepressure_RL "The rear left tyre pressure  左后轮胎气压";
+CM_ SG_ 1361 TPMS_Sofeware_num "TPMS软件版本号";
+CM_ SG_ 1361 TPMS_Hardware_num "TPMS硬件版本号";
+CM_ SG_ 1364 BCM_Sofeware_num "BCM软件版本号";
+CM_ SG_ 1364 BCM_Hardware_num "BCM硬件版本号";
+CM_ SG_ 1365 AC_Sofeware_num "AC软件版本号";
+CM_ SG_ 1365 AC_Hardware_num "AC硬件版本号";
+CM_ SG_ 1366 AVAS_Sofeware_num "AVAS软件版本号";
+CM_ SG_ 1366 AVAS_Hardware_num "AVAS硬件版本号";
+CM_ SG_ 1367 PDC_Sofeware_num "PDC软件版本号";
+CM_ SG_ 1367 PDC_Hardware_num "PDC硬件版本号";
+
+
+BA_DEF_ BO_  "NmMessage" ENUM "No","Yes";
+BA_DEF_ BO_  "DiagState" ENUM  "No","Yes";
+BA_DEF_ BO_  "DiagRequest" ENUM  "No","Yes";
+BA_DEF_ BO_  "DiagResponse" ENUM  "No","Yes";
+BA_DEF_ BO_  "GenMsgSendType" ENUM  "Cyclic","Event","IfActive","CE","CA","NoMsgSendType";
+BA_DEF_ BO_  "GenMsgCycleTime" INT 0 0;
+BA_DEF_ SG_  "GenSigSendType" ENUM  "Cyclic","OnChange","OnWrite","IfActive","OnChangeWithRepetition","OnWriteWithRepetition","IfActiveWithRepetition","NoSigSendType","OnChangeAndIfActive","OnChangeAndIfActiveWithRepetition","CA","CE","Event";
+BA_DEF_ SG_  "GenSigStartValue" INT 0 0;
+BA_DEF_ SG_  "GenSigInactiveValue" INT 0 0;
+BA_DEF_ BO_  "GenMsgCycleTimeFast" INT 0 0;
+BA_DEF_ BO_  "GenMsgNrOfRepetition" INT 0 0;
+BA_DEF_ BO_  "GenMsgDelayTime" INT 0 0;
+BA_DEF_  "DBName" STRING ;
+BA_DEF_ BU_  "NodeLayerModules" STRING ;
+BA_DEF_ SG_  "GenSigTimeoutValue" INT 0 1000000000;
+BA_DEF_ BO_  "GenMsgCycleTimeActive" INT 0 0;
+BA_DEF_ BU_  "ILUsed" ENUM  "No","Yes";
+BA_DEF_ BU_  "DiagStationAddress" HEX 0 255;
+BA_DEF_ BU_  "NmNode" ENUM  "Not","Yes";
+BA_DEF_ BU_  "NmStationAddress" HEX 0 65535;
+BA_DEF_ BU_  "NmCAN" INT 0 2;
+BA_DEF_  "Manufacturer" STRING ;
+BA_DEF_  "NmType" STRING ;
+BA_DEF_  "NmBaseAddress" HEX 0 2047;
+BA_DEF_  "NmMessageCount" INT 0 255;
+BA_DEF_ BO_  "GenMsgILSupport" ENUM  "No","Yes";
+BA_DEF_ BO_  "GenMsgStartDelayTime" INT 0 65535;
+BA_DEF_  "BusType" STRING ;
+BA_DEF_DEF_  "NmMessage" "No";
+BA_DEF_DEF_  "DiagState" "No";
+BA_DEF_DEF_  "DiagRequest" "No";
+BA_DEF_DEF_  "DiagResponse" "No";
+BA_DEF_DEF_  "GenMsgSendType" "Cyclic";
+BA_DEF_DEF_  "GenMsgCycleTime" 0;
+BA_DEF_DEF_  "GenSigSendType" "Cyclic";
+BA_DEF_DEF_  "GenSigStartValue" 0;
+BA_DEF_DEF_  "GenSigInactiveValue" 0;
+BA_DEF_DEF_  "GenMsgCycleTimeFast" 0;
+BA_DEF_DEF_  "GenMsgNrOfRepetition" 0;
+BA_DEF_DEF_  "GenMsgDelayTime" 0;
+BA_DEF_DEF_  "DBName" "";
+BA_DEF_DEF_  "NodeLayerModules" "CANoeILNLVector.dll";
+BA_DEF_DEF_  "GenSigTimeoutValue" 0;
+BA_DEF_DEF_  "GenMsgCycleTimeActive" 0;
+BA_DEF_DEF_  "ILUsed" "No";
+BA_DEF_DEF_  "DiagStationAddress" 0;
+BA_DEF_DEF_  "NmNode" "Not";
+BA_DEF_DEF_  "NmStationAddress" 0;
+BA_DEF_DEF_  "NmCAN" 0;
+BA_DEF_DEF_  "Manufacturer" "";
+BA_DEF_DEF_  "NmType" "";
+BA_DEF_DEF_  "NmBaseAddress" 1024;
+BA_DEF_DEF_  "NmMessageCount" 128;
+BA_DEF_DEF_  "GenMsgILSupport" "No";
+BA_DEF_DEF_  "GenMsgStartDelayTime" 0;
+BA_DEF_DEF_  "BusType" "CAN";
+BA_ "DBName" "E99项目整车网络通信协议-V4.2- BODY CAN";
+BA_ "BusType" "CAN";
+BA_ "GenMsgCycleTime" BO_ 545 100;
+BA_ "GenSigStartValue" SG_ 545 EAS_IPMtemp 40;
+BA_ "GenMsgCycleTime" BO_ 562 100;
+BA_ "GenSigStartValue" SG_ 562 AC_EvaporatorTemp 120;
+BA_ "GenSigStartValue" SG_ 562 AC_PTCtemp 120;
+BA_ "GenMsgCycleTime" BO_ 563 100;
+BA_ "GenMsgCycleTime" BO_ 592 100;
+BA_ "GenMsgCycleTime" BO_ 784 100;
+BA_ "GenSigStartValue" SG_ 784 CCM_AVASSET 1;
+BA_ "GenMsgCycleTime" BO_ 785 100;
+BA_ "GenMsgCycleTime" BO_ 1695 1000;
+BA_ "GenMsgCycleTime" BO_ 816 100;
+BA_ "GenMsgCycleTime" BO_ 817 100;
+BA_ "GenMsgCycleTime" BO_ 307 10;
+BA_ "GenMsgCycleTime" BO_ 357 20;
+BA_ "GenMsgCycleTime" BO_ 848 100;
+BA_ "GenMsgCycleTime" BO_ 849 100;
+BA_ "GenMsgCycleTime" BO_ 533 100;
+BA_ "GenMsgCycleTime" BO_ 850 100;
+BA_ "GenMsgCycleTime" BO_ 1641 100;
+BA_ "GenMsgCycleTime" BO_ 1643 100;
+BA_ "GenMsgCycleTime" BO_ 1041 100;
+BA_ "GenSigStartValue" SG_ 1041 AVAS_State 1;
+BA_ "GenMsgSendType" BO_ 858 1;
+BA_ "GenSigSendType" SG_ 858 BCM_CCM_ResetSt 12;
+BA_ "GenMsgCycleTime" BO_ 851 100;
+BA_ "GenMsgCycleTime" BO_ 852 100;
+BA_ "GenMsgCycleTime" BO_ 818 100;
+BA_ "GenSigStartValue" SG_ 818 TPMS_tyretemperature 65;
+BA_ "GenSigStartValue" SG_ 818 TPMS_tyrepressure_FL 100;
+BA_ "GenSigStartValue" SG_ 818 TPMS_tyrepressure_FR 100;
+BA_ "GenSigStartValue" SG_ 818 TPMS_tyrepressure_RR 100;
+BA_ "GenSigStartValue" SG_ 818 TPMS_tyrepressure_RL 100;
+BA_ "GenMsgCycleTime" BO_ 1361 1000;
+BA_ "GenMsgCycleTime" BO_ 1364 1000;
+BA_ "GenMsgCycleTime" BO_ 1365 1000;
+BA_ "GenMsgCycleTime" BO_ 1366 1000;
+BA_ "GenMsgCycleTime" BO_ 1367 1000;
+VAL_ 545 EAS_Crtsts 3 "Reserved" 2 "故障状态" 1 "工作状态" 0 "待机状态" ;
+VAL_ 545 EAS_EASHVILSta 1 "故障" 0 "正常" ;
+VAL_ 545 EAS_Ctrlrsts 255 "invalid" 64 "速度异常" 32 "通信故障" 16 "过温保护" 6 "压缩机高压互锁故障" 5 "过温降速" 4 "欠压保护" 3 "ADC故障" 2 "过压保护" 1 "过流保护" 0 "无故障" ;
+VAL_ 562 AC_FrontDefrostState 1 "ON" 0 "OFF" ;
+VAL_ 562 AC_FreshReciState 3 "Invalid 无效" 2 "Reserved 预留" 1 "Recirculation 内循环" 0 "Fresh 外循环" ;
+VAL_ 562 AC_FanReq 1 "enable" 0 "disable" ;
+VAL_ 562 AC_BlowerLevel 15 "Invalid" 20 "Reserved" 19 "Reserved" 18 "Reserved" 17 "Reserved" 16 "Reserved" 9 "Reserved" 8 "Reserved" 7 "Blower Level 7" 6 "Blower Level 6" 5 "Blower Level 5" 4 "Blower Level 4" 3 "Blower Level 3" 2 "Blower Level 2" 1 "Blower Level 1" 0 "OFF" ;
+VAL_ 562 AC_ACstate 3 "Invalid" 2 "Reserved" 1 "ON" 0 "OFF" ;
+VAL_ 562 AC_AIRdistributionMode 7 "Invalid 无效" 6 "Reserved 预留" 5 "Reserved 预留" 4 "Screen 吹窗" 3 "Foot Screen 吹脚吹窗" 2 "Foot 吹脚" 1 "Bilevel 吹面吹脚" 0 "Face 吹面" ;
+VAL_ 562 AC_HAVCState 3 "Invalid" 2 "ON" 1 "OFF" 0 "No Command" ;
+VAL_ 562 AC_HeatState 1 "ON" 0 "OFF" ;
+VAL_ 562 AC_LeftSetTemperature 6 "H" 5 "6" 4 "5" 3 "4" 2 "3" 1 "2" 0 "L" ;
+VAL_ 562 AC_Fan_PWM 255 "Invalid" ;
+VAL_ 562 AC_Fan_FeedBackVoltage 255 "Invalid" ;
+VAL_ 562 AC_EvaporatorTemp 255 "Invalid" ;
+VAL_ 562 AC_PTCtemp 2047 "Invalid" ;
+VAL_ 563 AC_BlowerFailure 3 "Invalid" 2 "Reserved" 1 "有故障" 0 "无故障" ;
+VAL_ 563 AC_UnderVoltage_Protection 3 "Invalid" 2 "Reserved" 1 "欠压保护" 0 "无欠压保护" ;
+VAL_ 563 AC_OverVoltage_Protection 3 "Invalid" 2 "Reserved" 1 "过压保护" 0 "无过压保护" ;
+VAL_ 563 AC_EvaporatortempFailure 3 "Invalid" 2 "短路故障" 1 "开路故障" 0 "无故障" ;
+VAL_ 563 AC_PTCtempFailure 3 "Invalid" 2 "短路故障" 1 "开路故障" 0 "无故障" ;
+VAL_ 563 AC_PTC_OverHeat 2 "二级过温故障" 1 "一级过温故障" 0 "无故障" ;
+VAL_ 563 AC_FaultStatus 1 "故障" 0 "正常" ;
+VAL_ 563 AC_AIRdistributionModeFailure 3 "Invalid" 2 "Reserved" 1 "有故障" 0 "无故障" ;
+VAL_ 563 AC_PressSwtichState 1 "断开" 0 "闭合" ;
+VAL_ 563 AC_PTCP_PowerREQ 3 "3000W" 2 "2000W" 1 "1000W" 0 "0" ;
+VAL_ 592 VCU_accmenable 1 "Enable" 0 "Disable" ;
+VAL_ 592 VCU_PTCenable 1 "Enable" 0 "Disable" ;
+VAL_ 592 VCU_CLTCRemaRangeVd 1 "无效" 0 "有效" ;
+VAL_ 592 VCU_ActualRemaRangeVd 1 "无效" 0 "有效" ;
+VAL_ 592 VCU_MidDoorAjarStatus 1 "Open" 0 "Close" ;
+VAL_ 784 CCM_ACkey 3 "Invalid" 2 "ON" 1 "OFF" 0 "No Command" ;
+VAL_ 784 CCM_FrontDefrostKey 3 "Invalid" 2 "ON" 1 "OFF" 0 "No Command" ;
+VAL_ 784 CCM_FreshReciKey 3 "Invalid 无效" 2 "Recirculation 内循环" 1 "Fresh 外循环" 0 "No Command" ;
+VAL_ 784 CCM_AC_HAVCState 3 "Invalid" 2 "ON" 1 "OFF" 0 "No Command" ;
+VAL_ 784 CCM_BlowerLevel 15 "Not set" 7 "Blower Level7" 6 "Blower Level6" 5 "Blower Level5" 4 "Blower Level4" 3 "Blower Level3" 2 "Blower Level2" 1 "Blower Level1" 0 "Off" ;
+VAL_ 784 CCM_AIRDistributionModeReq 7 "Not set" 6 "Reserved 预留" 5 "Reserved 预留" 4 "Screen 吹窗(Reserved)" 3 "Foot Screen 吹脚吹窗" 2 "Foot 吹脚" 1 "Bilevel 吹面吹脚" 0 "Face 吹面" ;
+VAL_ 784 CCM_LeftSetTemp 6 "H" 5 "6" 4 "5" 3 "4" 2 "3" 1 "2" 0 "L" ;
+VAL_ 784 CCM_HeatKey 3 "Invalid" 2 "ON" 1 "OFF" 0 "No Command" ;
+VAL_ 784 CCM_AVASSET 1 "ON" 0 "OFF" ;
+VAL_ 785 CCM_AutoUnlockReq 1 "打开" 0 "关闭" ;
+VAL_ 785 CCM_AutoLockReq 1 "打开" 0 "关闭" ;
+VAL_ 785 CCM_ParkUnLockReq 1 "打开" 0 "关闭" ;
+VAL_ 785 CCM_LeftMirrorSet 7 "预留" 6 "预留" 5 "预留" 4 "右" 3 "左" 2 "下" 1 "上" 0 "无效" ;
+VAL_ 785 CCM_RightMirrorSet 7 "预留" 6 "预留" 5 "预留" 4 "右" 3 "左" 2 "下" 1 "上" 0 "无效" ;
+VAL_ 785 CCM_RearFogLampSet 1 "打开" 0 "关闭" ;
+VAL_ 785 CCM_RemoteLock 2 "Remote unlock" 1 "Remote lock" 0 "no request" ;
+VAL_ 785 CCM_RemoteCarSearch 1 "Remote car search" 0 "no request" ;
+VAL_ 785 CCM_RemtContrLampCtrCmd 1 "ON" 0 "OFF" ;
+VAL_ 785 CCM_CentralLockSwitchReq 3 "Invalid" 2 "Central unlock" 1 "Central lock" 0 "no request" ;
+VAL_ 816 BCM_HazardLightStatus 1 "ON" 0 "OFF" ;
+VAL_ 816 BCM_TurnIndcrLe 3 "Reserve" 2 "Error" 1 "ON" 0 "OFF" ;
+VAL_ 816 BCM_TurnIndcrRi 3 "Reserve" 2 "Error" 1 "ON" 0 "OFF" ;
+VAL_ 816 BCM_LowBeamStatus 1 "ON" 0 "OFF" ;
+VAL_ 816 BCM_HighBeamStatus 1 "ON" 0 "OFF" ;
+VAL_ 816 BCM_PositionLightStatus 1 "ON" 0 "OFF" ;
+VAL_ 816 BCM_RearFogLightStatus 1 "ON" 0 "OFF" ;
+VAL_ 816 BCM_FLDoorAjarStatus 1 "Open" 0 "Close" ;
+VAL_ 816 BCM_FRDoorAjarStatus 1 "Open" 0 "Close" ;
+VAL_ 816 BCM_RRDoorAjarStatus 1 "Open" 0 "Close" ;
+VAL_ 816 BCM_PositionLightWarning 1 "报警" 0 "正常" ;
+VAL_ 816 BCM_DTCFaultStatus 1 "故障" 0 "正常" ;
+VAL_ 816 BCM_CCM_OpenDoorWarnFeed 1 "ON" 0 "OFF" ;
+VAL_ 816 BCM_PowerSts 3 "Start" 2 "ON" 1 "ACC" 0 "OFF" ;
+VAL_ 816 BCM_TrClsSt 1 "Open" 0 "Close" ;
+VAL_ 816 BCM_InteriorlightSt 1 "ON" 0 "OFF" ;
+VAL_ 816 BCM_BrakelightSt 1 "ON" 0 "OFF" ;
+VAL_ 816 BCM_ReversinglightSt 1 "ON" 0 "OFF" ;
+VAL_ 816 BCM_DrivelockSt 1 "Lock" 0 "Unlock" ;
+VAL_ 816 BCM_VehAlrmSysSt 3 "ALARM" 2 "SET" 1 "PRESET" 0 "UNSET" ;
+VAL_ 816 BCM_AutoUnlockAck 1 "打开" 0 "关闭" ;
+VAL_ 816 BCM_AutoLockAck 1 "打开" 0 "关闭" ;
+VAL_ 816 BCM_ParkUnLockAck 1 "打开" 0 "关闭" ;
+VAL_ 816 BCM_LeftMirrorSet_Ack 7 "预留" 6 "预留" 5 "预留" 4 "右" 3 "左" 2 "下" 1 "上" 0 "无效" ;
+VAL_ 816 BCM_RightMirrorSet_Ack 7 "预留" 6 "预留" 5 "预留" 4 "右" 3 "左" 2 "下" 1 "上" 0 "无效" ;
+VAL_ 816 BCM_RemoteCarSearchSt 3 "Finished" 2 "Executing" 1 "Not allowed" 0 "Invalid" ;
+VAL_ 817 BCM_RearFogLightErr 1 "故障" 0 "正常" ;
+VAL_ 817 BCM_ReversinglightErr 1 "故障" 0 "正常" ;
+VAL_ 817 BCM_BrakelightErr 1 "故障" 0 "正常" ;
+VAL_ 817 BCM_DaytimeRunningLightErr 1 "故障" 0 "正常" ;
+VAL_ 817 BCM_PositionLightErr 1 "故障" 0 "正常" ;
+VAL_ 817 BCM_TurnIndcrLeErr 1 "故障" 0 "正常" ;
+VAL_ 817 BCM_TurnIndcrRiErr 1 "故障" 0 "正常" ;
+VAL_ 817 BCM_HighBeamRlyErr 1 "故障" 0 "正常" ;
+VAL_ 817 BCM_LowBeamRlyErr 1 "故障" 0 "正常" ;
+VAL_ 817 BCM_HornRlyErr 1 "故障" 0 "正常" ;
+VAL_ 817 BCM_LVBattUnderVolt 1 "故障" 0 "正常" ;
+VAL_ 817 BCM_LVBattOverVolt 1 "故障" 0 "正常" ;
+VAL_ 817 BCM_LossComWithVCU 1 "故障" 0 "正常" ;
+VAL_ 817 BCM_LossComWithCCM 1 "故障" 0 "正常" ;
+VAL_ 817 BCM_LossComWithACU 1 "故障" 0 "正常" ;
+VAL_ 307 ACU_CrashOutpSts 1 "Crash happen" 0 "no crash" ;
+VAL_ 307 ACU_AirbWarnLampSt 1 "Airbag warning Lamp on" 0 "Airbag warning Lamp off" ;
+VAL_ 307 ACU_SystemSts 3 "Fault" 2 "Running" 1 "Standby" 0 "Initialize" ;
+VAL_ 307 ACU_GsensorFault 1 "故障" 0 "正常" ;
+VAL_ 357 PDC1_Buzzer_Alarm_Pattern 5 "Reserved   预留" 4 "Buzzer ON at 1Hz     1Hz报警" 3 "Buzzer ON at 2Hz    2Hz报警" 2 "Buzzer ON at 4Hz    4Hz报警" 1 "Buzzer ON    长鸣报警" 0 "Buzzer OFF  关闭报警" ;
+VAL_ 357 PDC1_MODE 7 "Invalid(Reserved) 预留" 6 "Invalid(Reserved) 预留" 5 "Invalid(Reserved) 预留" 4 "Invalid(Reserved) 预留" 3 "System Failure   系统故障" 2 "System Active   系统开启" 1 "Standby  系统待机" 0 "Off   系统关闭" ;
+VAL_ 357 PDC1_ButtonPress 1 "PDC button pressed  预留" 0 "PDC button no press  预留" ;
+VAL_ 357 PDC1_DISTANCE_RL 7 "Range 7  （120~150cm】                                    0xF:Error   【故障】" 6 "Range 6 （100~120cm】" 5 "Range 5 （90~100cm】" 4 "Range 4  （60~90cm】" 3 "Range 3   （50~60cm】" 2 "Range 2   （35~50cm】" 1 "Range 1    （0~35cm】" 0 "No Distance  【未检测到障碍物】" ;
+VAL_ 357 PDC1_DISTANCE_RM 15 "Error   【故障】" 7 "Range 7  （120~150cm】" 6 "Range 6 （100~120cm】" 5 "Range 5 （90~100cm】" 4 "Range 4  （60~90cm】" 3 "Range 3   （50~60cm】" 2 "Range 2   （35~50cm】" 1 "Range 1    （0~35cm】" 0 "No Distance  【未检测到障碍物】" ;
+VAL_ 357 PDC1_DISTANCE_RR 7 "Range 7  （120~150cm】                                  0xF:Error   【故障】" 6 "Range 6 （100~120cm】" 5 "Range 5 （90~100cm】" 4 "Range 4  （60~90cm】" 3 "Range 3   （50~60cm】" 2 "Range 2   （35~50cm】" 1 "Range 1    （0~35cm】" 0 "No Distance  【未检测到障碍物】" ;
+VAL_ 848 VCU_ActualGear 3 "R" 2 "D" 1 "N" 0 "初始值" ;
+VAL_ 848 VCU_ShiftPosition 4 "错误值" 3 "R" 2 "D" 1 "N" 0 "Home" ;
+VAL_ 848 VCU_ShifFault 1 "故障" 0 "正常" ;
+VAL_ 848 VCU_SwitchGearWarn 4 "充电枪连接，不允许换挡" 3 "车辆未处于行驶状态，不允许换挡" 2 "请踩刹车换挡" 1 "当前车速不允许换挡" 0 "初始值" ;
+VAL_ 848 VCU_ParkState 2 "错误值" 1 "驻车状态" 0 "未驻车状态" ;
+VAL_ 848 VCU_ParkFault 1 "故障" 0 "正常" ;
+VAL_ 848 VCU_BPStatus 2 "错误值" 1 "ON状态" 0 "OFF状态" ;
+VAL_ 848 VCU_APStatus 101 "错误值" 100 "100%" 1 "1%" 0 "0%" ;
+VAL_ 848 VCU_DelayMonMode 1 "有效" 0 "无效" ;
+VAL_ 848 VCU_SinglePedSts 1 "ON" 0 "OFF" ;
+VAL_ 848 VCU_CreepSts 1 "ON" 0 "OFF" ;
+VAL_ 848 VCU_LockVehWarn 1 "提示“车已锁， 请联系客服”！" 0 "无提示" ;
+VAL_ 848 VCU_BrkLampCtrCmd 1 "ON" 0 "OFF" ;
+VAL_ 848 VCU_APFault 1 "故障" 0 "正常" ;
+VAL_ 848 VCU_BPFault 1 "故障" 0 "正常" ;
+VAL_ 848 VCU_BrkPdlPos 255 "错误值" 250 "100%" 0 "0%" ;
+VAL_ 849 VCU_PtRdy 1 "TRUE" 0 "FALSE" ;
+VAL_ 849 VCU_ChrgCnctrSts 4 "Error (AC and DC gun connected）" 3 "DC gun connected" 2 "AC gun connected" 1 "AC gun half connected" 0 "No connector" ;
+VAL_ 849 VCU_ChrgSts 5 "charging error" 4 "charging completed" 3 "DC charging" 2 "AC charging" 1 "not charging/discharging" 0 "Init" ;
+VAL_ 849 VCU_ChrgSocTarSp 255 "SNA/Fault" 254 "Init" ;
+VAL_ 849 VCU_SmartDCReq 1 "Request" 0 "No Request" ;
+VAL_ 849 VCU_Braking_Remind 1 "有提醒" 0 "无提醒" ;
+VAL_ 849 VCU_DcChrgRlyAuxilCntacSts 1 "闭合" 0 "断开" ;
+VAL_ 849 VCU_AVERAGE_ENERGY_CONSUM_VD 1 "无效" 0 "有效" ;
+VAL_ 849 VCU_DcChrgRlySts 3 "无法闭合" 2 "粘连" 1 "闭合" 0 "断开" ;
+VAL_ 849 VCU_DisChrgSts 2 "V2V discharging error" 1 "V2V discharging" 0 "Init" ;
+VAL_ 849 VCU_INSTANT_ENERGY_CONSUM_VD 1 "无效" 0 "有效" ;
+VAL_ 849 VCU_ChragingModeSp 3 "Reserved" 2 "预约充电开启" 1 "预约充电关闭（立即充电）" 0 "No Request" ;
+VAL_ 533 VCU_CompPosRelSta 4 "无法闭合" 3 "粘连" 2 "断开" 1 "闭合" 0 "初始化" ;
+VAL_ 533 VCU_CompNegRelSta 4 "无法闭合" 3 "粘连" 2 "断开" 1 "闭合" 0 "初始化" ;
+VAL_ 533 VCU_AC_HVSysERR 1 "故障" 0 "正常" ;
+VAL_ 533 VCU_LVElecSysErr 1 "故障" 0 "正常" ;
+VAL_ 533 VCU_CoolingFailWarn 1 "故障" 0 "正常" ;
+VAL_ 533 VCU_IPUErr 1 "故障" 0 "正常" ;
+VAL_ 533 VCU_PTC1RelSta 4 "无法闭合" 3 "粘连" 2 "断开" 1 "闭合" 0 "初始化" ;
+VAL_ 533 VCU_PTC2RelSta 4 "无法闭合" 3 "粘连" 2 "断开" 1 "闭合" 0 "初始化" ;
+VAL_ 533 VCU_AcChrgAwake_PinSts 1 "有效" 0 "无效" ;
+VAL_ 533 VCU_DcChrgAwake_PinSts 1 "有效" 0 "无效" ;
+VAL_ 533 VCU_MainRelay_PinSts 1 "有效" 0 "无效" ;
+VAL_ 533 VCU_AwakeMcu_PinSts 1 "有效" 0 "无效" ;
+VAL_ 533 VCU_AwakeBms_PinSts 1 "有效" 0 "无效" ;
+VAL_ 533 VCU_AwakeObc_PinSts 1 "有效" 0 "无效" ;
+VAL_ 533 VCU_WaterPumpRelay_PinSts 1 "有效" 0 "无效" ;
+VAL_ 533 VCU_FanRelay_PinSts 1 "有效" 0 "无效" ;
+VAL_ 850 VCU_EASInsSta 1 "故障" 0 "正常" ;
+VAL_ 850 VCU_CANTimeout_Fault 1 "故障" 0 "正常" ;
+VAL_ 850 VCU_LowSocWarn 2 "低电量二级提示" 1 "低电量一级提示" 0 "正常" ;
+VAL_ 850 VCU_DriveMode 3 "ECO" 2 "Normal" 1 "SPORT" 0 "初始值" ;
+VAL_ 850 VCU_VehUnableDriWarn 1 "提示" 0 "无提示" ;
+VAL_ 850 VCU_BrakSysWarn 1 "提示" 0 "无提示" ;
+VAL_ 850 VCU_12VChargingFailWarn 1 "提示" 0 "无提示" ;
+VAL_ 850 VCU_ACChargingFailWarn 1 "提示" 0 "无提示" ;
+VAL_ 850 VCU_DCChargingFailWarn 1 "提示" 0 "无提示" ;
+VAL_ 850 VCU_DCDischargingFailWarn 1 "提示" 0 "无提示" ;
+VAL_ 850 VCU_FAULTLEVEL 3 "三级故障（禁止输出）" 2 "二级故障（限制输出）" 1 "一级故障（报警）" 0 "无故障" ;
+VAL_ 850 VCU_MotWaterPumpStatus 15 "保留" 14 "保留" 13 "保留" 12 "保留" 11 "保留" 10 "PWM信号线与GND(-)短接故障" 9 "PWM信号线输入占空比小于20%-正常停止" 8 "半堵转" 7 "过温故障" 6 "过流故障；" 5 "过压/欠压故障；" 4 "堵转故障；" 3 "空转故障；" 2 "PWM信号线悬空或与VBAT(+)短接故障；" 1 "PWM信号线输入占空比大于80%-正常全速；" 0 "正常运行；" ;
+VAL_ 850 VCU_VacumPumpFault 1 "故障" 0 "正常" ;
+VAL_ 850 VCU_BrkLiquidLevel_Low 1 "故障" 0 "正常" ;
+VAL_ 850 VCU_HVBattErr 1 "故障" 0 "正常" ;
+VAL_ 850 VCU_MCUErr 1 "故障" 0 "正常" ;
+VAL_ 850 VCU_DrivePwrLim 1 "limit" 0 "no limit" ;
+VAL_ 850 VCU_FaultTreatLevel 15 "预留" 14 "预留" 13 "预留" 12 "预留" 11 "预留" 10 "预留" 9 "紧急下高压故障" 8 "停车下高压故障" 7 "立即零扭矩故障" 6 "可控零扭矩故障" 5 "主动限速故障3" 4 "主动限速故障2" 3 "主动限速故障1" 2 "被动限功率故障" 1 "轻微故障" 0 "无故障" ;
+VAL_ 850 VCU_ChargingConditions 1 "未判断充电条件" 0 "已判断充电条件" ;
+VAL_ 850 VCU_SpeedLimitLevel 3 "三级限速" 2 "二级限速" 1 "一级限速" 0 "无限速" ;
+VAL_ 850 VCU_Version 1 "锁车版本" 0 "非锁车版本" ;
+VAL_ 850 VCU_OperatLicence 1 "禁止运营模式" 0 "允许运营模式" ;
+VAL_ 1641 BCM_Work_Req 2 "无工作需求" 1 "有工作需求" 0 "初始化" ;
+VAL_ 1643 STR_Work_Req 2 "无工作需求" 1 "有工作需求" 0 "初始化" ;
+VAL_ 1643 CCM_NM_bit 2 "睡眠指令" 1 "唤醒指令" 0 "初始化" ;
+VAL_ 1041 AVAS_State 1 "ON" 0 "OFF" ;
+VAL_ 858 BCM_CCM_ResetSt 1 "ON" 0 "OFF" ;
+VAL_ 851 OTA_Model 1 "OTA模式" 0 "非OTA模式" ;
+VAL_ 851 CCM_BCM_OpenDoorWarnSet 1 "ON" 0 "OFF" ;
+VAL_ 852 CCM_RemtCtrlFlag 2 "ON（VCU判断上高压、AC运行）" 1 "OFF（VCU判断下高压、AC关闭）" 0 "no request" ;
+VAL_ 852 CCM_TPMSLearningValid 1 "Request to learn" 0 "No request to learn" ;
+VAL_ 818 TPMS_TransducerLocation 3 "Rear-Left Transucer (左后)" 2 "Rear-Right Transucer (右后)" 1 "Front-Right Transucer (右前)" 0 "Front-Left Transucer (左前)" ;
+VAL_ 818 TPMS_receiverstate 4 "learn fault (学习失败)" 3 "learn finish (学习完成)" 2 "learning (学习中)" 1 "fault (故障)" 0 "normal (正常)" ;
+VAL_ 818 TPMS_tyrestate_FL 8 "Sensor battery low voltage (传感器电量低)" 7 "Hight temperature (温度高)" 6 "Hight pressure (压力高)" 5 "Low pressure (压力低)" 4 "Rapid air leakage (快速漏气)" 3 "Sensor fault (传感器故障)" 2 "Sensor lost (传感器丢失)" 1 "Sensor not learning (传感器未学习)" 0 "normal (正常)" ;
+VAL_ 818 TPMS_tyrestate_FR 8 "Sensor battery low voltage (传感器电量低)" 7 "Hight temperature (温度高)" 6 "Hight pressure (压力高)" 5 "Low pressure (压力低)" 4 "Rapid air leakage (快速漏气)" 3 "Sensor fault (传感器故障)" 2 "Sensor lost (传感器丢失)" 1 "Sensor not learning (传感器未学习)" 0 "normal (正常)" ;
+VAL_ 818 TPMS_tyrestate_RR 8 "Sensor battery low voltage (传感器电量低)" 7 "Hight temperature (温度高)" 6 "Hight pressure (压力高)" 5 "Low pressure (压力低)" 4 "Rapid air leakage (快速漏气)" 3 "Sensor fault (传感器故障)" 2 "Sensor lost (传感器丢失)" 1 "Sensor not learning (传感器未学习)" 0 "normal (正常)" ;
+VAL_ 818 TPMS_tyrestate_RL 8 "Sensor battery low voltage (传感器电量低)" 7 "Hight temperature (温度高)" 6 "Hight pressure (压力高)" 5 "Low pressure (压力低)" 4 "Rapid air leakage (快速漏气)" 3 "Sensor fault (传感器故障)" 2 "Sensor lost (传感器丢失)" 1 "Sensor not learning (传感器未学习)" 0 "normal (正常)" ;
