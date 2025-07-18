@@ -101,14 +101,11 @@ Find Target Image
     [Arguments]    ${imgname}    ${tolerance}=0.97    # 目标图片名称和查找容忍度
     ${srcimage}    Take Screenshot    ${ScreenshotPath}
     ${tarimage}    Catenate    SEPARATOR=    ${TarImagePath}    ${imgname}
-    ${res}=    Match Image    ${srcimage}    ${tarimage}    ${tolerance}
-    IF    not ${res}
-        Log Image As Base64 With Style    ${srcimage}
-        Log Image As Base64 As Origine Size    ${tarimage}
-    END
-    RETURN    ${res}
-
-
+    Log Image As Base64 With Style    ${srcimage}
+    Log Image As Base64 As Origine Size    ${tarimage}
+    # Log    <img src=${srcimage} heigth=80% width=80%>    HTML
+    # Log    <img src=${tarimage}>    HTML
+    Run Keyword And Return    Match Image    ${srcimage}    ${tarimage}    ${tolerance}
 
 Find Target Image Via Camera
     [Arguments]    ${imgname}    ${tolerance}=0.88    # 
@@ -117,8 +114,6 @@ Find Target Image Via Camera
     Log    <img src=${srcimage} heigth=80% width=80%>    HTML
     Log    <img src=${tarimage}>    HTML
     Run Keyword And Return    Is image_contained     ${srcimage}    ${tarimage}    ${tolerance}
-
-
 Get Target Image And Compare
     [Arguments]    ${locator}    ${imgname}    ${tolerance}=0.97    # 目标图片名称和查找容忍度
     ${srcimage}    Get Image By Id    ${locator}    ${ScreenshotPath}
@@ -141,11 +136,6 @@ Connect ADB By WIFI
 
 Start Capture Logs
     Start Logcat    ${CaseLogsPath}    ${TEST_NAME}     timestamp=${True}
-
-Start Capture Serial Logs
-    connect_serial
-    ${Serial_File}    Catenate    SEPARATOR=    ${SerialLogsPath}    ${TEST_NAME}
-    start_continuous_serial_read    ${Serial_File}    timestamp=${True}
 
     
 Start Capture Logs AND APPEND
@@ -194,7 +184,5 @@ Library           ../libraries/ImageCompare.py
 Library           ../libraries/LogCat.py
 Library           ../libraries/UiAutomatorLib.py
 Library           ../libraries/Common.py
-Library           ../libraries/SerialMonitor.py
 Library           ../libraries/CapCompImg.py
-Resource    CanCommunication.robot
 Library          OperatingSystem

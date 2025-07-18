@@ -26,21 +26,26 @@ class SerialMonitor:
         self.stop_event = threading.Event()    # 控制整个程序退出
         self.log_queue = Queue()               # 线程安全的日志队列
         self.match_event = threading.Event()   # 目标字符串匹配事件
-        self.timeout = 25
+        self.timeout = 35
         self.start_time = None
+        self.port= None
+        self.baudrate= 9600
+        self.ser = None
 
-    def connect_serial(self):
-        self.port = SERIAL_PORT if SERIAL_PORT != 'auto' else self.find_serial_port()
+    def connect_serial(self,port,baudrate=9600):
+        # self.port = SERIAL_PORT if SERIAL_PORT != 'auto' else self.find_serial_port()
+        self.port= f'COM{port}'
+        self.baudrate= baudrate
         # 初始化串口（关键参数）
         self.ser = serial.Serial(
             port=self.port,
-            baudrate=BAUD_RATE,
+            baudrate=self.baudrate,
             timeout=TIMEOUT,          # 非阻塞读取
             bytesize=serial.EIGHTBITS,
             parity=serial.PARITY_NONE,
             stopbits=serial.STOPBITS_ONE
         )
-        print(f"已连接 {self.ser.name}，波特率 {BAUD_RATE}") 
+        print(f"已连接 {self.ser.name}，波特率 {baudrate}") 
         
     def find_serial_port(self):
         """自动检测串口设备（适用于Linux/Windows）"""
@@ -54,7 +59,7 @@ class SerialMonitor:
         # 初始化日志文件（立即写入头信息）
         with open(self.log_file, 'w+',encoding='utf-8') as log_f:
             log_f.write(f"\n=== Serial Monitor Started at {datetime.now()} ===\n")
-            log_f.write(f"Port: {self.port} @ {BAUD_RATE} baud'\n")
+            log_f.write(f"Port: {self.port} @ {self.baudrate} baud'\n")
             while not self.stop_event.is_set():
                 try:
                     # 从队列获取日志数据（阻塞式等待）
@@ -80,9 +85,9 @@ class SerialMonitor:
                         # Process complete lines
                         while '\n' in buffer:
                             line, buffer = buffer.split('\n', 1)
-                            
+                            time_stamp = f'<{datetime.now()}> '
                             # Always log the data
-                            self.log_queue.put(line + '\n')
+                            self.log_queue.put(time_stamp + line.lstrip('\r') + '\n')
                             
                             # Check for target string if monitoring
                             if self.start_monitor.is_set():
@@ -179,31 +184,63 @@ class SerialMonitor:
         return result
     def stop_continuous_serial_read(self):
         self.stop()
+    
+    #打开第1路USB开关并反馈：A0 01 03 A4，继电器会吸合，并反馈状态A0 01 01 A2
+    #关闭第1路USB开关并反馈：A0 01 02 A3，继电器会释放，并反馈状态A0 01 00 A1
 
+    def switch_kl15_on(self):
+        d=bytes.fromhex('A0 01 03 A4')
+        try:
+            self.ser.write(d)
+            relay_raw_data= b'' 
+            if self.ser.in_waiting > 0:
+                relay_raw_data = self.ser.read(self.ser.in_waiting)
+            if relay_raw_data == bytes.fromhex('A0 01 01 A2'):
+                print("relay 01 switched on")
+            time.sleep(1)
+        except Exception as e:
+            print(e)
+
+    def switch_kl15_off(self):
+        d = bytes.fromhex('A0 01 02 A3')
+        try:
+            self.ser.write(d)
+            relay_raw_data= b'' 
+            if self.ser.in_waiting > 0:
+                relay_raw_data = self.ser.read(self.ser.in_waiting)
+            if relay_raw_data == bytes.fromhex('A0 01 00 A1'):
+                print("relay 01 switched off")
+            time.sleep(1)
+        except Exception as e:
+            print(e)
+
+    def close_relay_connection(self):
+        self.ser.close()
+        print (f'Serial {self.ser.name} is closed!')
 # 使用示例
 if __name__ == "__main__":
-    monitor = SerialMonitor(
-        port='COM3',
-        baudrate=115200,
-        target_str="ERROR",  # 设为None则只记录不监测
-        log_file="serial.log"
-    )
-    
-    try:
-        monitor.start()  # 立即开始记录日志
+    monitor = SerialMonitor()
+    monitor.connect_serial(7)
+    # while (1):
+    monitor.switch_kl15_on()
+    time.sleep(3)
+    monitor.switch_kl15_off()
+    time.sleep(3)
+    # try:
+    #     monitor.start()  # 立即开始记录日志
         
-        # 非阻塞式运行示例
-        while True:
-            cmd = input("\n输入命令 [start/stop/exit]: ").lower()
-            if cmd == 'start':
-                monitor.trigger_monitor()
-            elif cmd == 'stop':
-                monitor.start_monitor.clear()
-                print("已停止监测目标（日志记录继续）")
-            elif cmd == 'exit':
-                break
+    #     # 非阻塞式运行示例
+    #     while True:
+    #         cmd = input("\n输入命令 [start/stop/exit]: ").lower()
+    #         if cmd == 'start':
+    #             monitor.trigger_monitor()
+    #         elif cmd == 'stop':
+    #             monitor.start_monitor.clear()
+    #             print("已停止监测目标（日志记录继续）")
+    #         elif cmd == 'exit':
+    #             break
                 
-    except KeyboardInterrupt:
-        print("\n用户中断操作")
-    finally:
-        monitor.stop()
+    # except KeyboardInterrupt:
+    #     print("\n用户中断操作")
+    # finally:
+    #     monitor.stop()
