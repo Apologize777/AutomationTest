@@ -54,6 +54,18 @@ Stop All Signals And Stop Logcat
     Stop Tsmaster Cyclic Can Message
     stop logcat
 
+Stop All Signals And Stop Logcat And Close Serial
+    Stop Tsmaster Cyclic Can Message
+    stop logcat
+    SOCSerial.stop_continuous_serial_read
+
+    
+Stop All Signals And Stop Logcat And Close Serial Webcamera
+    Stop Tsmaster Cyclic Can Message
+    Stop Logcat
+    SOCSerial.Stop Continuous Serial Read
+    RelaySerial.Close Relay Connection
+    Close Webcamera
 Open AC Main View
     ${res}=    Get Element Text    ${Txt_GearPosResId}
     # ${gearposition}    Set Variable    R
@@ -105,10 +117,36 @@ Clear ACC System Fault
     Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
     Sleep    1s
     
+Start Capture SOC Serial Logs
+    SOCSerial.connect_serial    ${SOCSerialPort}    ${SOCSerialBoundrate}
+    ${Serial_File}    Catenate    SEPARATOR=    ${SerialLogsPath}    ${TEST_NAME}_SOC
+    SOCSerial.start_continuous_serial_read    ${Serial_File}    timestamp=${True}
+    Log    SOC Serial Connected
+Start Capture MCU Serial Logs
+    MCUSerial.connect_serial    ${MCUSerialPort}    ${MCUSerialBoundrate}
+    ${Serial_File}    Catenate    SEPARATOR=    ${SerialLogsPath}    ${TEST_NAME}_MCU
+    MCUSerial.start_continuous_serial_read    ${Serial_File}    timestamp=${True}
+    Log    MCU Serial Connected
+
+Start Capture Serial Logs
+    Start Capture MCU Serial Logs
+    Start Capture SOC Serial Logs
+
+Connect Relay
+    RelaySerial.Connect Serial    ${RelaySerialPort}
+    Log    Relay Serial Connected
+Switch KL15 On
+    RelaySerial.switch_kl15_on   
+Switch KL15 Off
+    RelaySerial.switch_kl15_off     
 *** Settings ***
 Library           ../libraries/TSMasterController.py
 Library           ../libraries/DbcParser.py
 Library           ../libraries/UiAutomatorLib.py
 Library           ../libraries/LogCat.py
+Library    ../libraries/CapCompImg.py
+Library           ../libraries/SerialMonitor.py    WITH NAME    SOCSerial
+Library           ../libraries/SerialMonitor.py    WITH NAME    MCUSerial
+Library           ../libraries/SerialMonitor.py    WITH NAME    RelaySerial
 Variables         ../variables/common.py
 Variables         ../variables/element_locators.py

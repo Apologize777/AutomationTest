@@ -358,3 +358,8 @@ Img_VCU_CruiseCtrlStaGreen_104 = "VCU_CruiseCtrlStaGreen_104.png"
 Img_FM_Cover = "FM_Cover.png"
 Img_Tuner_App_Icon = "Tuner_App_Icon.png"
 Img_FM_Btn_Playing = "FM_Btn_Playing.png"
+
+
+#RVC
+Img_ME11_RVC = "ME11_RVC.png"
+Img_ME11_GearN = "ME11_GearN.png"

@@ -1,0 +1,190 @@
+import time
+import cv2
+import numpy as np
+import os
+class CapCompImg:
+    ROBOT_LIBRARY_SCOPE = 'GLOBAL'  # RF中导入Lib时使用
+
+    def __init__(self):
+        self.img = None
+        self.cap = None
+    
+    def open_webcamera(self,cam_id=0):
+        
+        try:
+            for i in range(3):
+                # 打开摄像头,默认id=1
+                self.cap = cv2.VideoCapture(cam_id)
+                if self.cap.isOpened():
+                    print(f"尝试第{i+1}次打开摄像头成功")
+                    self.set_camera_properties()
+                    time.sleep(1)
+                    break
+                else:
+                    print(f"尝试第{i+1}次打开摄像头失败")
+                    continue
+        except Exception as e:
+            print(e)
+
+    
+    def close_webcamera(self):
+        '''
+        close webcamera, only one instance 
+        param: None
+        '''
+        try:
+            if self.cap:
+                self.cap.release()
+        except:
+            print(f"关闭摄像头失败，请检查！")
+
+
+    # 1. 拍照并保存图片 A
+    def capture_image(self, output_path):
+        now = time.strftime("%m%d%H%M%S", time.localtime(time.time()))
+        file_name = f"screenshot_{now}.png"
+        screenshot_local_path = os.path.join(output_path,file_name)
+        # 检测摄像头状态
+        if not self.cap:
+            print ("摄像头未开启，请检查！")
+            return
+        # cap = cv2.VideoCapture(1)
+        # if not secap.isOpened():
+        #     raise Exception("无法打开摄像头")
+        '''
+        10	cv2.CAP_PROP_BRIGHTNESS	亮度	0-100
+        11	cv2.CAP_PROP_CONTRAST	对比度	0-100
+        12	cv2.CAP_PROP_SATURATION	饱和度	0-100
+        13	cv2.CAP_PROP_HUE	色调	0-100
+        14	cv2.CAP_PROP_GAIN	增益	
+        15	cv2.CAP_PROP_EXPOSURE	曝光	
+        16	cv2.CAP_PROP_CONVERT_RGB	布尔值，指示图像是否应转换为RGB	
+        17	cv2.CAP_PROP_WHITE_BALANCE	白平衡	
+        18	cv2.CAP_PROP_RECTIFICATION	立体摄像机的校正标志
+        '''
+        # self.set_camera_properties(cap)
+        # time.sleep(1)
+        # 拍照
+        ret, frame = self.cap.read()
+        if not ret:
+            raise Exception("无法捕获图像")
+
+        # 保存图片 A
+        cv2.imwrite(screenshot_local_path, frame)
+        print(f"截图已保存为: {screenshot_local_path}")
+
+        # 释放摄像头
+        # cap.release()
+        time.sleep(0.5)
+        return screenshot_local_path
+
+    # 2. 判断图片 B 是否包含在图片 A 中
+    def is_image_contained(self, image_a_path, image_b_path, threshold=0.8):
+        # 读取图片 A 和图片 B
+        print(f"{image_a_path},{image_b_path}")
+        image_a = cv2.imread(image_a_path, cv2.IMREAD_COLOR)
+        image_b = cv2.imread(image_b_path, cv2.IMREAD_COLOR)
+
+        if image_a is None or image_b is None:
+            raise Exception("无法读取图片")
+
+        # 使用模板匹配算法
+        result = cv2.matchTemplate(image_a, image_b, cv2.TM_CCOEFF_NORMED)
+        min_val, max_val, min_loc, max_loc = cv2.minMaxLoc(result)
+
+        # 判断匹配度是否超过阈值
+        if max_val >= threshold:
+            print(f"图片 B 包含在图片 A 中，匹配度为: {max_val:.2f}")
+            return True
+        else:
+            print(f"图片 B 不包含在图片 A 中，匹配度为: {max_val:.2f}")
+            return False
+
+    
+    def set_camera_properties(self):
+                
+        set_properties = [
+            ("CAP_PROP_FRAME_WIDTH", cv2.CAP_PROP_FRAME_WIDTH,1280),
+            ("CAP_PROP_FRAME_HEIGHT", cv2.CAP_PROP_FRAME_HEIGHT,720),
+            ("CAP_PROP_BRIGHTNESS", cv2.CAP_PROP_BRIGHTNESS,88),
+            ("CAP_PROP_CONTRAST", cv2.CAP_PROP_CONTRAST,32),
+            ("CAP_PROP_EXPOSURE", cv2.CAP_PROP_EXPOSURE,-4),
+            ("CAP_PROP_GAIN", cv2.CAP_PROP_GAIN,128),
+            # # ("CAP_PROP_WHITE_BALANCE", cv2.CAP_PROP_WHITE_BALANCE),
+            ("CAP_PROP_AUTO_EXPOSURE", cv2.CAP_PROP_AUTO_EXPOSURE,0),
+            # ("CAP_PROP_AUTOFOCUS", cv2.CAP_PROP_AUTOFOCUS),
+            # ("CAP_PROP_AUTO_WB", cv2.CAP_PROP_AUTO_WB),
+            # ("CAP_PROP_TEMPERATURE", cv2.CAP_PROP_TEMPERATURE,6800),
+        ]
+
+        for name, prop,target_value in set_properties:
+            value = self.cap.get(prop)
+            print(f"before: {name}: {value}")
+            # if not cap.set(cv2.CAP_PROP_FRAME_WIDTH, 1920):
+            #     print("⚠️ 设置宽度失败，摄像头可能不支持该分辨率！")
+            if not self.cap.set(prop,target_value):
+                print(f"⚠️ 设置{name}:{target_value} 失败！")
+            value = self.cap.get(prop)
+            print(f"after set: {name}: {value}")
+    
+    def get_camera_properties(self):
+        properties = [
+            ("CAP_PROP_POS_MSEC", cv2.CAP_PROP_POS_MSEC),
+            ("CAP_PROP_POS_FRAMES", cv2.CAP_PROP_POS_FRAMES),
+            ("CAP_PROP_POS_AVI_RATIO", cv2.CAP_PROP_POS_AVI_RATIO),
+            ("CAP_PROP_FRAME_WIDTH", cv2.CAP_PROP_FRAME_WIDTH),
+            ("CAP_PROP_FRAME_HEIGHT", cv2.CAP_PROP_FRAME_HEIGHT),
+            ("CAP_PROP_FPS", cv2.CAP_PROP_FPS),
+            ("CAP_PROP_FOURCC", cv2.CAP_PROP_FOURCC),
+            ("CAP_PROP_FRAME_COUNT", cv2.CAP_PROP_FRAME_COUNT),
+            ("CAP_PROP_FORMAT", cv2.CAP_PROP_FORMAT),
+            ("CAP_PROP_MODE", cv2.CAP_PROP_MODE),
+            ("CAP_PROP_BRIGHTNESS", cv2.CAP_PROP_BRIGHTNESS),
+            ("CAP_PROP_CONTRAST", cv2.CAP_PROP_CONTRAST),
+            ("CAP_PROP_SATURATION", cv2.CAP_PROP_SATURATION),
+            ("CAP_PROP_HUE", cv2.CAP_PROP_HUE),
+            ("CAP_PROP_GAIN", cv2.CAP_PROP_GAIN),
+            ("CAP_PROP_EXPOSURE", cv2.CAP_PROP_EXPOSURE),
+            ("CAP_PROP_CONVERT_RGB", cv2.CAP_PROP_CONVERT_RGB),
+            # ("CAP_PROP_WHITE_BALANCE", cv2.CAP_PROP_WHITE_BALANCE),
+            ("CAP_PROP_RECTIFICATION", cv2.CAP_PROP_RECTIFICATION),
+            ("CAP_PROP_AUTO_EXPOSURE", cv2.CAP_PROP_AUTO_EXPOSURE),
+            ("CAP_PROP_AUTOFOCUS", cv2.CAP_PROP_AUTOFOCUS),
+            ("CAP_PROP_AUTO_WB", cv2.CAP_PROP_AUTO_WB),
+            ("CAP_PROP_TEMPERATURE", cv2.CAP_PROP_TEMPERATURE),
+        ]
+        
+
+        for name, prop in properties:
+            value = self.cap.get(prop)
+            print(f"before: {name}: {value}")
+            # if not cap.set(cv2.CAP_PROP_FRAME_WIDTH, 1920):
+            #     print("⚠️ 设置宽度失败，摄像头可能不支持该分辨率！")
+            # if not self.cap.set(prop,target_value):
+            #     print(f"⚠️ 设置{name}:{target_value} 失败！")
+            # value = self.cap.get(prop)
+            # print(f"after set: {name}: {value}")
+            
+
+if __name__ == "__main__":
+    from pathlib import Path
+    import os 
+    A = CapCompImg()
+    A.open_webcamera(0)
+    A.get_camera_properties()
+
+    # '''文件保存路径'''
+    # root_dir = Path(os.path.dirname(__file__)).parent
+    # # 拍照并保存图片 A
+    # image_a_path = os.path.join(root_dir, 'screencaputre/') 
+    # image_a= A.capture_image(image_a_path)
+
+    # # 图片 B 路径
+    # image_b_path = os.path.join(root_dir, 'targetimages', 'DSTRearCameraPart.png') 
+
+    # # 判断图片 B 是否包含在图片 A 中
+    # is_contained = A.is_image_contained(image_a, image_b_path)
+    # if is_contained:
+    #     print("图片 B 包含在图片 A 中！")
+    # else:
+    #     print("图片 B 不包含在图片 A 中。")

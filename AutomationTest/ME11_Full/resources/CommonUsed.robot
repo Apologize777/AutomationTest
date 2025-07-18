@@ -111,6 +111,13 @@ Find Target Image
     # Log    <img src=${tarimage}>    HTML
     Run Keyword And Return    Match Image    ${srcimage}    ${tarimage}    ${tolerance}
 
+Find Target Image Via Camera
+    [Arguments]    ${imgname}    ${tolerance}=0.88    # 
+    ${srcimage}    Capture Image    ${ScreenshotPath}
+    ${tarimage}    Catenate    SEPARATOR=    ${TarImagePath}    ${imgname}
+    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
+    Log    <img src=${tarimage}>    HTML
+    Run Keyword And Return    Is image_contained     ${srcimage}    ${tarimage}    ${tolerance}
 Get Target Image And Compare
     [Arguments]    ${locator}    ${imgname}    ${tolerance}=0.9    # 目标图片名称和查找容忍度
     ${srcimage}    Get Image By Id    ${locator}    ${ScreenshotPath}
@@ -127,9 +134,13 @@ WAIT FOR ELEMENT APPER
     ELSE
         RETURN    ${False}
     END
+Connect ADB By WIFI
+    Log    尝试通过wifi连接ADB
+    Connect ADB     ${IpAddressPort}
 
 Start Capture Logs
-    Start Logcat    ${CaseLogsPath}    ${TEST_NAME} 
+    Start Logcat    ${CaseLogsPath}    ${TEST_NAME}     timestamp=${True}
+
     
 Start Capture Logs AND APPEND
     Start Logcat    ${CaseLogsPath}    ${TEST_NAME}       a
@@ -177,4 +188,5 @@ Library           ../libraries/ImageCompare.py
 Library           ../libraries/LogCat.py
 Library           ../libraries/UiAutomatorLib.py
 Library           ../libraries/Common.py
+Library           ../libraries/CapCompImg.py
 Library          OperatingSystem
