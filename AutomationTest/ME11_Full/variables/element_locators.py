@@ -1,7 +1,7 @@
 '''元素的resourceId'''
 # 按钮
 Btn_HomeResId = "com.android.systemui:id/btn_home"
-Btn_AppResId = "com.android.systemui:id/btn_list"
+Btn_AppResId = "com.android.systemui:id/btn_app_list"
 Btn_CarCtlResId = "com.android.systemui:id/btn_car_control"
 Btn_CloseResId = "com.android.car.carlauncher:id/iv_close"
 Btn_ExitResId = "com.ub.settings:id/iv_exit"
@@ -285,6 +285,7 @@ Txt_VolumeSettings = "声音"
 
 Txt_NetConnection = "网络连接"
 Txt_Bluetooth = "蓝牙"
+Txt_BluetoothEN = "Bluetooth"
 Txt_SysSettingsSys = "系统"
 Txt_AppListMusic = "音乐"
 Txt_AppListHiCar = "HUAWEI HiCar"

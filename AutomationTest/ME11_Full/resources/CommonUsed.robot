@@ -9,10 +9,10 @@ Open BT Settings
     Click Element    ${Btn_AppResId}
     Sleep    0.5s
     Log    点击系统设置（文本点击无效，使用坐标）
-    Click Coordinate    950    357
+    Click Coordinate    755    357
     Sleep    1s
-    Wait For Element    ${Txt_Bluetooth}    timeout=3
-    Click Element    ${Txt_Bluetooth}
+    Wait For Element    ${Txt_BluetoothEN}    timeout=3
+    Click Element    ${Txt_BluetoothEN}
     Sleep    0.5s
     Log     swipe down to ensure BT switch button appear
     Swipe Coordinates    1251    199    1251    500

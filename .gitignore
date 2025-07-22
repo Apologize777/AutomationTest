@@ -5,3 +5,10 @@ AutomationTest/ME11_Full/tools/adb
 AutomationTest/ME11_Full/logs
 AutomationTest/ME11_Full/results/
 AutomationTest/ME11_Full/screenshots/
+AutomationTest/DST/
+*.xlsx
+*.zip
+AutomationTest/ME11_Full/.lh
+AutomationTest/ME11_Full/testcase/NotDone
+AutomationTest/ME11_Full/tools_
+AutomationTest/ME11_Full/.vscode

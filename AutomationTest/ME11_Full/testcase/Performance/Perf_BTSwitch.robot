@@ -9,7 +9,7 @@ Default Tags      Perf_BTSwitch
 Resource          ../../resources/CommonUsed.robot
 
 *** Test Cases ***
-BTSwitchPressure
+BTSwitchPressure With Soft Reboot
     [Setup]    Start Capture Logs
     Open BT Settings
     ${LastMode}=    Is Element Checked    ${Swt_BtResId}
@@ -63,48 +63,55 @@ BTSwitchPressure
 BTSwitchPressure_Random
     [Setup]    Start Capture Logs
     Log    "Start 3000 times BT SWITCH ON/OFF"
-    FOR    ${i}    IN RANGE    600
-        Log    "RANDOM CLICK SCREEN FOR 30 TIMES"
-        FOR    ${i}    IN RANGE    1 
-            random click
-        END
-        Back To Home
-        Open BT Settings
+    Open BT Settings
+    FOR    ${i}    IN RANGE    3000
+        # Log    "RANDOM CLICK SCREEN FOR 30 TIMES"
+        # FOR    ${i}    IN RANGE    1 
+        #     random click
+        # END
+        # Back To Home
         ${res}=    Is Element Checked    ${Swt_BtResId}
         IF    ${res}==${True}
-            FOR    ${i}    IN RANGE    5
-                Log    关闭蓝牙开关
-                Click Element    ${Swt_BtResId}
-                Sleep    0.5s
-                ${srcimage}    Take Screenshot    ${ScreenshotPath}
-                ${res}=    Is Element Checked    ${Swt_BtResId}
-                ${status}    ${result}=    Run Keyword And Ignore Error    Should Not Be True    ${res}
-                Run Keyword If    '${status}' == 'FAIL'    Log Image As Base64 With Style    ${srcimage}
-                Log    打开蓝牙开关
-                Click Element    ${Swt_BtResId}
-                Sleep    5s
-                ${srcimage}    Take Screenshot    ${ScreenshotPath}
-                ${res}=    Is Element Checked    ${Swt_BtResId}
-                ${status}    ${result}=    Run Keyword And Ignore Error    Should Be True    ${res}
-                Run Keyword If    '${status}' == 'FAIL'    Log Image As Base64 With Style    ${srcimage}
-            END
+            # FOR    ${i}    IN RANGE    5
+            Log    关闭蓝牙开关
+            Click Element    ${Swt_BtResId}
+            Sleep    3
+            ${res}=    Is Element Checked    ${Swt_BtResId}
+            Run Keyword And Continue On Failure    Should Not Be True    ${res}    点击后蓝牙开关未关闭
+            ${res}=    Is Element Exist    ${Img_BTOnResId}
+            Run Keyword And Continue On Failure    Should Not Be True    ${res}    关闭蓝牙后、状态栏显示蓝牙图标
+            Log    打开蓝牙开关
+            Click Element    ${Swt_BtResId}
+            Sleep    5s
+            # ${srcimage}    Take Screenshot    ${ScreenshotPath}
+            ${res}=    Is Element Checked    ${Swt_BtResId}
+            Run Keyword And Continue On Failure    Should Be True    ${res}    点击后蓝牙开关未打开
+            ${res}=    Is Element Exist    ${Img_BTOnResId}
+            Run Keyword And Continue On Failure    Should Be True    ${res}    打开蓝牙开关后、态栏无蓝牙图标
+            # ${status}    ${result}=    Run Keyword And Ignore Error    Should Be True    ${res}
+            # Run Keyword If    '${status}' == 'FAIL'    Log Image As Base64 With Style    ${srcimage}
+            # END
         ELSE
-            FOR    ${i}    IN RANGE    5
-                Log    打开蓝牙开关
-                Click Element    ${Swt_BtResId}
-                Sleep    5s
-                ${srcimage}    Take Screenshot    ${ScreenshotPath}
-                ${res}=    Is Element Checked    ${Swt_BtResId}
-                ${status}    ${result}=    Run Keyword And Ignore Error    Should Be True    ${res}
-                Run Keyword If    '${status}' == 'FAIL'    Log Image As Base64 With Style    ${srcimage}
-                Log    关闭蓝牙开关
-                Click Element    ${Swt_BtResId}
-                Sleep    0.5s
-                ${srcimage}    Take Screenshot    ${ScreenshotPath}
-                ${res}=    Is Element Checked    ${Swt_BtResId}
-                ${status}    ${result}=    Run Keyword And Ignore Error    Should Not Be True    ${res}
-                Run Keyword If    '${status}' == 'FAIL'    Log Image As Base64 With Style    ${srcimage}
-            END
+            # FOR    ${i}    IN RANGE    5
+            Log    打开蓝牙开关
+            Click Element    ${Swt_BtResId}
+            Sleep    5s
+            # ${srcimage}    Take Screenshot    ${ScreenshotPath}
+            ${res}=    Is Element Checked    ${Swt_BtResId}
+            Run Keyword And Continue On Failure    Should Be True    ${res}    点击后蓝牙开关未打开
+            ${res}=    Is Element Exist    ${Img_BTOnResId}
+            Run Keyword And Continue On Failure    Should Be True    ${res}    打开蓝牙开关后、态栏无蓝牙图标
+            
+            # ${status}    ${result}=    Run Keyword And Ignore Error    Should Be True    ${res}
+            # Run Keyword If    '${status}' == 'FAIL'    Log Image As Base64 With Style    ${srcimage}
+            Log    关闭蓝牙开关
+            Click Element    ${Swt_BtResId}
+            Sleep    3
+            ${res}=    Is Element Checked    ${Swt_BtResId}
+            Run Keyword And Continue On Failure    Should Not Be True    ${res}    点击后蓝牙开关未关闭
+            ${res}=    Is Element Exist    ${Img_BTOnResId}
+            Run Keyword And Continue On Failure    Should Not Be True    ${res}    关闭蓝牙后、状态栏显示蓝牙图标
+            # END
         END
     END
     [Teardown]    Stop Capture Logs and Back To Home
