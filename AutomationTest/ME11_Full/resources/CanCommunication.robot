@@ -64,7 +64,7 @@ Stop All Signals And Stop Logcat And Close Serial Webcamera
     Stop Tsmaster Cyclic Can Message
     Stop Logcat
     SOCSerial.Stop Continuous Serial Read
-    RelaySerial.Close Relay Connection
+    # RelaySerial.Close Relay Connection
     Close Webcamera
 Open AC Main View
     ${res}=    Get Element Text    ${Txt_GearPosResId}
@@ -141,6 +141,6 @@ Library           ../libraries/LogCat.py
 Library    ../libraries/CapCompImg.py
 Library           ../libraries/SerialMonitor.py    WITH NAME    SOCSerial
 Library           ../libraries/SerialMonitor.py    WITH NAME    MCUSerial
-Library           ../libraries/SerialMonitor.py    WITH NAME    RelaySerial
+# Library           ../libraries/SerialMonitor.py    WITH NAME    RelaySerial
 Variables         ../variables/common.py
 Variables         ../variables/element_locators.py

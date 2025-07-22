@@ -1,2 +1,7 @@
 *.pyc
 AutomationTest/ME11_Full/tools/adb
+*.html
+*.xml
+AutomationTest/ME11_Full/logs
+AutomationTest/ME11_Full/results/
+AutomationTest/ME11_Full/screenshots/

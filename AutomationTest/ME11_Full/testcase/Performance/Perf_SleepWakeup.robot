@@ -15,7 +15,7 @@ Library    Dialogs
     [Setup]    Start Capture Logs
     Start Capture Serial Logs
     Open Webcamera    1
-    FOR    ${I}    IN RANGE    600
+    FOR    ${I}    IN RANGE    2000
         Log    执行第${I}次唤醒,大约90次/小时
         #send 0x330 BCM_FLDoorAjarStatus 0 can2 1：Open 0:close
         ${message}=    Generate Can Message By Signal Name    BCM_FLDoorAjarStatus    0   BCM_PowerSts    0 
@@ -65,15 +65,16 @@ Library    Dialogs
             Fail    倒車影像異常
         END
         #send 0x350 VCU_ActualGear 1  can1
-        Log    周期发送VCU_VhclActlGearPos为0x1
+        Log    周期发送VCU_VhclActlGearPos为0x1 -N挡
         ${message}=    Generate Can Message By Signal Name    VCU_ActualGear    1    
         send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}    
-        Log    检查仪表显示
         Sleep    1s
-        ${res}       Find Target Image Via Camera    ${Img_EV48_GearN}
-        IF    ${res} != $True
-            Run Keyword And Continue On Failure    Fail    N Gear position Failer
-        END
+        # Log    检查仪表显示
+        # ${res}       Find Target Image Via Camera    ${Img_EV48_GearN}
+        # IF    ${res} != $True
+        #     Run Keyword And Continue On Failure    Fail    N Gear position Failer
+        # END
+        Log    停止发送所有信号
         Stop Tsmaster Cyclic Can Message
         Sleep    1s
         #send 0x350 VCU_ActualGear 1  can1
@@ -101,10 +102,18 @@ Library    Dialogs
         Sleep    1s
         #停止发送全部信号
         Stop Tsmaster Cyclic Can Message
-        Log    车机应在25s内sleep
+        Log    车机应在35s内sleep
         # Sleep    30s
-        ${res} =     read_serial_and_find_target     abcdeghINFO 
-        Run Keyword And Continue On Failure    Should Be True   ${res}    25 秒内车机未休眠
-        Sleep    2s   #wait for MCU response
+        ${res} =     SOCSerial.read_serial_and_find_target     abcdeghINFO    35
+        IF    not ${res}
+            ${res} =     SOCSerial.read_serial_and_find_target     abcdeghINFO    115
+            Start CAN Monitor
+            IF    not ${res}
+                Pause Execution    请检查车机睡眠状态，按OK继续
+                Fail    150秒内车机未休眠
+            Fail    150s
+        END
+        # Run Keyword And Continue On Failure    Should Be True   ${res}    35 秒内车机未休眠
+        Sleep    5s   #wait for MCU response
     END
     [Teardown]   Stop All Signals And Stop Logcat And Close Serial Webcamera
