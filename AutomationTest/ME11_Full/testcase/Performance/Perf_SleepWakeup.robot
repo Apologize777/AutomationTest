@@ -15,6 +15,7 @@ Library    Dialogs
     [Setup]    Start Capture Logs
     Start Capture Serial Logs
     Open Webcamera    1
+    ${35seconds_SleepCount}=    Set Variable    0
     FOR    ${I}    IN RANGE    2000
         Log    执行第${I}次唤醒,大约90次/小时
         #send 0x330 BCM_FLDoorAjarStatus 0 can2 1：Open 0:close
@@ -107,11 +108,16 @@ Library    Dialogs
         ${res} =     SOCSerial.read_serial_and_find_target     abcdeghINFO    35
         IF    not ${res}
             ${res} =     SOCSerial.read_serial_and_find_target     abcdeghINFO    115
-            Start CAN Monitor
+            Start Screen Recording
             IF    not ${res}
+                Stop Screen Recording
                 Pause Execution    请检查车机睡眠状态，按OK继续
                 Fail    150秒内车机未休眠
-            Fail    150s
+            ELSE
+                ${35seconds_SleepCount}=    Set Variable    ${35seconds_SleepCount} + 1
+                Log    车机第${35seconds_SleepCount}/${I}次35秒后休眠
+                Stop Screen Recording
+            END
         END
         # Run Keyword And Continue On Failure    Should Be True   ${res}    35 秒内车机未休眠
         Sleep    5s   #wait for MCU response

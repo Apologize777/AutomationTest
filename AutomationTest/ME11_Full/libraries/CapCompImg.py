@@ -164,7 +164,10 @@ class CapCompImg:
 
         # Specify codec and create VideoWriter
         codec = cv2.VideoWriter_fourcc(*"XVID")
-        filename = f"screen_recording_{datetime.now().strftime('%Y%m%d_%H%M%S')}.avi"
+        screen_recording_dir = os.path.join(os.path.dirname(os.path.dirname(__file__)), 'screen_recording/')
+        if not os.path.exists(screen_recording_dir):
+            os.makedirs(screen_recording_dir)
+        filename = os.path.join(screen_recording_dir,"screen_recording_{datetime.now().strftime('%Y%m%d_%H%M%S')}.avi")
         fps = 30.0
         # Lower resolution scale factor (0.5 = half size)
         scale_factor = 0.7

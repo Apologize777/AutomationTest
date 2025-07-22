@@ -174,8 +174,8 @@ class SerialMonitor:
             formatted_time = now.strftime("%Y-%m-%d_%H%M%S")   
             output_file = f"{log_file}_{formatted_time}.txt"  
         self.start(output_file)  # 立即开始记录日志
-    def read_serial_and_find_target(self, target_str,timeout = 35):
-        self.timeout = timeout
+    def read_serial_and_find_target(self, target_str,timeout = 35.0):
+        self.timeout = float(timeout)
         self.target_str = target_str
         self.trigger_monitor()
         # Wait for match or timeout
