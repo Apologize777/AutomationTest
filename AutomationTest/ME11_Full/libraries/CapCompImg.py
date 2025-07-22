@@ -1,13 +1,20 @@
+import threading
 import time
 import cv2
 import numpy as np
 import os
+from mss import mss
+from datetime import datetime
+
+
 class CapCompImg:
     ROBOT_LIBRARY_SCOPE = 'GLOBAL'  # RF中导入Lib时使用
 
     def __init__(self):
         self.img = None
         self.cap = None
+        self.start_monitor = threading.Event()  # 控制目标字符串监测
+        self.stop_event = threading.Event()    # 控制整个程序退出
     
     def open_webcamera(self,cam_id=0):
         
@@ -151,12 +158,78 @@ class CapCompImg:
             value = self.cap.get(prop)
             print(f"after set: {name}: {value}")
         
+    def _screen_recording(self):
+        # Set monitor resolution
+        monitor = {"top": 0, "left": 0, "width": 1920, "height": 1080}
 
+        # Specify codec and create VideoWriter
+        codec = cv2.VideoWriter_fourcc(*"XVID")
+        filename = f"screen_recording_{datetime.now().strftime('%Y%m%d_%H%M%S')}.avi"
+        fps = 30.0
+        # Lower resolution scale factor (0.5 = half size)
+        scale_factor = 0.7
+        scaled_width = int(monitor["width"] * scale_factor)
+        scaled_height = int(monitor["height"] * scale_factor)
+
+        with mss() as sct:
+            out = cv2.VideoWriter(
+                filename, 
+                codec, 
+                fps, 
+                (scaled_width, scaled_height),
+                isColor=False  # Grayscale output
+            )
+            
+            while True:
+                if self.stop_event.is_set():
+                    print(f"Screen recording stopped,file saved as {filename}")
+                    break
+                # Capture screen
+                img = sct.grab(monitor)
+                frame = np.array(img)
+                
+                # Convert to grayscale (reduces data by 2/3)
+                frame = cv2.cvtColor(frame, cv2.COLOR_BGRA2GRAY)
+                # frame = cv2.cvtColor(frame, cv2.COLOR_BGRA2BGR)
+                
+                # Resize (reduces data significantly)
+                frame = cv2.resize(frame, (scaled_width, scaled_height))
+                
+                # Write frame
+                out.write(frame)
+                
+                # Display preview (optional)
+                # cv2.imshow("Live", frame)
+                
+                if cv2.waitKey(1) == ord('q'):
+                    break
+
+        out.release()
+        cv2.destroyAllWindows()
+    
+    def start_screen_recording(self):
+        """触发屏幕录制"""
+        self.stop_event.clear()
+        print("屏幕录制已开始，按 'q' 键停止录制")
+        
+        self.thread_start_screen_recording = threading.Thread(
+            target=self._screen_recording, 
+            daemon=True,
+            name="ScreenRecorder"
+        )
+        self.thread_start_screen_recording.start()
+        
+    def stop_screen_recording(self):
+        """停止屏幕录制"""
+        self.stop_event.set()
+        
 if __name__ == "__main__":
     from pathlib import Path
     import os 
     A = CapCompImg()
-    A.print_camera_properties()
+    A.start_screen_recording()
+    time.sleep(10)  # 录制10秒
+    A.stop_screen_recording()
 
     # '''文件保存路径'''
     # root_dir = Path(os.path.dirname(__file__)).parent
