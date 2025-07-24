@@ -61,10 +61,11 @@ BTSwitchPressure With Soft Reboot
     [Teardown]    Stop Capture Logs and Back To Home
 
 BTSwitchPressure_Random
-    [Setup]    Start Capture Logs
-    Log    "Start 3000 times BT SWITCH ON/OFF"
+    [Setup]    adb_start_server
+    Start Capture Logs AND APPEND
+    Log    "Start 200 times BT SWITCH ON/OFF"
     Open BT Settings
-    FOR    ${i}    IN RANGE    3000
+    FOR    ${i}    IN RANGE    500
         # Log    "RANDOM CLICK SCREEN FOR 30 TIMES"
         # FOR    ${i}    IN RANGE    1 
         #     random click

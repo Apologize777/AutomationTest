@@ -126,13 +126,13 @@ Start Capture Serial Logs
     Start Capture MCU Serial Logs
     Start Capture SOC Serial Logs
 
-Connect Relay
-    RelaySerial.Connect Serial    ${RelaySerialPort}
-    Log    Relay Serial Connected
-Switch KL15 On
-    RelaySerial.switch_kl15_on   
-Switch KL15 Off
-    RelaySerial.switch_kl15_off     
+# Connect Relay
+#     RelaySerial.Connect Serial    ${RelaySerialPort}
+#     Log    Relay Serial Connected
+# Switch KL15 On
+#     RelaySerial.switch_kl15_on   
+# Switch KL15 Off
+#     RelaySerial.switch_kl15_off     
 *** Settings ***
 Library           ../libraries/TSMasterController.py
 Library           ../libraries/DbcParser.py

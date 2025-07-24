@@ -1,5 +1,6 @@
 import random
 import re
+import subprocess
 import threading
 import uiautomator2 as u2
 import os
@@ -18,8 +19,12 @@ class UiAutomatorLib:
         """
         try:
             self.device = u2.connect()
+            u2.debug = True
         except Exception as e:
-            print(f"初始化设备失败: {e}")
+            print(f"Connect failed: {e}")
+            subprocess.run(["adb", "kill-server"])
+            subprocess.run(["adb", "start-server"])
+            self.device = u2.connect()  # Retry
 
     def start_app(self, package_name):
         """
