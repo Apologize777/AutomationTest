@@ -16,8 +16,8 @@ Library    Dialogs
     Start Capture Serial Logs
     Open Webcamera    1
     ${35seconds_SleepCount}=    Set Variable    0
-    FOR    ${I}    IN RANGE    2000
-        Log    执行第${I}次唤醒,大约90次/小时
+    FOR    ${I}    IN RANGE    1500
+        Log    >>>>>>>>>>>>>>执行第${I}次唤醒<<<<<<<<<<<<
         #send 0x330 BCM_FLDoorAjarStatus 0 can2 1：Open 0:close
         ${message}=    Generate Can Message By Signal Name    BCM_FLDoorAjarStatus    0   BCM_PowerSts    0 
         send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}   1
@@ -50,7 +50,9 @@ Library    Dialogs
         
         Log    检查仪表显示
         ${res}       Find Target Image Via Camera    ${Img_EV48_GearD}
-        IF    ${res} != $True
+        IF    not ${res}
+            ${res}=    start_camera_record    30
+            Pause Execution    请检查D挡状态，按OK继续
             Run Keyword And Continue On Failure    Fail    D Gear position Failer
         END
         Log    周期发送VCU_VhclActlGearPos为0x3
@@ -61,6 +63,7 @@ Library    Dialogs
         ${res}       Find Target Image Via Camera    ${Img_EV48_RVD}
         IF    not ${res}
             # Connect ADB By WIFI
+            ${res}=    start_camera_record    120
             Pause Execution    请检查倒车影像当前状态，按OK继续
             # Run Keyword And Continue On Failure    Fail    倒車影像異常
             Fail    倒車影像異常
@@ -103,23 +106,25 @@ Library    Dialogs
         Sleep    1s
         #停止发送全部信号
         Stop Tsmaster Cyclic Can Message
-        Log    车机应在35s内sleep
-        # Sleep    30s
-        ${res} =     SOCSerial.read_serial_and_find_target     abcdeghINFO    35
+        Log    已发送无工作请求信号，并停止所有信号发送，车机应在25s内sleep
+        ${res} =     SOCSerial.read_serial_and_find_target     abcdeghINFO    25
         IF    not ${res}
-            ${res} =     SOCSerial.read_serial_and_find_target     abcdeghINFO    115
             Start Screen Recording
-            IF    not ${res}
-                Stop Screen Recording
-                Pause Execution    请检查车机睡眠状态，按OK继续
-                Fail    150秒内车机未休眠
-            ELSE
-                ${35seconds_SleepCount}=    Set Variable    ${35seconds_SleepCount} + 1
-                Log    车机第${35seconds_SleepCount}/${I}次35秒后休眠
-                Stop Screen Recording
-            END
+            Run Keyword And Continue On Failure    Fail    车机未在25秒内睡眠
+            # ${res} =     SOCSerial.read_serial_and_find_target     abcdeghINFO    115
+            # IF    not ${res}
+            #     Stop Screen Recording
+            #     Pause Execution    请检查车机睡眠状态，按OK继续
+            #     Fail    150秒内车机未休眠
+            # ELSE
+            Log    25秒未睡眠后开始录制5s视频，检测CAN总线是否存在信号
+            Sleep    5s
+            Stop Screen Recording
+                # ${35seconds_SleepCount}=    Evaluate    ${35seconds_SleepCount} + 1
+                # Run Keyword And Continue On Failure    Fail    车机第${35seconds_SleepCount}/${I}次35秒后休眠
+            # END
         END
         # Run Keyword And Continue On Failure    Should Be True   ${res}    35 秒内车机未休眠
-        Sleep    5s   #wait for MCU response
+        Sleep    2s   #wait for MCU response
     END
     [Teardown]   Stop All Signals And Stop Logcat And Close Serial Webcamera

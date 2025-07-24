@@ -15,7 +15,8 @@ class CapCompImg:
         self.cap = None
         self.start_monitor = threading.Event()  # 控制目标字符串监测
         self.stop_event = threading.Event()    # 控制整个程序退出
-    
+        self.camera_recording_dir = os.path.join(os.path.dirname(os.path.dirname(__file__)), 'camera_recording/')
+        
     def open_webcamera(self,cam_id=0):
         
         try:
@@ -160,17 +161,19 @@ class CapCompImg:
         
     def _screen_recording(self):
         # Set monitor resolution
-        monitor = {"top": 0, "left": 0, "width": 1920, "height": 1080}
+        monitor = {"top": 0, "left": 0, "width": 2560, "height": 1600}
 
         # Specify codec and create VideoWriter
         codec = cv2.VideoWriter_fourcc(*"XVID")
         screen_recording_dir = os.path.join(os.path.dirname(os.path.dirname(__file__)), 'screen_recording/')
         if not os.path.exists(screen_recording_dir):
             os.makedirs(screen_recording_dir)
-        filename = os.path.join(screen_recording_dir,"screen_recording_{datetime.now().strftime('%Y%m%d_%H%M%S')}.avi")
+        filename = os.path.join(screen_recording_dir,f"screen_recording_{datetime.now().strftime('%Y%m%d_%H%M%S')}.avi")
+        print(f"Screen recording startted！")
+        
         fps = 30.0
         # Lower resolution scale factor (0.5 = half size)
-        scale_factor = 0.7
+        scale_factor = 0.6
         scaled_width = int(monitor["width"] * scale_factor)
         scaled_height = int(monitor["height"] * scale_factor)
 
@@ -213,8 +216,6 @@ class CapCompImg:
     def start_screen_recording(self):
         """触发屏幕录制"""
         self.stop_event.clear()
-        print("屏幕录制已开始，按 'q' 键停止录制")
-        
         self.thread_start_screen_recording = threading.Thread(
             target=self._screen_recording, 
             daemon=True,
@@ -225,14 +226,68 @@ class CapCompImg:
     def stop_screen_recording(self):
         """停止屏幕录制"""
         self.stop_event.set()
+
+    def start_camera_record(self,timeout):
+        """
+        start camera recording, save as avi file
+        para: timeout, recording length
+        return: recorded file name or None
+        """
+        timeout = float(timeout)
+        if not os.path.exists(self.camera_recording_dir):
+            os.makedirs(self.camera_recording_dir)
+        output_filename = os.path.join(self.camera_recording_dir,f"camera_recording_{datetime.now().strftime('%Y%m%d_%H%M%S')}.avi")
+        # 设置视频参数
+        fps = 30.0  # 帧率
+        frame_size = (1280, 720)  # 视频分辨率
+
+        # 创建VideoWriter对象
+        fourcc = cv2.VideoWriter_fourcc(*'XVID')  # 编码格式
+        out = cv2.VideoWriter(output_filename, fourcc, fps, frame_size)
+        actual_fps = self.cap.get(cv2.CAP_PROP_FPS)
+        print(f"实际帧率: {actual_fps}")
+        # 打开摄像头
+        # cap = cv2.VideoCapture(0)  # 0表示默认摄像头
+
+        # 检查摄像头是否成功打开
+        if not self.cap.isOpened():
+            print("摄像头未开启！")
+            return  None
+        print(f"Camera recording startted！")
+        # 录制视频
+        start_time = time.time()
+        while True:
+            ret, frame = self.cap.read()
+            if not ret:
+                print("无法获取帧")
+                break
+            
+            # 可以在这里对帧进行处理
+            
+            # 写入帧
+            out.write(frame)
+            
+            # 显示帧
+            # cv2.imshow('Recording', frame)
+            
+            # 按'q'键停止录制
+            # if cv2.waitKey(1) == ord('q'):
+                # break
+
+        # 释放资源
+        # cap.release()
+            if time.time() - start_time > timeout:
+                out.release()
+                print(f"Camera has record video for {timeout} seconds,file saved as:{output_filename}")
+                return(output_filename)
+        # cv2.destroyAllWindows()
         
 if __name__ == "__main__":
     from pathlib import Path
     import os 
     A = CapCompImg()
-    A.start_screen_recording()
-    time.sleep(10)  # 录制10秒
-    A.stop_screen_recording()
+    A.open_webcamera(1)
+    A.start_camera_record(10)
 
     # '''文件保存路径'''
     # root_dir = Path(os.path.dirname(__file__)).parent
