@@ -90,9 +90,13 @@ class CapCompImg:
     def is_image_contained(self, image_a_path, image_b_path, threshold=0.8):
         # 读取图片 A 和图片 B
         print(f"{image_a_path},{image_b_path}")
-        image_a = cv2.imread(image_a_path, cv2.IMREAD_COLOR)
-        image_b = cv2.imread(image_b_path, cv2.IMREAD_COLOR)
-
+        # image_a = cv2.imread(image_a_path, cv2.IMREAD_COLOR)
+        # image_b = cv2.imread(image_b_path, cv2.IMREAD_COLOR)
+        image_a = cv2.imread(image_a_path, cv2.COLOR_BGR2GRAY)
+        image_b = cv2.imread(image_b_path, cv2.COLOR_BGR2GRAY)
+        
+        # large_image_frame_gray = cv2.cvtColor(large_image_frame, cv2.COLOR_BGR2GRAY)
+        # small_image_frame_gray = cv2.cvtColor(small_image_frame, cv2.COLOR_BGR2GRAY)
         if image_a is None or image_b is None:
             raise Exception("无法读取图片")
 
@@ -227,60 +231,73 @@ class CapCompImg:
         """停止屏幕录制"""
         self.stop_event.set()
 
-    def start_camera_record(self,timeout):
-        """
-        start camera recording, save as avi file
-        para: timeout, recording length
-        return: recorded file name or None
-        """
-        timeout = float(timeout)
-        if not os.path.exists(self.camera_recording_dir):
-            os.makedirs(self.camera_recording_dir)
-        output_filename = os.path.join(self.camera_recording_dir,f"camera_recording_{datetime.now().strftime('%Y%m%d_%H%M%S')}.avi")
-        # 设置视频参数
-        fps = 30.0  # 帧率
-        frame_size = (1280, 720)  # 视频分辨率
+    def start_camera_record(self, timeout):
+        """改进版的视频录制方法"""
+        try:
+            timeout = float(timeout)
+            if timeout <= 0:
+                raise ValueError("录制时长必须大于0")
 
-        # 创建VideoWriter对象
-        fourcc = cv2.VideoWriter_fourcc(*'XVID')  # 编码格式
-        out = cv2.VideoWriter(output_filename, fourcc, fps, frame_size)
-        actual_fps = self.cap.get(cv2.CAP_PROP_FPS)
-        print(f"实际帧率: {actual_fps}")
-        # 打开摄像头
-        # cap = cv2.VideoCapture(0)  # 0表示默认摄像头
+            # 准备输出目录和文件名
+            os.makedirs(self.camera_recording_dir, exist_ok=True)
+            output_filename = os.path.join(
+                self.camera_recording_dir,
+                f"camera_recording_{datetime.now().strftime('%Y%m%d_%H%M%S')}.avi"
+            )
 
-        # 检查摄像头是否成功打开
-        if not self.cap.isOpened():
-            print("摄像头未开启！")
-            return  None
-        print(f"Camera recording startted！")
-        # 录制视频
-        start_time = time.time()
-        while True:
-            ret, frame = self.cap.read()
-            if not ret:
-                print("无法获取帧")
-                break
-            
-            # 可以在这里对帧进行处理
-            
-            # 写入帧
-            out.write(frame)
-            
-            # 显示帧
-            # cv2.imshow('Recording', frame)
-            
-            # 按'q'键停止录制
-            # if cv2.waitKey(1) == ord('q'):
-                # break
+            # 验证摄像头状态
+            if not self.cap or not self.cap.isOpened():
+                self.open_webcamera()
+                if not self.cap.isOpened():
+                    raise RuntimeError("无法初始化摄像头")
 
-        # 释放资源
-        # cap.release()
-            if time.time() - start_time > timeout:
+            # 获取实际摄像头参数
+            fps = self.cap.get(cv2.CAP_PROP_FPS) or 30.0
+            width = int(self.cap.get(cv2.CAP_PROP_FRAME_WIDTH))
+            height = int(self.cap.get(cv2.CAP_PROP_FRAME_HEIGHT))
+            
+            # 设置视频写入器
+            fourcc = cv2.VideoWriter_fourcc(*'MJPG')  # MJPG通常有更好的兼容性
+            out = cv2.VideoWriter(output_filename, fourcc, fps, (width, height))
+            if not out.isOpened():
+                raise RuntimeError("无法创建视频文件")
+
+            # 清空缓冲区
+            for _ in range(int(fps * 2)):  # 清空2秒的缓冲区
+                self.cap.grab()
+
+            print(f"开始录制: {output_filename} (目标时长: {timeout}秒)")
+            start_time = time.time()
+            frame_count = 0
+            target_frames = int(fps * timeout)
+
+            while frame_count < target_frames:
+                ret, frame = self.cap.read()
+                if not ret:
+                    print("获取帧失败，尝试恢复...")
+                    time.sleep(0.1)
+                    continue
+
+                out.write(frame)
+                frame_count += 1
+
+                # 计算剩余时间
+                remaining = max(0, timeout - (time.time() - start_time))
+                if frame_count % 30 == 0:
+                    print(f"进度: {frame_count}/{target_frames} 帧 | 剩余: {remaining:.1f}秒")
+
+            print(f"录制完成: {output_filename}")
+            return output_filename
+
+        except Exception as e:
+            print(f"录制失败: {str(e)}")
+            return None
+        finally:
+            if 'out' in locals() and out.isOpened():
                 out.release()
-                print(f"Camera has record video for {timeout} seconds,file saved as:{output_filename}")
-                return(output_filename)
-        # cv2.destroyAllWindows()
+            # 保持摄像头开启状态
+            if self.cap and self.cap.isOpened():
+                self.cap.grab()  # 清空缓冲区
         
 if __name__ == "__main__":
     from pathlib import Path
