@@ -42,8 +42,12 @@ for /l %%x in (1, 1, %MAX_RUNS%) do (
     ) else (
         echo [完成] 日志已打包至: "%LOG_DIR%\!TEMP!\AutoTestReport_!TEMP!.7z"
     )
-    
-    echo 完成时间: %date%_%time%
+    :: 调用PowerShell获取格式化时间
+    for /f "delims=" %%a in ('powershell -command "Get-Date -Format 'yyyy-MM-dd_HHmmss'"') do (
+        set datetime=%%a
+    )
+
+    echo 完成时间: !datetime!
     echo.
 )
 
