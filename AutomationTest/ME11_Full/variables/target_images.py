@@ -362,4 +362,4 @@ Img_FM_Btn_Playing = "FM_Btn_Playing.png"
 
 #RVC
 Img_EV48_GearD = "EV48_GearD.png"
-Img_EV48_RVD = "EV48_RVD.png"
+Img_EV48_RVC = "EV48_RVC.png"

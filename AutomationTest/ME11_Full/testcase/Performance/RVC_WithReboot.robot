@@ -4,9 +4,8 @@ Suite Setup       Connect TSMaster Load DBC And Set PowerMode On
 Suite Teardown    Stop All Signals And Disconnect TSMaster
 Default Tags      RVC
 Library  Collections
-Resource          resources/CommonUsed.robot
-Resource          resources/CanCommunication.robot
-Library    ./libraries/keyword_listener.py    WITH NAME    KeywordListener
+Resource          ../../resources/CommonUsed.robot
+Resource          ../../resources/CanCommunication.robot
 
 *** Test Cases ***
 DST RVC PRESSURE
