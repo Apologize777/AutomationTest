@@ -12,3 +12,9 @@ AutomationTest/ME11_Full/.lh
 AutomationTest/ME11_Full/testcase/NotDone
 AutomationTest/ME11_Full/tools_
 AutomationTest/ME11_Full/.vscode
+*.7z
+AutomationTest/ME11_Full/screen_recording/
+*.7z
+AutomationTest/ME11_Full/camera_recording/
+screenshot_*.png
+AutomationTest/ME11_Full/tools/adb

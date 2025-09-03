@@ -22,8 +22,8 @@ IpAddressPort = '172.20.210.158:5555'
 
 
 # serial port
-SOCSerialPort = 9 
+SOCSerialPort = 12 
 SOCSerialBoundrate = 1500000 
-MCUSerialPort = 10 
+MCUSerialPort = 8 
 MCUSerialBoundrate = 115200 
-RelaySerialPort = 7 
+RelaySerialPort = 10 

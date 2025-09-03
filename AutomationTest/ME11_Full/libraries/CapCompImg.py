@@ -15,7 +15,8 @@ class CapCompImg:
         self.cap = None
         self.start_monitor = threading.Event()  # 控制目标字符串监测
         self.stop_event = threading.Event()    # 控制整个程序退出
-    
+        self.camera_recording_dir = os.path.join(os.path.dirname(os.path.dirname(__file__)), 'camera_recording/')
+        
     def open_webcamera(self,cam_id=0):
         
         try:
@@ -89,9 +90,13 @@ class CapCompImg:
     def is_image_contained(self, image_a_path, image_b_path, threshold=0.8):
         # 读取图片 A 和图片 B
         print(f"{image_a_path},{image_b_path}")
-        image_a = cv2.imread(image_a_path, cv2.IMREAD_COLOR)
-        image_b = cv2.imread(image_b_path, cv2.IMREAD_COLOR)
-
+        # image_a = cv2.imread(image_a_path, cv2.IMREAD_COLOR)
+        # image_b = cv2.imread(image_b_path, cv2.IMREAD_COLOR)
+        image_a = cv2.imread(image_a_path, cv2.COLOR_BGR2GRAY)
+        image_b = cv2.imread(image_b_path, cv2.COLOR_BGR2GRAY)
+        
+        # large_image_frame_gray = cv2.cvtColor(large_image_frame, cv2.COLOR_BGR2GRAY)
+        # small_image_frame_gray = cv2.cvtColor(small_image_frame, cv2.COLOR_BGR2GRAY)
         if image_a is None or image_b is None:
             raise Exception("无法读取图片")
 
@@ -160,17 +165,19 @@ class CapCompImg:
         
     def _screen_recording(self):
         # Set monitor resolution
-        monitor = {"top": 0, "left": 0, "width": 1920, "height": 1080}
+        monitor = {"top": 0, "left": 0, "width": 2560, "height": 1600}
 
         # Specify codec and create VideoWriter
         codec = cv2.VideoWriter_fourcc(*"XVID")
         screen_recording_dir = os.path.join(os.path.dirname(os.path.dirname(__file__)), 'screen_recording/')
         if not os.path.exists(screen_recording_dir):
             os.makedirs(screen_recording_dir)
-        filename = os.path.join(screen_recording_dir,"screen_recording_{datetime.now().strftime('%Y%m%d_%H%M%S')}.avi")
+        filename = os.path.join(screen_recording_dir,f"screen_recording_{datetime.now().strftime('%Y%m%d_%H%M%S')}.avi")
+        print(f"Screen recording startted！")
+        
         fps = 30.0
         # Lower resolution scale factor (0.5 = half size)
-        scale_factor = 0.7
+        scale_factor = 0.6
         scaled_width = int(monitor["width"] * scale_factor)
         scaled_height = int(monitor["height"] * scale_factor)
 
@@ -213,8 +220,6 @@ class CapCompImg:
     def start_screen_recording(self):
         """触发屏幕录制"""
         self.stop_event.clear()
-        print("屏幕录制已开始，按 'q' 键停止录制")
-        
         self.thread_start_screen_recording = threading.Thread(
             target=self._screen_recording, 
             daemon=True,
@@ -225,14 +230,81 @@ class CapCompImg:
     def stop_screen_recording(self):
         """停止屏幕录制"""
         self.stop_event.set()
+
+    def start_camera_record(self, timeout):
+        """改进版的视频录制方法"""
+        try:
+            timeout = float(timeout)
+            if timeout <= 0:
+                raise ValueError("录制时长必须大于0")
+
+            # 准备输出目录和文件名
+            os.makedirs(self.camera_recording_dir, exist_ok=True)
+            output_filename = os.path.join(
+                self.camera_recording_dir,
+                f"camera_recording_{datetime.now().strftime('%Y%m%d_%H%M%S')}.avi"
+            )
+
+            # 验证摄像头状态
+            if not self.cap or not self.cap.isOpened():
+                self.open_webcamera()
+                if not self.cap.isOpened():
+                    raise RuntimeError("无法初始化摄像头")
+
+            # 获取实际摄像头参数
+            fps = self.cap.get(cv2.CAP_PROP_FPS) or 30.0
+            width = int(self.cap.get(cv2.CAP_PROP_FRAME_WIDTH))
+            height = int(self.cap.get(cv2.CAP_PROP_FRAME_HEIGHT))
+            
+            # 设置视频写入器
+            fourcc = cv2.VideoWriter_fourcc(*'MJPG')  # MJPG通常有更好的兼容性
+            out = cv2.VideoWriter(output_filename, fourcc, fps, (width, height))
+            if not out.isOpened():
+                raise RuntimeError("无法创建视频文件")
+
+            # 清空缓冲区
+            for _ in range(int(fps * 2)):  # 清空2秒的缓冲区
+                self.cap.grab()
+
+            print(f"开始录制: {output_filename} (目标时长: {timeout}秒)")
+            start_time = time.time()
+            frame_count = 0
+            target_frames = int(fps * timeout)
+
+            while frame_count < target_frames:
+                ret, frame = self.cap.read()
+                if not ret:
+                    print("获取帧失败，尝试恢复...")
+                    time.sleep(0.1)
+                    continue
+
+                out.write(frame)
+                frame_count += 1
+
+                # 计算剩余时间
+                remaining = max(0, timeout - (time.time() - start_time))
+                if frame_count % 30 == 0:
+                    print(f"进度: {frame_count}/{target_frames} 帧 | 剩余: {remaining:.1f}秒")
+
+            print(f"录制完成: {output_filename}")
+            return output_filename
+
+        except Exception as e:
+            print(f"录制失败: {str(e)}")
+            return None
+        finally:
+            if 'out' in locals() and out.isOpened():
+                out.release()
+            # 保持摄像头开启状态
+            if self.cap and self.cap.isOpened():
+                self.cap.grab()  # 清空缓冲区
         
 if __name__ == "__main__":
     from pathlib import Path
     import os 
     A = CapCompImg()
-    A.start_screen_recording()
-    time.sleep(10)  # 录制10秒
-    A.stop_screen_recording()
+    A.open_webcamera(1)
+    A.start_camera_record(10)
 
     # '''文件保存路径'''
     # root_dir = Path(os.path.dirname(__file__)).parent
