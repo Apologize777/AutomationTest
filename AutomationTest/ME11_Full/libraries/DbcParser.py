@@ -9,8 +9,9 @@ class DbcParser:
     def __init__(self):
         self.database = None
         self.database2 = None
+        self.database3 = None
     # 加载DBC文件
-    def load_dbc(self, dbc_file, dbc_file2):
+    def load_dbc(self, dbc_file, dbc_file2, dbc_file3):
         """
         加载DBC文件
         
@@ -18,6 +19,7 @@ class DbcParser:
         """
         self.database = cantools.db.load_file(dbc_file, encoding='gbk')
         self.database2 = cantools.db.load_file(dbc_file2, encoding='gbk')
+        self.database3 = cantools.db.load_file(dbc_file3, encoding='gbk')
 
 
     def verify_signal_value_from_received_message(self, can_id:str, can_datas:list, signal_name:str, expected_signal_value:int,expected_value_counts:int=0):
@@ -111,11 +113,12 @@ class DbcParser:
         """
         msg_data = {}
         message = None
-        
+        channel_id = 0 # default channel id
         # 遍历所有报文，查找包含该信号的报文
         for msg in self.database.messages:
             if args[0] in msg.signal_tree:
                 message = msg
+                channel_id = 0
                 break
         #incase signal not in db1
         if not message:
@@ -123,6 +126,15 @@ class DbcParser:
             for msg in self.database2.messages:
                 if args[0] in msg.signal_tree:
                     message = msg
+                    channel_id = 1
+                    break
+        #incase signal not in db2
+        if not message:
+            print(f'{args[0]} not found in dbc2,tring to find it in dbc3')
+            for msg in self.database3.messages:
+                if args[0] in msg.signal_tree:
+                    message = msg
+                    channel_id = 2
                     break
         
         if not message:
@@ -166,7 +178,7 @@ class DbcParser:
         encoded_data = message.encode(msg_data)
 ##        print(f"Message Data: {encoded_data}")
 
-        return message.frame_id, encoded_data, message.cycle_time
+        return message.frame_id, encoded_data, message.cycle_time, channel_id
    
     def get_can_message_id_by_signal_name(self, signal_name:str)->str:
         """

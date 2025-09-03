@@ -13,8 +13,8 @@ Set System PowerMode On
 
 Connect TSMaster Load DBC
     Set Log Level    DEBUG
-    Connect Tsmaster    ${True}    2
-    Load Dbc    ${DbcFilePath}    ${DbcFilePath2}
+    Connect Tsmaster    ${False}    3
+    Load Dbc    ${DbcFilePath}    ${DbcFilePath2}    ${DbcFilePath3}
 
 Connect TSMaster Load DBC And Set PowerMode On
     Connect TSMaster Load DBC
@@ -36,7 +36,7 @@ Start Capture Logs And Set System PowerMode On
 
 Connect TSMaster Load DBC And Set PowerMode Off
     Connect Tsmaster    1
-    Load Dbc    ${DbcFilePath}    ${DbcFilePath2}
+    Load Dbc    ${DbcFilePath}    ${DbcFilePath2}    ${DbcFilePath3}
     ${message}=    Generate Can Message By Signal Name    BCM_SysPwrMode    0    BCM_SysPwrModeV    1
     send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
     Sleep    2s

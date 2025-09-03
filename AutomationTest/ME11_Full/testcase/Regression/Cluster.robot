@@ -2,7 +2,7 @@
 Documentation     仪表测试
 Suite Setup       Connect TSMaster Load DBC
 Suite Teardown    Disconnect TSMaster
-Default Tags      Cluster
+Default Tags      Cluster-EV48with
 Resource          ../../resources/CommonUsed.robot
 Resource          ../../resources/CanCommunication.robot
 
@@ -10,9 +10,367 @@ Resource          ../../resources/CanCommunication.robot
 
 *** Test Cases ***
 
+2.4.1 AEB状态指示灯
+    [Setup]    Start Capture Logs And Set System PowerMode On
+    Log    FCM_AEBS_Sts 0x0:系统初始化灯灭
+    ${message}=    Generate Can Message By Signal Name    FCM_AEBS_Sts    0    
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Log    检查仪表显示
+    Sleep    1s
+    ${res}=    Find Target Image    ${Img_AEBS_Ststus_Off}    
+    Should Not Be True    ${res}  
+    
+    Log    0x1:系统暂不可用点亮灯 ；文字提示：AEB系统关闭（A级，3秒后文字消失）
+    ${message}=    Generate Can Message By Signal Name    FCM_AEBS_Sts    1    
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Log    检查仪表显示
+    Sleep    1s 
+    ${res}=    Get Element Text And Match    ${Txt_ClusterWaringID}    AEB系统关闭
+    Should Be True    ${res} 
+    ${res}=    Find Target Image    ${Img_AEBS_Ststus_Off}
+    
+    Log    0x2:系统关闭点亮灯；文字提示：AEB系统关闭（A级，3秒后文字消失）
+    ${message}=    Generate Can Message By Signal Name    FCM_AEBS_Sts    2    
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Log    检查仪表显示
+    Sleep    1s 
+    ${res}=    Get Element Text And Match    ${Txt_ClusterWaringID}    AEB系统关闭
+    Should Be True    ${res} 
+    ${res}=    Find Target Image    ${Img_AEBS_Ststus_Off}
+    Should Be True    ${res}   
+    
+    ${value} =    Evaluate    random.randint(3,7)    random
+    Log    ${value}
+    Log    0x3~7:灭灯
+    ${message}=    Generate Can Message By Signal Name    FCM_AEBS_Sts    ${value}    
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Log    检查仪表显示
+    Sleep    1s
+    ${res}=    Find Target Image    ${Img_AEBS_Ststus_Off}
+    Should Not Be True    ${res}  
+
+    Log    0xE：故障提醒点亮灯；文字提示：AEB系统故障（A级，3秒后文字消失）
+
+    ${message}=    Generate Can Message By Signal Name    FCM_AEBS_Sts    14    
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Log    检查仪表显示
+    Sleep    1s
+    ${res}=    Get Element Text And Match    ${Txt_ClusterWaringID}    AEB系统故障
+    Should Be True    ${res} 
+    ${res}=    Find Target Image    ${Img_AEBS_Ststus_Error}
+    Should Be True    ${res}  
+    Sleep    2s
+
+    Log    FCM节点丢失500ms 1.文本提示“辅助驾驶系统故障”，等级B.1 2.点亮灯 
+    Delete Last Cyclic Can Message
+    Sleep    2s
+    ${res}=    Find Target Image    ${Img_AEBS_Ststus_Error}
+    Should Be True    ${res}
+    ${res}=    Get Element Text And Match    ${Txt_ClusterWaringID}    辅助驾驶系统故障
+    should Be True    ${res}
+
+    [Teardown]    Stop All Signals And Stop Logcat
+
+2.4.2. AEB车道线
+    [Setup]    Start Capture Logs And Set System PowerMode On
+    
+    Log    左右车道线未被有效识别
+    ${message}=    Generate Can Message By Signal Name    FCM_TrackingL    0    FCM_TrackingR    0
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Log    检查仪表显示
+    Sleep    1s
+    ${res}=    Find Target Image    ${Img_FCM_TrackingNone}    
+    Should Be True    ${res}  
+
+    Log    右车道线被有效识别
+    ${message}=    Generate Can Message By Signal Name    FCM_TrackingL    0    FCM_TrackingR    1
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Log    检查仪表显示
+    Sleep    1s
+    ${res}=    Find Target Image    ${Img_FCM_TrackingR}    
+    Should Be True    ${res}  
+
+    Log    左车道线被有效识别
+    ${message}=    Generate Can Message By Signal Name    FCM_TrackingL    1    FCM_TrackingR    0
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Log    检查仪表显示
+    Sleep    1s
+    ${res}=    Find Target Image    ${Img_FCM_TrackingL}    
+    Should Be True    ${res}  
+
+    Log    左右车道线被有效识别
+    ${message}=    Generate Can Message By Signal Name    FCM_TrackingL    1    FCM_TrackingR    1
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Log    检查仪表显示
+    Sleep    1s
+    ${res}=    Find Target Image    ${Img_FCM_TrackingLR}    
+    Should Be True    ${res}  
+
+    [Teardown]    Stop All Signals And Stop Logcat
+
+2.4.3.1 车道偏离预警（LDW）
+    [Setup]    Start Capture Logs And Set System PowerMode On
+    
+    Log    左偏离报警
+    ${message}=    Generate Can Message By Signal Name    FCM_TrackingL    1    FCM_TrackingR    1    FCM_LDW_L    1    FCM_LDW_R    0
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Log    检查仪表显示
+    Sleep    1s
+    ${res}=    Get Element Text And Match    ${Txt_ClusterWaringID}    ${Img_SpdLineLeft_Id}    
+    Should Be True    ${res}  
+
+    Log    右偏离报警
+    ${message}=    Generate Can Message By Signal Name    FCM_TrackingL    1    FCM_TrackingR    1    FCM_LDW_L    0    FCM_LDW_R    1
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Log    检查仪表显示
+    Sleep    1s
+    ${res}=    Get Element Text And Match    ${Txt_ClusterWaringID}    ${Img_SpdLineRight_Id}    
+    Should Be True    ${res}  
+    [Teardown]    Stop All Signals And Stop Logcat
+
+2.4.3.2 LDW系统状态指示灯
+    [Setup]    Start Capture Logs And Set System PowerMode On
+    
+    Log    指示灯： 显示黄色常 文字提示：车道偏离系统关闭（A级，3秒后文字消失）
+    ${message}=    Generate Can Message By Signal Name    FCM_LDW_Sts    0    
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+
+    ${value}=    Evaluate    random.randint(1,2)    random
+    ${message}=    Generate Can Message By Signal Name    FCM_LDW_Sts    ${value}    
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Log    检查仪表显示
+    Sleep    1s
+    ${res}=    Get Element Text And Match    ${Txt_ClusterWaringID}    车道偏离系统关闭    
+    Should Be True    ${res}  
+    ${res}=    Find Target Image    ${Img_LDW_Status_0x1}
+    Should Be True    ${res}
+    Sleep    3s
+    ${res}=    Get Element Text And Match    ${Txt_ClusterWaringID}    车道偏离系统关闭    
+    Should Not Be True    ${res}  
+    
+    Log    指示灯：显示黄色常亮;文字提示：车道偏离系统故障（A级，3秒后文字消失）
+    ${message}=    Generate Can Message By Signal Name    FCM_LDW_Sts    14    
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Log    检查仪表显示
+    Sleep    1s
+    ${res}=    Get Element Text And Match    ${Txt_ClusterWaringID}    车道偏离系统故障    
+    Should Be True    ${res}  
+    ${res}=    Find Target Image    ${Img_LDW_Status_0xe}
+    Should Be True    ${res}
+    Sleep    3s
+    ${res}=    Get Element Text And Match    ${Txt_ClusterWaringID}    车道偏离系统故障    
+    Should Not Be True    ${res}  
+
+    [Teardown]    Stop All Signals And Stop Logcat
+
+
+2.4.4.1 前碰撞预警（FCW）
+    [Setup]    Start Capture Logs And Set System PowerMode On
+    
+    Log    二轮车紧急制动：前方车模：红色；红色扇形距离闪烁提醒;小图标+红色文本提示：碰撞危险，自动紧急制动！
+    ${message}=    Generate Can Message By Signal Name    FCM_ColWarnLevel   9  
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Sleep    1s
+    ${res}=    Get Element Text And Match    ${Txt_ClusterWaringID}    碰撞危险，自动紧急制动！
+    Should Be True    ${res} 
+    ${res}=    Find Target Image    ${Img_FCW_FrontMotoRed}
+    Should Be True    ${res}
+    
+    Log    RCW二级预警：前方车模：红色；灰色扇形距离闪烁提醒；小图标+橙色文本提示：前方车辆，碰撞危险！
+    ${message}=    Generate Can Message By Signal Name    FCM_ColWarnLevel   8  
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Sleep    1s
+    ${res}=    Get Element Text And Match    ${Txt_ClusterWaringID}    前方车辆，碰撞危险！ 
+    Should Be True    ${res} 
+    ${res}=    Find Target Image    ${Img_FCW_FrontMotoRed}
+    Should Be True    ${res}
+    
+    Log    RCW一级预警：前方车模：白色；灰色扇形距离闪烁提醒；蓝色文本提示：前方车辆，请保持安全距离！
+    ${message}=    Generate Can Message By Signal Name    FCM_ColWarnLevel   7  
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Sleep    1s
+    ${res}=    Get Element Text And Match    ${Txt_ClusterWaringID}    前方车辆，请保持安全距离！  
+    Should Be True    ${res} 
+    ${res}=    Find Target Image    ${Img_FCW_FrontMotoWhite}
+    Should Be True    ${res}
+    
+    Log    行人紧急制动：前方行人：不显示；红色扇形距离闪烁提醒；小图标+红色文本提示：“碰撞危险，自动紧急制动！”
+    ${message}=    Generate Can Message By Signal Name    FCM_ColWarnLevel   6  
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Sleep    1s
+    ${res}=    Get Element Text And Match    ${Txt_ClusterWaringID}    碰撞危险，自动紧急制动！  
+    Should Be True    ${res}  
+    
+    Log    PCW二级预警：前方行人：不显示；灰色扇形距离闪烁提醒;小图标+橙色文本提示：“前方行人，碰撞危险！”
+    ${message}=    Generate Can Message By Signal Name    FCM_ColWarnLevel   5  
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Sleep    1s
+    ${res}=    Get Element Text And Match    ${Txt_ClusterWaringID}    前方行人，碰撞危险！  
+    Should Be True    ${res}  
+    
+    Log    PCW一级预警：前方行人：不显示；灰色扇形距离闪烁提醒;蓝色文本提示：“前方行人，请保持安全距离人！”
+    ${message}=    Generate Can Message By Signal Name    FCM_ColWarnLevel   4  
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Sleep    1s
+    ${res}=    Get Element Text And Match    ${Txt_ClusterWaringID}    前方行人，请保持安全距离人！  
+    Should Be True    ${res}  
+    
+    Log    AEB紧急制动：前方车模：红色;红色扇形距离闪烁提醒;小图标+红色文本提示：碰撞危险，自动紧急制动！
+    ${message}=    Generate Can Message By Signal Name    FCM_ColWarnLevel   3  
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Sleep    1s
+    ${res}=    Get Element Text And Match    ${Txt_ClusterWaringID}    碰撞危险，自动紧急制动！  
+    Should Be True    ${res}  
+    ${res}=    Find Target Image    ${Img_FCW_FrontCarRed}
+    Should Be True    ${res}
+    
+    Log    FCW二级预警：前方车模：红色；灰色扇形距离闪烁提醒；小图标+橙色文本提示：前方车辆，碰撞危险！
+    ${message}=    Generate Can Message By Signal Name    FCM_ColWarnLevel   2  
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Sleep    1s
+    ${res}=    Get Element Text And Match    ${Txt_ClusterWaringID}    前方车辆，碰撞危险！  
+    Should Be True    ${res}  
+    ${res}=    Find Target Image    ${Img_FCW_FrontCarRed}
+    Should Be True    ${res}
+    
+    Log    FCW一级预警;前方车模：白色灰色扇形距离闪烁提醒;蓝色文本提示：前方车辆，请保持安全距离！
+    ${message}=    Generate Can Message By Signal Name    FCM_ColWarnLevel   1  
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Sleep    1s
+    ${res}=    Get Element Text And Match    ${Txt_ClusterWaringID}    前方车辆，请保持安全距离！    
+    Should Be True    ${res}  
+    ${res}=    Find Target Image    ${Img_FCW_FrontCarWhite}
+    Should Be True    ${res}
+
+    [Teardown]    Stop All Signals And Stop Logcat
+
+2.4.4.2 AEB目标状态-车辆目标距离
+    [Setup]    Start Capture Logs And Set System PowerMode On
+    
+    Log    车辆目标距离
+    ${value}=    Evaluate    random.randint(1,250)    random
+    ${message}=    Generate Can Message By Signal Name    FCM_RelVeh_Dis   ${value}  
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Sleep    1s
+    ${res}=    Get Element Text    ${Txt_FCM_RelVeh_Dis_Id}
+    Should Be Equal As Strings    ${res}    ${value}m 
+    
+    Log    车辆目标距离
+    ${value}=    Evaluate    random.randint(1,250)    random
+    ${message}=    Generate Can Message By Signal Name    FCM_RelVeh_Dis   0  
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Sleep    1s
+    ${res}=    Is Element Exist    ${Txt_FCM_RelVeh_Dis_Id}
+    Should Not Be True    ${res}
+    
+    [Teardown]    Stop All Signals And Stop Logcat
+
+2.4.5.1 交通标识识别（TSR）-限速标识识别
+    [Setup]    Start Capture Logs And Set System PowerMode On
+
+    Log    00xFF无效时图标内显示--
+    ${message}=    Generate Can Message By Signal Name    FCM_SLIF_Value    255  
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Sleep    1s
+    Wait For Element    ${Txt_FCM_SpdLimit_Id}
+    ${res}=    Get Element Text    ${Txt_FCM_SpdLimit_Id}
+    Should Be Equal As Strings    ${res}    -- 
+    
+    Log    图标闪烁（频率同提示音），直到限速解除或未超速
+    ${value}=    Evaluate    random.randint(1,254)    random
+    ${message}=    Generate Can Message By Signal Name    FCM_SLIF_Value    ${value}  
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Sleep    1s
+    Wait For Element    ${Txt_FCM_SpdLimit_Id}
+    ${res}=    Get Element Text    ${Txt_FCM_SpdLimit_Id}
+    Should Be Equal As Strings    ${res}    ${value} 
+    
+    Log    解除限速FCM_SLIF_Value0x1~0xFF→FCM_SLIF_Value0x0取消限速指示灯显示5秒后隐藏
+    ${message}=    Generate Can Message By Signal Name    FCM_SLIF_Value    0 
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Sleep    1s
+    ${res}=    Find Target Image    ${Img_FCM_SLIF_Cancel}
+    Should Be True    ${res}
+
+    [Teardown]    Stop All Signals And Stop Logcat
+
+2.4.5.2 交通标识识别（TSR）-限高标识识别
+    [Setup]    Start Capture Logs And Set System PowerMode On
+
+    Log    0xFF无效时图标内显示--
+    ${message}=    Generate Can Message By Signal Name    FCM_HLI_Value    25.5  
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Sleep    1s
+    Wait For Element    ${Txt_FCM_HighLimit_Id}
+    ${res}=    Get Element Text    ${Txt_FCM_HighLimit_Id}
+    Should Be Equal As Strings    ${res}    -- 
+    
+    Log   仪表显示限高指示灯，常亮
+    ${value}=    Evaluate    round(random.randint(10,99)*0.1,2)    random
+    # ${display_value}=    Evaluate    '{.1f}'.format(str(${value}))
+    Log    期望显示限高值为${value}m
+    ${message}=    Generate Can Message By Signal Name    FCM_HLI_Value    ${value}  
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Sleep    1s
+    Wait For Element    ${Txt_FCM_HighLimit_Id}
+    ${res}=    Get Element Text    ${Txt_FCM_HighLimit_Id}
+    Should Be Equal As Strings    ${res}    ${value}m 
+    
+    Log   最大值显示9.9，超过显示--
+    ${value}=    Evaluate    random.randint(100,254)*0.1    random
+    ${message}=    Generate Can Message By Signal Name    FCM_HLI_Value    ${value}  
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Sleep    1s
+    Wait For Element    ${Txt_FCM_HighLimit_Id}
+    ${res}=    Get Element Text    ${Txt_FCM_HighLimit_Id}
+    Should Be Equal As Strings    ${res}    -- 
+    
+    Log    取消限高提示FCM_HLI_Value0x0~0xFF→FCM_HLI_Value0x0限高指示灯消失
+    ${message}=    Generate Can Message By Signal Name    FCM_HLI_Value    0 
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Sleep    1s
+    ${res}=    Wait For Element    ${Txt_FCM_HighLimit_Id}
+    Should Be True    ${res} is None
+
+    [Teardown]    Stop All Signals And Stop Logcat
+
+
+2.4.6 摄像头&雷达标定
+
+    [Setup]    Start Capture Logs And Set System PowerMode On
+
+    Log    0x0：Uncalibrated 无提示
+    ${message}=    Generate Can Message By Signal Name    FCM_Ext_CalibrationStatus    0   
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Sleep    1s
+    ${res}=    Is Element Exist    前智能相机未标定
+    Should Not Be True    ${res}  
+
+    Log    0x1：Uncalibrated（未校准）提示“前智能相机未标定”，跟随信号显示，至少显示3秒
+    ${message}=    Generate Can Message By Signal Name    FCM_Ext_CalibrationStatus    1   
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Sleep    1s
+    ${res}=    Is Element Exist    前智能相机未标定
+    Should Be True    ${res}  
+
+    Log    0x0：Uncalibrated 无提示
+    ${message}=    Generate Can Message By Signal Name    FCM_FRM_CalibrationStatus    0   
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Sleep    1s
+    ${res}=    Is Element Exist    前毫米波雷达未标定
+    Should Not Be True    ${res}  
+
+    Log    0x1：Uncalibrated（未校准）提示“前毫米波雷达未标定 ”，跟随信号显示，至少显示3秒
+    ${message}=    Generate Can Message By Signal Name    FCM_FRM_CalibrationStatus    1   
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Sleep    1s
+    ${res}=    Is Element Exist    前毫米波雷达未标定
+    Should Be True    ${res}  
+
+    [Teardown]    Stop All Signals And Stop Logcat
+
 3.1 车速显示
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     Log    设置车速ESC_VehicleSpeed在0~199km/h之间
     ${value}=    Evaluate    random.randint(0,199)    random
     IF    ${value}<5
@@ -48,7 +406,6 @@ Resource          ../../resources/CanCommunication.robot
 
 3.2 档位显示
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     Log    周期发送VCU_VhclActlGearPos为0x0
     ${message}=    Generate Can Message By Signal Name    VCU_VhclActlGearPos    0    VCU_VhclActlGearPosV    1
     Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
@@ -94,7 +451,6 @@ Resource          ../../resources/CanCommunication.robot
 
 3.3 总里程（ODO）
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     Log    仪表切换到总里程页，设置车速ESC_VehicleSpeed为120km/h
     Swipe Cluster View To First Page
     Sleep    1s
@@ -147,7 +503,6 @@ Resource          ../../resources/CanCommunication.robot
 
 3.11.1 电流信息-仪表侧
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     Log    仪表切换到动力电池页，周期发送BMS_ActlExchgCurnt为30A
     Swipe Cluster View To Last Page
     ${value}=    Evaluate    random.randint(-1000,1000)    random
@@ -177,7 +532,6 @@ Resource          ../../resources/CanCommunication.robot
 
 3.11.2 整车电压-仪表侧
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     Log    仪表切换到动力电池页，周期发送BMS_HVBatActlVoltage为220V
     Swipe Cluster View To Last Page
     ${value}=    Evaluate    random.uniform(0,1000)    random
@@ -208,9 +562,8 @@ Resource          ../../resources/CanCommunication.robot
 
 3.11.3 蓄电池电压-仪表侧
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     Swipe Cluster View To Last Page
-    ${res}=    Is Element Exist    ${Txt_KL30VoltageId}
+    ${res}=    Get Element Text And Match    ${Txt_ClusterWaringID}    ${Txt_KL30VoltageId}
     Should Be True    ${res}
 
     Log    1、显示为蓄电池电压，显示形式：保留一位小数
@@ -244,7 +597,6 @@ Resource          ../../resources/CanCommunication.robot
 
 3.4.1 驾驶模式-经济模式指示灯
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     Log    周期发送VCU_VehActDrvMod1为0x0
     ${message}=    Generate Can Message By Signal Name    VCU_VehActDrvMod1    0
     Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
@@ -268,7 +620,6 @@ Resource          ../../resources/CanCommunication.robot
 
 3.4.2 驾驶模式-AI模式指示灯
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     Log    周期发送VCU_VehActDrvMod1为0x0
     ${message}=    Generate Can Message By Signal Name    VCU_VehActDrvMod1    0
     Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
@@ -292,7 +643,6 @@ Resource          ../../resources/CanCommunication.robot
 
 3.4.3 驾驶模式-自定义模式指示灯
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     Log    周期发送VCU_VehActDrvMod1为0x3
     ${message}=    Generate Can Message By Signal Name    VCU_VehActDrvMod1    3
     Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
@@ -312,7 +662,6 @@ Resource          ../../resources/CanCommunication.robot
 
 3.7 状态栏_剩余电量
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     Log    周期发送BMS_BatSOC_Rpt大于50
     ${value}=    Evaluate    random.randint(51,100)    random
     ${disval}=    Evaluate    str(${value})
@@ -357,13 +706,11 @@ Resource          ../../resources/CanCommunication.robot
 
 3.8 状态栏_续航里程
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     Log     见VehicleControl-5.1 续航里程显示切换
     [Teardown]    Stop All Signals And Stop Logcat
 
 3.9 驱动能力和回收能力（功率表）显示
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     Log    周期发送VCU_MotorActualPowerType为0x0并设置实际和后备驱动功率的值
     ${index}=    Evaluate    random.randint(0,int(204.6/0.2))    random
     ${actvalue}=    Evaluate    ${index}*0.2
@@ -400,7 +747,6 @@ Resource          ../../resources/CanCommunication.robot
 
 3.10.1 平均能耗
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     Log    仪表切换到平均能耗页，周期发送VCU_VhclPwrCnsmpAvrg为0.1~51.1中的一个值
     Swipe Cluster View To First Page
     Sleep    0.5s
@@ -433,7 +779,7 @@ Resource          ../../resources/CanCommunication.robot
 #     [Setup]    Start Capture Logs And Set System PowerMode On
         #Clear ACC System Fault
 #     Log    仪表切换到瞬时能耗页，周期发送VCU_VhclActlCnsmPwr为-51.1~51.1中的一个值
-#     ${res}=    Is Element Exist    ${Txt_ActPowerConsume}
+#     ${res}=    Get Element Text And Match    ${Txt_ClusterWaringID}    ${Txt_ActPowerConsume}
 #     IF    ${res}==${False}
 #         Swipe Cluster View To First Page
 #         Swipe Coordinates    294    563    0    563
@@ -462,7 +808,6 @@ Resource          ../../resources/CanCommunication.robot
 
 4.1 位置灯状态指示
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     Log    周期发送BCM_PosLampSta为0x0
     ${message}=    Generate Can Message By Signal Name    BCM_PosLampSta    0
     Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
@@ -487,7 +832,6 @@ Resource          ../../resources/CanCommunication.robot
 
 4.2 近光灯状态指示
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     Log    周期发送BCM_LowBeamSta为0x0
     ${message}=    Generate Can Message By Signal Name    BCM_LowBeamSta    0
     Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
@@ -512,7 +856,6 @@ Resource          ../../resources/CanCommunication.robot
 
 4.3 远光灯状态指示
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     Log    周期发送BCM_HighBeamSta为0x0
     ${message}=    Generate Can Message By Signal Name    BCM_HighBeamSta    0
     Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
@@ -537,7 +880,6 @@ Resource          ../../resources/CanCommunication.robot
 
 4.4 自动远近光灯状态指示
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     Log    周期发送FCM_HMASts为0x0
     ${message}=    Generate Can Message By Signal Name    FCM_HMASts    0
     Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
@@ -583,7 +925,6 @@ Resource          ../../resources/CanCommunication.robot
 
 4.5 前雾灯状态指示
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     Log    周期发送BCM_FogLampSta_Front为0x0
     ${message}=    Generate Can Message By Signal Name    BCM_FogLampSta_Front    0
     Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
@@ -608,7 +949,6 @@ Resource          ../../resources/CanCommunication.robot
 
 4.6 后雾灯状态指示
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     Log    周期发送BCM_FogLampSta_Rear为0x0
     ${message}=    Generate Can Message By Signal Name    BCM_FogLampSta_Rear    0
     Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
@@ -633,7 +973,6 @@ Resource          ../../resources/CanCommunication.robot
 
 4.6.1 制动灯
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     Log    周期发送BCM_BrakeLampSta为0x0
     ${message}=    Generate Can Message By Signal Name    BCM_BrakeLampSta    0
     Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
@@ -658,7 +997,6 @@ Resource          ../../resources/CanCommunication.robot
 
 4.7.1 左转向灯状态指示
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     Log    周期发送BCM_TurnLampSta_Left为0x0
     ${message}=    Generate Can Message By Signal Name    BCM_TurnLampSta_Left    0
     Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
@@ -683,7 +1021,6 @@ Resource          ../../resources/CanCommunication.robot
 
 4.7.2 右转向灯状态指示
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     Log    周期发送BCM_TurnLampSta_Right为0x0
     ${message}=    Generate Can Message By Signal Name    BCM_TurnLampSta_Right    0
     Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
@@ -708,7 +1045,6 @@ Resource          ../../resources/CanCommunication.robot
 
 4.7.3 危险报警灯状态指示
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     Log    周期发送BCM_TurnLampSta_Left为0x0和BCM_TurnLampSta_Right为0x0
     ${message}=    Generate Can Message By Signal Name    BCM_TurnLampSta_Left    0    BCM_TurnLampSta_Right    0
     Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
@@ -739,7 +1075,6 @@ Resource          ../../resources/CanCommunication.robot
 
 4.8 P档故障灯
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     Log    周期发送VhclPGearError为0x0
     ${message}=    Generate Can Message By Signal Name    VCU_VhclPGearError    0
     Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
@@ -768,7 +1103,6 @@ Resource          ../../resources/CanCommunication.robot
 
 4.9.1 主驾车门未关提醒指示灯
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     FOR    ${GearPos}    IN    0    1
         Log    P档和N档情况下，周期发送BCM_DoorAjarSta_FL为0x0
         ${message}=    Generate Can Message By Signal Name    BCM_DoorAjarSta_FL    0
@@ -802,7 +1136,7 @@ Resource          ../../resources/CanCommunication.robot
         Sleep    1s
         ${res}    Find Target Image    ${Img_DoorOpen}
         Should Not Be True    ${res}
-        ${res}=    Is Element Exist    ${Txt_DrvDoorOpen}
+        ${res}=    Get Element Text And Match    ${Txt_ClusterWaringID}    ${Txt_DrvDoorOpen}
         Should Not Be True    ${res}
         Log    D档和R档情况下，周期发送BCM_DoorAjarSta_FL为0x1
         ${gearposmsg}=    Generate Can Message By Signal Name    VCU_VhclActlGearPos    ${GearPos}    VCU_VhclActlGearPosV    1
@@ -814,7 +1148,7 @@ Resource          ../../resources/CanCommunication.robot
         Sleep    1s
         ${res}    Find Target Image    ${Img_DoorOpen}
         Should Be True    ${res}
-        ${res}=    Is Element Exist    ${Txt_DrvDoorOpen}
+        ${res}=    Get Element Text And Match    ${Txt_ClusterWaringID}    ${Txt_DrvDoorOpen}
         Should Be True    ${res}
 
         Log    节点丢失指示灯熄灭
@@ -830,7 +1164,6 @@ Resource          ../../resources/CanCommunication.robot
 
 4.9.2 副驾车门未关提醒指示灯
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     FOR    ${GearPos}    IN    0    1
         Log    P档和N档情况下，周期发送BCM_DoorAjarSta_FR为0x0
         ${message}=    Generate Can Message By Signal Name    BCM_DoorAjarSta_FR    0
@@ -864,7 +1197,7 @@ Resource          ../../resources/CanCommunication.robot
         Sleep    1s
         ${res}    Find Target Image    ${Img_DoorOpen}
         Should Not Be True    ${res}
-        ${res}=    Is Element Exist    ${Txt_PassDoorOpen}
+        ${res}=    Get Element Text And Match    ${Txt_ClusterWaringID}    ${Txt_PassDoorOpen}
         Should Not Be True    ${res}
         Log    D档和R档情况下，周期发送BCM_DoorAjarSta_FR为0x1
         ${gearposmsg}=    Generate Can Message By Signal Name    VCU_VhclActlGearPos    ${GearPos}    VCU_VhclActlGearPosV    1
@@ -876,7 +1209,7 @@ Resource          ../../resources/CanCommunication.robot
         Sleep    1s
         ${res}    Find Target Image    ${Img_DoorOpen}
         Should Be True    ${res}
-        ${res}=    Is Element Exist    ${Txt_PassDoorOpen}
+        ${res}=    Get Element Text And Match    ${Txt_ClusterWaringID}    ${Txt_PassDoorOpen}
         Should Be True    ${res}
 
         Log    节点丢失指示灯熄灭
@@ -892,7 +1225,6 @@ Resource          ../../resources/CanCommunication.robot
 
 4.9.3 隔板门未关提示指示灯
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     FOR    ${GearPos}    IN    0    1
         Log    P档和N档情况下，周期发送BCM_DoorAjarSta_RR为0x0
         ${message}=    Generate Can Message By Signal Name    BCM_DoorAjarSta_RR    0
@@ -927,7 +1259,7 @@ Resource          ../../resources/CanCommunication.robot
         Sleep    1s
         ${res}    Find Target Image    ${Img_DoorOpen}
         Should Not Be True    ${res}
-        ${res}=    Is Element Exist    ${Txt_RRDoorOpen}
+        ${res}=    Get Element Text And Match    ${Txt_ClusterWaringID}    ${Txt_RRDoorOpen}
         Should Not Be True    ${res}
 
         Log    D档和R档情况下，周期发送BCM_DoorAjarSta_RR为0x1
@@ -941,7 +1273,7 @@ Resource          ../../resources/CanCommunication.robot
         Sleep    1s
         ${res}    Find Target Image    ${Img_DoorOpen}
         Should Be True    ${res}
-        ${res}=    Is Element Exist    ${Txt_RRDoorOpen}
+        ${res}=    Get Element Text And Match    ${Txt_ClusterWaringID}    ${Txt_RRDoorOpen}
         Should Be True    ${res}
         
         Log    节点丢失指示灯熄灭
@@ -957,7 +1289,6 @@ Resource          ../../resources/CanCommunication.robot
 
 4.9.4 后背门未关提醒指示灯
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     FOR    ${GearPos}    IN    0    1
         Log    P档和N档情况下，周期发送BCM_AjarSta_Trunk为0x0
         ${message}=    Generate Can Message By Signal Name    BCM_AjarSta_Trunk    0
@@ -992,7 +1323,7 @@ Resource          ../../resources/CanCommunication.robot
         Sleep    1s
         ${res}    Find Target Image    ${Img_DoorOpen}
         Should Not Be True    ${res}
-        ${res}=    Is Element Exist    ${Txt_TrunkDoorOpen}
+        ${res}=    Get Element Text And Match    ${Txt_ClusterWaringID}    ${Txt_TrunkDoorOpen}
         Should Not Be True    ${res}
         Log    D档和R档情况下，周期发送BCM_AjarSta_Trunk为0x1
         ${gearposmsg}=    Generate Can Message By Signal Name    VCU_VhclActlGearPos    ${GearPos}    VCU_VhclActlGearPosV    1
@@ -1004,7 +1335,7 @@ Resource          ../../resources/CanCommunication.robot
         Sleep    1s
         ${res}    Find Target Image    ${Img_DoorOpen}
         Should Be True    ${res}
-        ${res}=    Is Element Exist    ${Txt_TrunkDoorOpen}
+        ${res}=    Get Element Text And Match    ${Txt_ClusterWaringID}    ${Txt_TrunkDoorOpen}
         Should Be True    ${res}
         
         Log    节点丢失指示灯熄灭
@@ -1020,7 +1351,6 @@ Resource          ../../resources/CanCommunication.robot
 
 4.10 请将钥匙靠近点火线圈
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     Log    周期发送BCM_IndicationKeyCloser为0x0
     ${message}=    Generate Can Message By Signal Name    BCM_IndicationKeyCloser    0
     Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
@@ -1036,7 +1366,7 @@ Resource          ../../resources/CanCommunication.robot
     Sleep    1s
     ${res}    Find Target Image    ${Img_IndicationKeyCloser}
     Should Be True    ${res}
-    ${res}=    Is Element Exist    ${Txt_IndicationKeyCloser}
+    ${res}=    Get Element Text And Match    ${Txt_ClusterWaringID}    ${Txt_IndicationKeyCloser}
     Should Be True    ${res}
         
     Log    节点丢失指示灯熄灭
@@ -1044,20 +1374,19 @@ Resource          ../../resources/CanCommunication.robot
     Sleep    2
     ${res}    Find Target Image    ${Img_IndicationKeyCloser}
     Should Not Be True    ${res}
-    ${res}=    Is Element Exist    ${Txt_IndicationKeyCloser}
+    ${res}=    Get Element Text And Match    ${Txt_ClusterWaringID}    ${Txt_IndicationKeyCloser}
     Should Not Be True    ${res}
 
     [Teardown]    Stop All Signals And Stop Logcat
 
 4.11 提示请挂驻车档
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     Log    周期发送BCM_IndicationShifttoNeutral为0x0
     ${message}=    Generate Can Message By Signal Name    BCM_IndicationShifttoNeutral    0
     Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
     Log    检查仪表显示
     Sleep    1s
-    ${res}=    Is Element Exist    ${Txt_IndicationShifttoNeutral}
+    ${res}=    Get Element Text And Match    ${Txt_ClusterWaringID}    ${Txt_IndicationShifttoNeutral}
     Should Not Be True    ${res}
     Sleep    2s
         
@@ -1066,19 +1395,18 @@ Resource          ../../resources/CanCommunication.robot
     Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
     Log    检查仪表显示
     Sleep    1s
-    ${res}=    Is Element Exist    ${Txt_IndicationShifttoNeutral}
+    ${res}=    Get Element Text And Match    ${Txt_ClusterWaringID}    ${Txt_IndicationShifttoNeutral}
     Should Be True    ${res}
     Sleep    3
     Log    节点丢失指示灯熄灭
     Delete Last Cyclic Can Message
     Sleep    2
-    ${res}=    Is Element Exist    ${Txt_IndicationShifttoNeutral}
+    ${res}=    Get Element Text And Match    ${Txt_ClusterWaringID}    ${Txt_IndicationShifttoNeutral}
     Should Not Be True    ${res}
     [Teardown]    Stop All Signals And Stop Logcat
 
 4.12 钥匙电量低
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     Log    周期发送BCM_KeyLoBattLvlWarn为0x0
     ${message}=    Generate Can Message By Signal Name    BCM_KeyLoBattLvlWarn    0
     Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
@@ -1093,7 +1421,7 @@ Resource          ../../resources/CanCommunication.robot
     Sleep    1s
     ${res}    Find Target Image    ${Img_KeyLoBattLvlWarn}
     Should Be True    ${res}
-    ${res}=    Is Element Exist    ${Txt_KeyLoBattLvlWarn}
+    ${res}=    Get Element Text And Match    ${Txt_ClusterWaringID}    ${Txt_KeyLoBattLvlWarn}
     Should Be True    ${res}
 
     Log    节点丢失指示灯熄灭
@@ -1101,13 +1429,12 @@ Resource          ../../resources/CanCommunication.robot
     Sleep    2
     ${res}    Find Target Image    ${Img_KeyLoBattLvlWarn}
     Should Not Be True    ${res}
-    ${res}=    Is Element Exist    ${Txt_KeyLoBattLvlWarn}
+    ${res}=    Get Element Text And Match    ${Txt_ClusterWaringID}    ${Txt_KeyLoBattLvlWarn}
     Should Not Be True    ${res}
     [Teardown]    Stop All Signals And Stop Logcat
 
 4.13 防盗认证未通过
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     Log    周期发送INV_AntithftAuthRslt为0x0
     ${message}=    Generate Can Message By Signal Name    INV_AntithftAuthRslt    0
     Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
@@ -1129,7 +1456,7 @@ Resource          ../../resources/CanCommunication.robot
     Sleep    1s
     ${res}    Find Target Image    ${Img_AntithftAuthRslt}
     Should Be True    ${res}
-    ${res}=    Is Element Exist    ${Txt_AntithftAuthRslt}
+    ${res}=    Get Element Text And Match    ${Txt_ClusterWaringID}    ${Txt_AntithftAuthRslt}
     Should Be True    ${res}
 
     Log    节点丢失指示灯熄灭
@@ -1137,13 +1464,12 @@ Resource          ../../resources/CanCommunication.robot
     Sleep    2
     ${res}    Find Target Image    ${Img_AntithftAuthRslt}
     Should Not Be True    ${res}
-    ${res}=    Is Element Exist    ${Txt_AntithftAuthRslt}
+    ${res}=    Get Element Text And Match    ${Txt_ClusterWaringID}    ${Txt_AntithftAuthRslt}
     Should Not Be True    ${res}
     [Teardown]    Stop All Signals And Stop Logcat
 
 4.14 钥匙离开车内警告
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     Log    周期发送BCM_WarnKeyOutReminder为0x0
     ${message}=    Generate Can Message By Signal Name    BCM_WarnKeyOutReminder    0
     Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
@@ -1158,7 +1484,7 @@ Resource          ../../resources/CanCommunication.robot
     Sleep    1s
     ${res}    Find Target Image    ${Img_WarnKeyOutReminder}
     Should Be True    ${res}
-    ${res}=    Is Element Exist    ${Txt_WarnKeyOutReminder}
+    ${res}=    Get Element Text And Match    ${Txt_ClusterWaringID}    ${Txt_WarnKeyOutReminder}
     Should Be True    ${res}
 
     Log    节点丢失指示灯熄灭
@@ -1166,13 +1492,12 @@ Resource          ../../resources/CanCommunication.robot
     Sleep    2
     ${res}    Find Target Image    ${Img_WarnKeyOutReminder}
     Should Not Be True    ${res}
-    ${res}=    Is Element Exist    ${Txt_WarnKeyOutReminder}
+    ${res}=    Get Element Text And Match    ${Txt_ClusterWaringID}    ${Txt_WarnKeyOutReminder}
     Should Not Be True    ${res}
     [Teardown]    Stop All Signals And Stop Logcat
 
 4.15 钥匙未找到
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     Log    周期发送BCM_WarnNoKeyFound为0x0
     ${message}=    Generate Can Message By Signal Name    BCM_WarnNoKeyFound    0
     Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
@@ -1187,7 +1512,7 @@ Resource          ../../resources/CanCommunication.robot
     Sleep    1s
     ${res}    Find Target Image    ${Img_WarnNoKeyFound}
     Should Be True    ${res}
-    ${res}=    Is Element Exist    ${Txt_WarnNoKeyFound}
+    ${res}=    Get Element Text And Match    ${Txt_ClusterWaringID}    ${Txt_WarnNoKeyFound}
     Should Be True    ${res}
 
     Log    节点丢失指示灯熄灭
@@ -1195,19 +1520,18 @@ Resource          ../../resources/CanCommunication.robot
     Sleep    2
     ${res}    Find Target Image    ${Img_WarnNoKeyFound}
     Should Not Be True    ${res}
-    ${res}=    Is Element Exist    ${Txt_WarnNoKeyFound}
+    ${res}=    Get Element Text And Match    ${Txt_ClusterWaringID}    ${Txt_WarnNoKeyFound}
     Should Not Be True    ${res}
     [Teardown]    Stop All Signals And Stop Logcat
     
 4.16 车内存在有效钥匙警告
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     Log    周期发送BCM_AvaluebleKeyInCar为0x0
     ${message}=    Generate Can Message By Signal Name    BCM_AvaluebleKeyInCar    0
     Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
     Log    检查仪表显示
     Sleep    3s
-    ${res}=    Is Element Exist    ${Txt_AvaluebleKeyInCar}
+    ${res}=    Get Element Text And Match    ${Txt_ClusterWaringID}    ${Txt_AvaluebleKeyInCar}
     Should Not Be True    ${res}
     Log    周期发送BCM_AvaluebleKeyInCar为0x0
     ${message}=    Generate Can Message By Signal Name    BCM_AvaluebleKeyInCar    0
@@ -1219,13 +1543,13 @@ Resource          ../../resources/CanCommunication.robot
     Log    检查仪表显示
     Sleep    1s
     Take Screenshot And Log To Report
-    ${res}=    Is Element Exist    ${Txt_AvaluebleKeyInCar}
+    ${res}=    Get Element Text And Match    ${Txt_ClusterWaringID}    ${Txt_AvaluebleKeyInCar}
     Should Be True    ${res}
 
     Log    节点丢失指示灯熄灭
     Delete Last Cyclic Can Message
     Sleep    2
-    ${res}=    Is Element Exist    ${Txt_AvaluebleKeyInCar}
+    ${res}=    Get Element Text And Match    ${Txt_ClusterWaringID}    ${Txt_AvaluebleKeyInCar}
     Should Not Be True    ${res}
     [Teardown]    Stop All Signals And Stop Logcat
     
@@ -1236,7 +1560,7 @@ Resource          ../../resources/CanCommunication.robot
 #     ${message}=    Generate Can Message By Signal Name    BCM_Pas_wdw_Init    1
 #     Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
 #     Log    检查仪表显示
-#     ${res}=    Is Element Exist    ${Txt_Pas_wdw_Init}
+#     ${res}=    Get Element Text And Match    ${Txt_ClusterWaringID}    ${Txt_Pas_wdw_Init}
 #     Should Not Be True    ${res}
 #     Sleep    3s
 #     Log    周期发送BCM_Pas_wdw_Init为0x0
@@ -1245,19 +1569,18 @@ Resource          ../../resources/CanCommunication.robot
 #     Sleep    1s
 #     Log    检查仪表显示
 #     Take Screenshot And Log To Report
-#     ${res}=    Is Element Exist    ${Txt_Pas_wdw_Init}
+#     ${res}=    Get Element Text And Match    ${Txt_ClusterWaringID}    ${Txt_Pas_wdw_Init}
 #     Should Be True    ${res}
 
 #     Log    节点丢失指示灯熄灭
 #     Delete Last Cyclic Can Message
 #     Sleep    2
-#     ${res}=    Is Element Exist    ${Txt_Pas_wdw_Init}
+#     ${res}=    Get Element Text And Match    ${Txt_ClusterWaringID}    ${Txt_Pas_wdw_Init}
 #     Should Not Be True    ${res}
 #     [Teardown]    Stop All Signals And Stop Logcat
     
 4.18 VCU信息提示
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     Log    周期发送VCU_InfoDisp为0x1
     ${message}=    Generate Can Message By Signal Name    VCU_InfoDisp    1
     Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
@@ -1380,7 +1703,6 @@ Resource          ../../resources/CanCommunication.robot
     
 4.19 蓄电池充电指示灯（低压电池放电）
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     Log    周期发送VCU_12VBatLowVolSta 为0x1
     ${message}=    Generate Can Message By Signal Name    VCU_12VBatLowVolSta    1
     Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
@@ -1388,7 +1710,7 @@ Resource          ../../resources/CanCommunication.robot
     Log    检查仪表显示
     ${res}    Find Target Image    ${Img_12VBatLowVolSta}
     Should Be True    ${res}
-    ${res}=    Is Element Exist    ${Txt_12VBatLowVolSta0x1}
+    ${res}=    Get Element Text And Match    ${Txt_ClusterWaringID}    ${Txt_12VBatLowVolSta0x1}
     Should Not Be True    ${res}
     Log    周期发送VCU_12VBatLowVolSta为0x2
     ${message}=    Generate Can Message By Signal Name    VCU_12VBatLowVolSta    2
@@ -1397,7 +1719,7 @@ Resource          ../../resources/CanCommunication.robot
     Log    检查仪表显示
     ${res}    Find Target Image    ${Img_12VBatLowVolSta}
     Should Be True    ${res}
-    ${res}=    Is Element Exist    ${Txt_12VBatLowVolSta0x2}
+    ${res}=    Get Element Text And Match    ${Txt_ClusterWaringID}    ${Txt_12VBatLowVolSta0x2}
     Should Be True    ${res}
 
     Log    节点丢失指示灯熄灭（和系统电源模式在同一节点，不做验证）
@@ -1405,13 +1727,12 @@ Resource          ../../resources/CanCommunication.robot
     # Sleep    2
     # ${res}    Find Target Image    ${Img_12VBatLowVolSta}
     # # Should Not Be True    ${res}
-    # ${res}=    Is Element Exist    ${Txt_12VBatLowVolSta0x2}
+    # ${res}=    Get Element Text And Match    ${Txt_ClusterWaringID}    ${Txt_12VBatLowVolSta0x2}
     # Should Not Be True    ${res}
     [Teardown]    Stop All Signals And Stop Logcat
    
 4.20 车辆动力系统故障指示灯
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     Log    周期发送VCU_PCUFailSta 为0x0
     ${message}=    Generate Can Message By Signal Name    VCU_PCUFailSta    0
     Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
@@ -1419,7 +1740,7 @@ Resource          ../../resources/CanCommunication.robot
     Log    检查仪表显示
     ${res}    Find Target Image    ${Img_VCU_PCUFailSta}
     Should Not Be True    ${res}
-    ${res}=    Is Element Exist    ${Txt_VCU_PCUFailSta}
+    ${res}=    Get Element Text And Match    ${Txt_ClusterWaringID}    ${Txt_VCU_PCUFailSta}
     Should Not Be True    ${res}
     Log    周期发送VCU_PCUFailSta 为0x1
     ${message}=    Generate Can Message By Signal Name    VCU_PCUFailSta    1
@@ -1428,7 +1749,7 @@ Resource          ../../resources/CanCommunication.robot
     Log    检查仪表显示
     ${res}    Find Target Image    ${Img_VCU_PCUFailSta}
     Should Be True    ${res}
-    ${res}=    Is Element Exist    ${Txt_VCU_PCUFailSta}
+    ${res}=    Get Element Text And Match    ${Txt_ClusterWaringID}    ${Txt_VCU_PCUFailSta}
     Should Be True    ${res}
 
     Log    节点丢失指示灯熄灭（和系统电源模式在同一节点，不做验证）
@@ -1436,13 +1757,12 @@ Resource          ../../resources/CanCommunication.robot
     # Sleep    2
     # ${res}    Find Target Image    ${Img_VCU_PCUFailSta}
     # Should Not Be True    ${res}
-    # ${res}=    Is Element Exist    ${Txt_VCU_PCUFailSta}
+    # ${res}=    Get Element Text And Match    ${Txt_ClusterWaringID}    ${Txt_VCU_PCUFailSta}
     # Should Not Be True    ${res}
     [Teardown]    Stop All Signals And Stop Logcat
 
 4.21 动力系统Ready指示灯
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     FOR    ${var}    IN    1    3    0
         Log    周期发送VCU_PTActlOprtMode为${var}
         ${message}=    Generate Can Message By Signal Name    VCU_PTActlOprtMode    ${var}
@@ -1470,7 +1790,6 @@ Resource          ../../resources/CanCommunication.robot
 
 4.22 电机故障指示灯
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     FOR    ${var}    IN    1    2    3    4
         Log    周期发送VCU_PTActlOprtMode为${var}
         ${message}=    Generate Can Message By Signal Name    VCU_DrvMotorSta    ${var}
@@ -1493,7 +1812,7 @@ Resource          ../../resources/CanCommunication.robot
         Sleep    1s
         ${res}    Find Target Image    ${Img_VCU_DrvMotorSta}
         Should Be True    ${res}
-        ${res}=    Is Element Exist    ${Txt_VCU_DrvMotorSta}
+        ${res}=    Get Element Text And Match    ${Txt_ClusterWaringID}    ${Txt_VCU_DrvMotorSta}
         Should Be True    ${res}
 
         Log    节点丢失指示灯熄灭
@@ -1501,14 +1820,13 @@ Resource          ../../resources/CanCommunication.robot
         Sleep    2
         ${res}    Find Target Image    ${Img_VCU_DrvMotorSta}
         Should Not Be True    ${res}
-        ${res}=    Is Element Exist    ${Txt_VCU_DrvMotorSta}
+        ${res}=    Get Element Text And Match    ${Txt_ClusterWaringID}    ${Txt_VCU_DrvMotorSta}
         Should Not Be True    ${res}
     END
     [Teardown]    Stop All Signals And Stop Logcat
 
 4.23 定速巡航指示灯（低配）
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     Log    周期发送VCU_CruiseCtrlSta为0X0
     ${message}=    Generate Can Message By Signal Name    VCU_CruiseCtrlSta    0
     Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    
@@ -1541,7 +1859,6 @@ Resource          ../../resources/CanCommunication.robot
 
 4.24 定速巡航目标车速指示灯（低配）
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     Log    设置目标车速VCU_CruiseCtrTgtSpd在15,130km/h之间
     ${value}=    Set Variable    100
     # ${value}=    Evaluate    random.randint(15,130)    random
@@ -1565,7 +1882,6 @@ Resource          ../../resources/CanCommunication.robot
    
 4.25 跛行指示灯
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     Log    周期发送VCU_LimpHomeSta 为0x0
     ${message}=    Generate Can Message By Signal Name    VCU_LimpHomeSta    0
     Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
@@ -1573,7 +1889,7 @@ Resource          ../../resources/CanCommunication.robot
     Log    检查仪表显示
     ${res}    Find Target Image    ${Img_VCU_LimpHomeSta}
     Should Not Be True    ${res}
-    ${res}=    Is Element Exist    ${Txt_VCU_LimpHomeSta}
+    ${res}=    Get Element Text And Match    ${Txt_ClusterWaringID}    ${Txt_VCU_LimpHomeSta}
     Should Not Be True    ${res}
     Log    周期发送VCU_LimpHomeSta 为0x1
     ${message}=    Generate Can Message By Signal Name    VCU_LimpHomeSta    1
@@ -1582,7 +1898,7 @@ Resource          ../../resources/CanCommunication.robot
     Log    检查仪表显示
     ${res}    Find Target Image    ${Img_VCU_LimpHomeSta}
     Should Be True    ${res}
-    ${res}=    Is Element Exist    ${Txt_VCU_LimpHomeSta}
+    ${res}=    Get Element Text And Match    ${Txt_ClusterWaringID}    ${Txt_VCU_LimpHomeSta}
     Should Be True    ${res}
 
     Log    节点丢失指示灯熄灭（和系统电源模式在同一节点，不做验证）
@@ -1590,13 +1906,12 @@ Resource          ../../resources/CanCommunication.robot
     # Sleep    2
     # ${res}    Find Target Image    ${Img_VCU_LimpHomeSta}
     # Should Not Be True    ${res}
-    # ${res}=    Is Element Exist    ${Txt_VCU_LimpHomeSta}
+    # ${res}=    Get Element Text And Match    ${Txt_ClusterWaringID}    ${Txt_VCU_LimpHomeSta}
     # Should Not Be True    ${res}
     [Teardown]    Stop All Signals And Stop Logcat
    
 4.27 电机过热
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     Log    周期发送VCU_MotorHighTempWrning 为0x1
     ${message}=    Generate Can Message By Signal Name    VCU_MotorHighTempWrning    1
     Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
@@ -1630,13 +1945,12 @@ Resource          ../../resources/CanCommunication.robot
     Sleep    2
     ${res}    Find Target Image    ${Img_VCU_MotorHighTempWrning}
     Should Be True    ${res}
-    ${res}=    Is Element Exist    ${Txt_ClusterWaringID}
+    ${res}=    Get Element Text And Match    ${Txt_ClusterWaringID}    ${Txt_ClusterWaringID}
     Should Not Be True    ${res}
     [Teardown]    Stop All Signals And Stop Logcat
    
 4.28 陡坡缓降(HDC)工作及报警指示
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     Log    周期发送VCU_HDCStatus 为0x1
     ${message}=    Generate Can Message By Signal Name    VCU_HDCStatus    1
     Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
@@ -1661,7 +1975,6 @@ Resource          ../../resources/CanCommunication.robot
    
 4.29.1 间接式胎压报警灯
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     Log    周期发送TMPS_AbnmPrsrWarn 为0x0
     ${message}=    Generate Can Message By Signal Name    TMPS_AbnmPrsrWarn    0
     Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
@@ -1669,7 +1982,7 @@ Resource          ../../resources/CanCommunication.robot
     Log    检查仪表显示
     ${res}    Find Target Image    ${Img_TMPS_AbnmPrsrWarn}
     Should Not Be True    ${res}
-    ${res}=    Is Element Exist    ${Txt_TMPS_AbnmPrsrWarn}
+    ${res}=    Get Element Text And Match    ${Txt_ClusterWaringID}    ${Txt_TMPS_AbnmPrsrWarn}
     Should Not Be True    ${res}
     Log    周期发送TMPS_AbnmPrsrWarn 为0x1
     ${message}=    Generate Can Message By Signal Name    TMPS_AbnmPrsrWarn    1
@@ -1678,7 +1991,7 @@ Resource          ../../resources/CanCommunication.robot
     Log    检查仪表显示
     ${res}    Find Target Image    ${Img_TMPS_AbnmPrsrWarn}
     Should Be True    ${res}
-    ${res}=    Is Element Exist    ${Txt_TMPS_AbnmPrsrWarn}
+    ${res}=    Get Element Text And Match    ${Txt_ClusterWaringID}    ${Txt_TMPS_AbnmPrsrWarn}
     Should Be True    ${res}
     Sleep    1s
     Log    信号丢失≥10倍周期500ms灯亮，文本消失
@@ -1686,13 +1999,12 @@ Resource          ../../resources/CanCommunication.robot
     Sleep    2
     ${res}    Find Target Image    ${Img_TMPS_AbnmPrsrWarn}
     Should Be True    ${res}
-    ${res}=    Is Element Exist    ${Txt_TMPS_AbnmPrsrWarn}
+    ${res}=    Get Element Text And Match    ${Txt_ClusterWaringID}    ${Txt_TMPS_AbnmPrsrWarn}
     Should Not Be True    ${res}
     [Teardown]    Stop All Signals And Stop Logcat
    
 4.29.2 间接式胎压报警灯-FL
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     Log    周期发送TMPS_AbnmPrsrWarn 为0x0
     ${message}=    Generate Can Message By Signal Name    TPMS_PressureSta_FL    0
     Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
@@ -1700,7 +2012,7 @@ Resource          ../../resources/CanCommunication.robot
     Log    检查仪表显示
     ${res}    Find Target Image    ${Img_TMPS_AbnmPrsrWarn}
     Should Not Be True    ${res}
-    ${res}=    Is Element Exist    ${Txt_TMPS_AbnmPrsrWarnFL}
+    ${res}=    Get Element Text And Match    ${Txt_ClusterWaringID}    ${Txt_TMPS_AbnmPrsrWarnFL}
     Should Not Be True    ${res}
     Log    周期发送TMPS_AbnmPrsrWarn 为0x1
     ${message}=    Generate Can Message By Signal Name    TPMS_PressureSta_FL    4
@@ -1709,7 +2021,7 @@ Resource          ../../resources/CanCommunication.robot
     Log    检查仪表显示
     ${res}    Find Target Image    ${Img_TMPS_AbnmPrsrWarn}
     Should Be True    ${res}
-    ${res}=    Is Element Exist    ${Txt_TMPS_AbnmPrsrWarnFL}
+    ${res}=    Get Element Text And Match    ${Txt_ClusterWaringID}    ${Txt_TMPS_AbnmPrsrWarnFL}
     Should Be True    ${res}
 
     Log    信号丢失≥10倍周期500ms灯亮，文本消失
@@ -1717,13 +2029,12 @@ Resource          ../../resources/CanCommunication.robot
     Sleep    2
     ${res}    Find Target Image    ${Img_TMPS_AbnmPrsrWarn}
     Should Be True    ${res}
-    ${res}=    Is Element Exist    ${Txt_TMPS_AbnmPrsrWarnFL}
+    ${res}=    Get Element Text And Match    ${Txt_ClusterWaringID}    ${Txt_TMPS_AbnmPrsrWarnFL}
     Should Not Be True    ${res}
     [Teardown]    Stop All Signals And Stop Logcat
    
 4.29.2 间接式胎压报警灯-FR
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     Log    周期发送TMPS_AbnmPrsrWarn 为0x0
     ${message}=    Generate Can Message By Signal Name    TPMS_PressureSta_FR    0
     Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
@@ -1731,7 +2042,7 @@ Resource          ../../resources/CanCommunication.robot
     Log    检查仪表显示
     ${res}    Find Target Image    ${Img_TMPS_AbnmPrsrWarn}
     Should Not Be True    ${res}
-    ${res}=    Is Element Exist    ${Txt_TMPS_AbnmPrsrWarnFR}
+    ${res}=    Get Element Text And Match    ${Txt_ClusterWaringID}    ${Txt_TMPS_AbnmPrsrWarnFR}
     Should Not Be True    ${res}
     Log    周期发送TMPS_AbnmPrsrWarn 为0x1
     ${message}=    Generate Can Message By Signal Name    TPMS_PressureSta_FR    4
@@ -1740,7 +2051,7 @@ Resource          ../../resources/CanCommunication.robot
     Log    检查仪表显示
     ${res}    Find Target Image    ${Img_TMPS_AbnmPrsrWarn}
     Should Be True    ${res}
-    ${res}=    Is Element Exist    ${Txt_TMPS_AbnmPrsrWarnFR}
+    ${res}=    Get Element Text And Match    ${Txt_ClusterWaringID}    ${Txt_TMPS_AbnmPrsrWarnFR}
     Should Be True    ${res}
 
     Log    信号丢失≥10倍周期500ms灯亮，文本消失
@@ -1748,13 +2059,12 @@ Resource          ../../resources/CanCommunication.robot
     Sleep    2
     ${res}    Find Target Image    ${Img_TMPS_AbnmPrsrWarn}
     Should Be True    ${res}
-    ${res}=    Is Element Exist    ${Txt_TMPS_AbnmPrsrWarnFR}
+    ${res}=    Get Element Text And Match    ${Txt_ClusterWaringID}    ${Txt_TMPS_AbnmPrsrWarnFR}
     Should Not Be True    ${res}
     [Teardown]    Stop All Signals And Stop Logcat
    
 4.29.2 间接式胎压报警灯-RL
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     Log    周期发送TMPS_AbnmPrsrWarn 为0x0
     ${message}=    Generate Can Message By Signal Name    TPMS_PressureSta_RL    0
     Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
@@ -1762,7 +2072,7 @@ Resource          ../../resources/CanCommunication.robot
     Log    检查仪表显示
     ${res}    Find Target Image    ${Img_TMPS_AbnmPrsrWarn}
     Should Not Be True    ${res}
-    ${res}=    Is Element Exist    ${Txt_TMPS_AbnmPrsrWarnRL}
+    ${res}=    Get Element Text And Match    ${Txt_ClusterWaringID}    ${Txt_TMPS_AbnmPrsrWarnRL}
     Should Not Be True    ${res}
     Log    周期发送TMPS_AbnmPrsrWarn 为0x1
     ${message}=    Generate Can Message By Signal Name    TPMS_PressureSta_RL    4
@@ -1771,7 +2081,7 @@ Resource          ../../resources/CanCommunication.robot
     Log    检查仪表显示
     ${res}    Find Target Image    ${Img_TMPS_AbnmPrsrWarn}
     Should Be True    ${res}
-    ${res}=    Is Element Exist    ${Txt_TMPS_AbnmPrsrWarnRL}
+    ${res}=    Get Element Text And Match    ${Txt_ClusterWaringID}    ${Txt_TMPS_AbnmPrsrWarnRL}
     Should Be True    ${res}
 
     Log    信号丢失≥10倍周期500ms灯亮，文本消失
@@ -1779,13 +2089,12 @@ Resource          ../../resources/CanCommunication.robot
     Sleep    2
     ${res}    Find Target Image    ${Img_TMPS_AbnmPrsrWarn}
     Should Be True    ${res}
-    ${res}=    Is Element Exist    ${Txt_TMPS_AbnmPrsrWarnRL}
+    ${res}=    Get Element Text And Match    ${Txt_ClusterWaringID}    ${Txt_TMPS_AbnmPrsrWarnRL}
     Should Not Be True    ${res}
     [Teardown]    Stop All Signals And Stop Logcat
    
 4.29.2 间接式胎压报警灯-RR
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     Log    周期发送TMPS_AbnmPrsrWarn 为0x0
     ${message}=    Generate Can Message By Signal Name    TPMS_PressureSta_RR    0
     Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
@@ -1793,7 +2102,7 @@ Resource          ../../resources/CanCommunication.robot
     Log    检查仪表显示
     ${res}    Find Target Image    ${Img_TMPS_AbnmPrsrWarn}
     Should Not Be True    ${res}
-    ${res}=    Is Element Exist    ${Txt_TMPS_AbnmPrsrWarnRR}
+    ${res}=    Get Element Text And Match    ${Txt_ClusterWaringID}    ${Txt_TMPS_AbnmPrsrWarnRR}
     Should Not Be True    ${res}
     Log    周期发送TMPS_AbnmPrsrWarn 为0x1
     ${message}=    Generate Can Message By Signal Name    TPMS_PressureSta_RR    4
@@ -1802,7 +2111,7 @@ Resource          ../../resources/CanCommunication.robot
     Log    检查仪表显示
     ${res}    Find Target Image    ${Img_TMPS_AbnmPrsrWarn}
     Should Be True    ${res}
-    ${res}=    Is Element Exist    ${Txt_TMPS_AbnmPrsrWarnRR}
+    ${res}=    Get Element Text And Match    ${Txt_ClusterWaringID}    ${Txt_TMPS_AbnmPrsrWarnRR}
     Should Be True    ${res}
 
     Log    信号丢失≥10倍周期500ms灯亮，文本消失
@@ -1810,24 +2119,23 @@ Resource          ../../resources/CanCommunication.robot
     Sleep    2
     ${res}    Find Target Image    ${Img_TMPS_AbnmPrsrWarn}
     Should Be True    ${res}
-    ${res}=    Is Element Exist    ${Txt_TMPS_AbnmPrsrWarnRR}
+    ${res}=    Get Element Text And Match    ${Txt_ClusterWaringID}    ${Txt_TMPS_AbnmPrsrWarnRR}
     Should Not Be True    ${res}
     [Teardown]    Stop All Signals And Stop Logcat
 
 4.30.1 主驾安全带未系报警指示灯
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     Log    周期发送SRS_DrvSeatbeltBucklestatus为0x1
     ${message}=    Generate Can Message By Signal Name    SRS_DrvSeatbeltBucklestatus    1    SRS_DrvSeatbeltBuckleValid    1
     Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
     Sleep    1s  
-    ${res}    Is Element Exist    ${Img_Other_Seat_Belt_Id}   
+    ${res}    Get Element Text And Match    ${Txt_ClusterWaringID}    ${Img_Other_Seat_Belt_Id}   
     Should Not Be True    ${res}
 
     Log    连续检查5次，验证主驾安全带未系报警指示灯闪烁问题
     ${i}=   Set Variable    1  
     WHILE    ${i} < 6
-        ${res}    Is Element Exist    ${Img_Driv_Seat_Belt_Id}   
+        ${res}    Get Element Text And Match    ${Txt_ClusterWaringID}    ${Img_Driv_Seat_Belt_Id}   
         IF    ${res} == True
             BREAK
         END
@@ -1889,7 +2197,6 @@ Resource          ../../resources/CanCommunication.robot
 
 4.30.2 副驾安全带未系报警指示灯
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     Log    设置表显车速小于5
     ${i}=    Evaluate    random.randint(0,69)    random
     ${speedvalue}=    Evaluate    0.05625*${i}   
@@ -1966,7 +2273,6 @@ Resource          ../../resources/CanCommunication.robot
 
 4.30.3 中间座位安全带未系报警指示灯
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     Log    设置表显车速小于5
     ${i}=    Evaluate    random.randint(0,69)    random
     ${speedvalue}=    Evaluate    0.05625*${i}   
@@ -2042,7 +2348,6 @@ Resource          ../../resources/CanCommunication.robot
 
 4.30.4 副驾-中间座位安全带未系报警指示灯轮流显示
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     Log    设置表显车速大于等于5
     ${i}=    Evaluate    random.randint(70,3537)    random
     ${speedvalue}=    Evaluate    0.05625*${i}   
@@ -2081,7 +2386,6 @@ Resource          ../../resources/CanCommunication.robot
 
 4.31 安全气囊报警灯
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     Log    周期发送SRS_AirbagWarningLampSts,SRS_PassengerAirbagSta_Rsvr为0x1,0x0
     ${message}=    Generate Can Message By Signal Name    SRS_AirbagWarningLampSts    1    SRS_PassengerAirbagSta_Rsvr    0
     Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
@@ -2114,7 +2418,6 @@ Resource          ../../resources/CanCommunication.robot
 4.32 低速行人警示灯
     [Setup]    Start Capture Logs And Set System PowerMode On
     Log    该功能在KL15 OFF/ON条件下工作。
-    Clear ACC System Fault
     Log    周期发送AVAS_State 为0x1
     ${message}=    Generate Can Message By Signal Name    AVAS_State    1
     Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
@@ -2139,7 +2442,6 @@ Resource          ../../resources/CanCommunication.robot
 
 4.33 绝缘故障指示灯
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     Log    周期发送BMS_InsulationWrningDistgsh 为0x0
     ${message}=    Generate Can Message By Signal Name    BMS_InsulationWrningDistgsh    0
     Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
@@ -2154,7 +2456,7 @@ Resource          ../../resources/CanCommunication.robot
     Log    检查仪表显示
     ${res}    Find Target Image    ${Img_BMS_InsulationWrningDistgsh}
     Should Be True    ${res}
-    ${res}=    Is Element Exist    ${Txt_BMS_InsulationWrningDistgsh0X1}
+    ${res}=    Get Element Text And Match    ${Txt_ClusterWaringID}    ${Txt_BMS_InsulationWrningDistgsh0X1}
     Should Be True    ${res}
     Log    周期发送BMS_InsulationWrningDistgsh 为0x1
     ${message}=    Generate Can Message By Signal Name    BMS_InsulationWrningDistgsh    2
@@ -2163,7 +2465,7 @@ Resource          ../../resources/CanCommunication.robot
     Log    检查仪表显示
     ${res}    Find Target Image    ${Img_BMS_InsulationWrningDistgsh}
     Should Be True    ${res}
-    ${res}=    Is Element Exist    ${Txt_BMS_InsulationWrningDistgsh0X2}
+    ${res}=    Get Element Text And Match    ${Txt_ClusterWaringID}    ${Txt_BMS_InsulationWrningDistgsh0X2}
     Should Be True    ${res}
 
     Log    	BMS节点丢失(500ms)亮灯
@@ -2171,13 +2473,12 @@ Resource          ../../resources/CanCommunication.robot
     Sleep    2
     ${res}    Find Target Image    ${Img_BMS_InsulationWrningDistgsh}
     Should Be True    ${res}    	BMS节点丢失(500ms)未亮灯
-    ${res}=    Is Element Exist    ${Txt_BMS_InsulationWrningDistgsh0X2}
+    ${res}=    Get Element Text And Match    ${Txt_ClusterWaringID}    ${Txt_BMS_InsulationWrningDistgsh0X2}
     Should Not Be True    ${res}
     [Teardown]    Stop All Signals And Stop Logcat
 
 4.34 动力电池切断指示灯
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     Log    周期发送BMS_PwrTrainConnectSta为0x1
     ${message}=    Generate Can Message By Signal Name    BMS_PwrTrainConnectSta    1
     Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
@@ -2192,7 +2493,7 @@ Resource          ../../resources/CanCommunication.robot
     Sleep    1s
     ${res}    Find Target Image    ${Img_PwrTrainDisconnect} 
     Should Be True    ${res}
-    ${res}=    Is Element Exist    ${Txt_PowerBattDisconn}
+    ${res}=    Get Element Text And Match    ${Txt_ClusterWaringID}    ${Txt_PowerBattDisconn}
     Should Be True    ${res}
 
     Log    	BMS节点丢失(500ms)亮灯
@@ -2200,13 +2501,12 @@ Resource          ../../resources/CanCommunication.robot
     Sleep    2
     ${res}    Find Target Image    ${Img_PwrTrainDisconnect}
     Should Be True    ${res}    	BMS节点丢失(500ms)未亮灯
-    ${res}=    Is Element Exist    ${Txt_PowerBattDisconn}
+    ${res}=    Get Element Text And Match    ${Txt_ClusterWaringID}    ${Txt_PowerBattDisconn}
     Should Not Be True    ${res}
     [Teardown]    Stop All Signals And Stop Logcat
 
 4.35 动力电池故障指示灯
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     Log    周期发送BMS_SysFailSta为0x2或者0x3
     FOR    ${var}    IN    2    3
         Log    周期发送BMS_SysFailSta为0x0
@@ -2216,7 +2516,7 @@ Resource          ../../resources/CanCommunication.robot
         Sleep    1s
         ${res}    Find Target Image    ${Img_BatteryFault}
         Should Not Be True    ${res}
-        ${res}=    Is Element Exist    ${Txt_PowerBattFault}
+        ${res}=    Get Element Text And Match    ${Txt_ClusterWaringID}    ${Txt_PowerBattFault}
         Should Not Be True    ${res}
         ${message}=    Generate Can Message By Signal Name    BMS_SysFailSta    ${var}    BMS_PwrTrainConnectSta    1
         Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
@@ -2224,7 +2524,7 @@ Resource          ../../resources/CanCommunication.robot
         Sleep    1s
         ${res}    Find Target Image    ${Img_BatteryFault}
         Should Be True    ${res}
-        ${res}=    Is Element Exist    ${Txt_PowerBattFault}
+        ${res}=    Get Element Text And Match    ${Txt_ClusterWaringID}    ${Txt_PowerBattFault}
         Should Be True    ${res}
     END
 
@@ -2233,14 +2533,13 @@ Resource          ../../resources/CanCommunication.robot
     Sleep    2
     ${res}    Find Target Image    ${Img_BatteryFault}
     Should Be True    ${res}    	BMS节点丢失(500ms)未亮灯
-    ${res}=    Is Element Exist    ${Txt_PowerBattFault}
+    ${res}=    Get Element Text And Match    ${Txt_ClusterWaringID}    ${Txt_PowerBattFault}
     Should Not Be True    ${res}
     [Teardown]    Stop All Signals And Stop Logcat
 
 4.36 热失控故障指示灯
     [Setup]    Start Capture Logs And Set System PowerMode On
     Log    该功能在KL15 OFF/ON条件下工作。
-    Clear ACC System Fault
     Log    周期发送BMS_ThermalrunawayWrn 为0x0
     ${message}=    Generate Can Message By Signal Name    BMS_ThermalrunawayWrn    0
     Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
@@ -2270,14 +2569,13 @@ Resource          ../../resources/CanCommunication.robot
     Sleep    2
     ${res}    Find Target Image    ${Img_BMS_ThermalrunawayWrn}
     Should Be True    ${res}    	BMS节点丢失(500ms)未亮灯
-    ${res}=    Is Element Exist   ${Txt_ClusterWaringID}  
+    ${res}=    Get Element Text And Match    ${Txt_ClusterWaringID}   ${Txt_ClusterWaringID}  
     Should Not Be True    ${res}
     [Teardown]    Stop All Signals And Stop Logcat
 
 4.37.1 交流充电枪连接指示灯
     [Setup]    Start Capture Logs And Set System PowerMode On
     Log    该功能在KL15 OFF/ON条件下工作。
-    Clear ACC System Fault
     Log    周期发送IPU_OBC_InletConnctSta为0x2
     ${message}=    Generate Can Message By Signal Name    IPU_OBC_InletConnctSta    2
     Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
@@ -2309,7 +2607,6 @@ Resource          ../../resources/CanCommunication.robot
 
 4.37.2 直流充电枪连接指示灯
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     Log    周期发送BMS_DCS_InletConnectSta为0x0
     ${message}=    Generate Can Message By Signal Name    BMS_DCS_InletConnectSta    0
     Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
@@ -2334,7 +2631,6 @@ Resource          ../../resources/CanCommunication.robot
 
 4.38 动力蓄电池低荷电状态指示灯
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     Log    周期发送BMS_BatSOC_Rpt大于10%
     ${value}=    Evaluate    random.uniform(10.1,100.0)    random
     ${message}=    Generate Can Message By Signal Name    BMS_BatSOC_Rpt    ${value}
@@ -2361,7 +2657,6 @@ Resource          ../../resources/CanCommunication.robot
 
 4.39.1 制动系统故障指示灯-ESC_HMI_WarningOn
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     ${message}=    Generate Can Message By Signal Name    EHB_EPB_WarnLampSta    0    EHB_BrakeLiquidLevelWarn    0
     Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
     Log    周期发送ESC_HMI_WarningOn 为 0x0
@@ -2378,7 +2673,7 @@ Resource          ../../resources/CanCommunication.robot
     Log    检查仪表显示
     ${res}    Find Target Image    ${Img_ESC_HMI_WarningOnYellow}
     Should Be True    ${res}
-    ${res}    Is Element Exist    ${Txt_ESC_HMI_WarningOn0x1}
+    ${res}    Get Element Text And Match    ${Txt_ClusterWaringID}    ${Txt_ESC_HMI_WarningOn0x1}
     Should Be True    ${res}
     Log    周期发送ESC_HMI_WarningOn 为0x2
     ${message}=    Generate Can Message By Signal Name    ESC_HMI_WarningOn    2    ESC_EBDFailed    0
@@ -2387,7 +2682,7 @@ Resource          ../../resources/CanCommunication.robot
     Log    检查仪表显示
     ${res}    Find Target Image    ${Img_ESC_HMI_WarningOnRed}
     Should Be True    ${res}
-    ${res}    Is Element Exist    ${Txt_ESC_HMI_WarningOn0x2}
+    ${res}    Get Element Text And Match    ${Txt_ClusterWaringID}    ${Txt_ESC_HMI_WarningOn0x2}
     Should Be True    ${res}
 
     Log    节点丢失(500ms)亮红灯
@@ -2395,13 +2690,12 @@ Resource          ../../resources/CanCommunication.robot
     Sleep    2
     ${res}    Find Target Image    ${Img_ESC_HMI_WarningOnRed}
     Should Be True    ${res}    	节点丢失(500ms)未亮红灯
-    ${res}    Is Element Exist    ${Txt_ESC_HMI_WarningOn0x2}
+    ${res}    Get Element Text And Match    ${Txt_ClusterWaringID}    ${Txt_ESC_HMI_WarningOn0x2}
     Should Not Be True    ${res}
     [Teardown]    Stop All Signals And Stop Logcat
 
 4.39.2 制动系统故障指示灯—ESC_EBDFailed
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     ${message}=    Generate Can Message By Signal Name    EHB_EPB_WarnLampSta    0    EHB_BrakeLiquidLevelWarn    0
     Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
     Log    周期发送ESC_EBDFailed 为 0x0
@@ -2418,7 +2712,7 @@ Resource          ../../resources/CanCommunication.robot
     Log    检查仪表显示
     ${res}    Find Target Image    ${Img_ESC_HMI_WarningOnRed}
     Should Be True    ${res}
-    ${res}    Is Element Exist    ${Txt_ESC_HMI_WarningOn0x1}
+    ${res}    Get Element Text And Match    ${Txt_ClusterWaringID}    ${Txt_ESC_HMI_WarningOn0x1}
     Should Be True    ${res}
 
     Log    节点丢失(500ms)亮红灯
@@ -2426,13 +2720,12 @@ Resource          ../../resources/CanCommunication.robot
     Sleep    2
     ${res}    Find Target Image    ${Img_ESC_HMI_WarningOnRed}
     Should Be True    ${res}    	节点丢失(500ms)未亮红灯
-    ${res}    Is Element Exist    ${Txt_ESC_HMI_WarningOn0x1}
+    ${res}    Get Element Text And Match    ${Txt_ClusterWaringID}    ${Txt_ESC_HMI_WarningOn0x1}
     Should Not Be True    ${res}
     [Teardown]    Stop All Signals And Stop Logcat
 
 4.39.3 制动系统故障指示灯-EHB_EPB_WarnLampSta
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     ${message}=    Generate Can Message By Signal Name    ESC_HMI_WarningOn    0    ESC_EBDFailed    0
     Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
     Log    周期发送EHB_EPB_WarnLampSta 为 0x0
@@ -2466,7 +2759,6 @@ Resource          ../../resources/CanCommunication.robot
 
 4.39.4 制动系统故障指示灯-EHB_BrakeLiquidLevelWarn
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     ${message}=    Generate Can Message By Signal Name    ESC_HMI_WarningOn    0    ESC_EBDFailed    0
     Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
     Log    周期发送EHB_BrakeLiquidLevelWarn 为 0x0
@@ -2483,7 +2775,7 @@ Resource          ../../resources/CanCommunication.robot
     Log    检查仪表显示
     ${res}    Find Target Image    ${Img_ESC_HMI_WarningOnRed}
     Should Be True    ${res}
-    ${res}    Is Element Exist   ${Txt_EHB_BrakeLiquidLevelWarn}
+    ${res}    Get Element Text And Match    ${Txt_ClusterWaringID}   ${Txt_EHB_BrakeLiquidLevelWarn}
     Should Be True    ${res}
 
     Log    节点丢失(500ms)亮红灯
@@ -2491,13 +2783,12 @@ Resource          ../../resources/CanCommunication.robot
     Sleep    2
     ${res}    Find Target Image    ${Img_ESC_HMI_WarningOnRed}
     Should Be True    ${res}    	节点丢失(500ms)未亮红灯
-    ${res}    Is Element Exist   ${Txt_EHB_BrakeLiquidLevelWarn}
+    ${res}    Get Element Text And Match    ${Txt_ClusterWaringID}   ${Txt_EHB_BrakeLiquidLevelWarn}
     Should Not Be True    ${res}
     [Teardown]    Stop All Signals And Stop Logcat
 
 4.40 AutoHold指示灯
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     Log    周期发送EHB_AVHLampReq 为 0x0
     ${message}=    Generate Can Message By Signal Name    EHB_AVHLampReq    0
     Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
@@ -2536,7 +2827,6 @@ Resource          ../../resources/CanCommunication.robot
 
 4.41.1 自动驻车故障指示灯1
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     Log    周期发送EHB_AVHDispMSG 为 0x0
     ${message}=    Generate Can Message By Signal Name    EHB_AVHDispMSG    0
     Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
@@ -2577,14 +2867,13 @@ Resource          ../../resources/CanCommunication.robot
     Sleep    2
     ${res}    Find Target Image    ${Img_EHB_AVHDispMSG}
     Should Be True    ${res}    	节点丢失(500ms)灯未常
-    ${res}    Is Element Exist   ${Txt_ClusterWaringID}
+    ${res}    Get Element Text And Match    ${Txt_ClusterWaringID}   ${Txt_ClusterWaringID}
     Should Not Be True    ${res}
     [Teardown]    Stop All Signals And Stop Logcat
 
     
 4.41.2 自动驻车故障指示灯2
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     FOR    ${var}    IN    1    3    4    5    6
         Log    周期发送EHB_EPB_DisplayMsgID 为 ${var}
         ${message}=    Generate Can Message By Signal Name    EHB_EPB_DisplayMsgID    ${var}
@@ -2609,13 +2898,12 @@ Resource          ../../resources/CanCommunication.robot
     Sleep    2
     ${res}    Find Target Image    ${Img_EHB_AVHDispMSG}
     Should Be True    ${res}    	节点丢失(500ms)灯未常
-    ${res}    Is Element Exist   ${Txt_ClusterWaringID}
+    ${res}    Get Element Text And Match    ${Txt_ClusterWaringID}   ${Txt_ClusterWaringID}
     Should Not Be True    ${res}
     [Teardown]    Stop All Signals And Stop Logcat
 
 4.42 驻车指示灯
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     Log    周期发送EHB_EPB_ParkLampSta 为 0x0
     ${message}=    Generate Can Message By Signal Name    EHB_EPB_ParkLampSta    0
     Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
@@ -2647,7 +2935,6 @@ Resource          ../../resources/CanCommunication.robot
 
 4.43 ABS故障灯
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     Log    周期发送ESC_ABSFailed 为 0x0
     ${message}=    Generate Can Message By Signal Name    ESC_ABSFailed    0
     Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
@@ -2673,7 +2960,6 @@ Resource          ../../resources/CanCommunication.robot
 
 4.44 ESC工作指示灯
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     Log    周期发送ESC_TCSActiveSta,ESC_ESPActiveSta,ESC_ESCorTCSFailed为0x0
     ${message}=    Generate Can Message By Signal Name    ESC_TCSActiveSta    0    ESC_ESPActiveSta    0    ESC_ESCorTCSFailed    0
     Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
@@ -2713,7 +2999,6 @@ Resource          ../../resources/CanCommunication.robot
 
 4.45 ESC关闭指示灯
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     Log    周期发送ESC_ESCDisable为0x1
     ${message}=    Generate Can Message By Signal Name    ESC_ESCDisable    1
     Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
@@ -2738,7 +3023,6 @@ Resource          ../../resources/CanCommunication.robot
 
 4.46 电子助力转向系统（EPS）故障报警灯
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     ${message}=    Generate Can Message By Signal Name    ESC_HMI_WarningOn    0    ESC_EBDFailed    0
     Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
     Log    周期发送EPS_FaultLvl 为 0x0
@@ -2755,7 +3039,7 @@ Resource          ../../resources/CanCommunication.robot
     Log    检查仪表显示
     ${res}    Find Target Image    ${Img_EPS_Fault}
     Should Be True    ${res}
-    ${res}    Is Element Exist   ${Txt_EPS_Fault}
+    ${res}    Get Element Text And Match    ${Txt_ClusterWaringID}   ${Txt_EPS_Fault}
     Should Be True    ${res}
     Log    周期发送EPS_FaultLvl 为0x2
     ${message}=    Generate Can Message By Signal Name    EPS_FaultLvl    2
@@ -2764,7 +3048,7 @@ Resource          ../../resources/CanCommunication.robot
     Log    检查仪表显示
     ${res}    Find Target Image    ${Img_EPS_Fault}
     Should Be True    ${res}
-    ${res}    Is Element Exist   ${Txt_EPS_Fault}
+    ${res}    Get Element Text And Match    ${Txt_ClusterWaringID}   ${Txt_EPS_Fault}
     Should Be True    ${res}
     Log    周期发送EPS_FaultLvl 为0x3
     ${message}=    Generate Can Message By Signal Name    EPS_FaultLvl    3
@@ -2783,7 +3067,6 @@ Resource          ../../resources/CanCommunication.robot
 
 4.47 防侧翻（RMI）状态指示灯
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     Log    周期发送ESC_RMIActiveSta 为 0x0
     ${message}=    Generate Can Message By Signal Name    ESC_RMIActiveSta    0
     Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
@@ -2809,7 +3092,6 @@ Resource          ../../resources/CanCommunication.robot
 
 4.50.1 交流充电状态指示灯
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     FOR    ${value}    IN RANGE    0    13
         Log    周期发送IPU_OBC_ActlOprtMode为${value} 
         ${message}=    Generate Can Message By Signal Name    IPU_OBC_ActlOprtMode    ${value}
@@ -2832,7 +3114,6 @@ Resource          ../../resources/CanCommunication.robot
 
 4.50.2 直流充电状态指示灯
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     FOR    ${value}    IN RANGE    0    8
         Log    周期发送BMS_DCS_ActOprtMode为${value}
         ${message}=    Generate Can Message By Signal Name    BMS_DCS_ActOprtMode    ${value}
@@ -2855,7 +3136,6 @@ Resource          ../../resources/CanCommunication.robot
 
 4.50.3 V2L放电状态提示灯
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     Log    周期发送IPU_OBC_ActlOprtMode为0x0
     ${message}=    Generate Can Message By Signal Name    IPU_OBC_ActlOprtMode    0    IPU_OBC_InletConnctSta    2
     Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
@@ -2879,7 +3159,6 @@ Resource          ../../resources/CanCommunication.robot
 
 4.51 维修模式/拖车模式
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     FOR    ${value}    IN RANGE    0    13
         Log    周期发送EHB_EPB_SystemState${value}
         ${message}=    Generate Can Message By Signal Name    EHB_EPB_SystemState    ${value}
@@ -2892,7 +3171,7 @@ Resource          ../../resources/CanCommunication.robot
             Log    	信号丢失(500ms)不弹框
             Delete Last Cyclic Can Message
             Sleep    2
-            ${res}=    Is Element Exist   ${Txt_ClusterWaringID}    
+            ${res}=    Get Element Text And Match    ${Txt_ClusterWaringID}   ${Txt_ClusterWaringID}    
             Should Not Be True    ${res}
         ELSE IF    ${value} == 8
             ${res}=    get_element_text_and_match   ${Txt_ClusterWaringID}    ${Txt_EHB_EPB_SystemState0x8}
@@ -2900,10 +3179,10 @@ Resource          ../../resources/CanCommunication.robot
             Log    	信号丢失(500ms)不弹框
             Delete Last Cyclic Can Message
             Sleep    2
-            ${res}=    Is Element Exist   ${Txt_ClusterWaringID}    
+            ${res}=    Get Element Text And Match    ${Txt_ClusterWaringID}   ${Txt_ClusterWaringID}    
             Should Not Be True    ${res}
         ELSE
-            ${res}=    Is Element Exist   ${Txt_ClusterWaringID}    
+            ${res}=    Get Element Text And Match    ${Txt_ClusterWaringID}   ${Txt_ClusterWaringID}    
             Should Not Be True    ${res}
         END
     END
@@ -2911,7 +3190,6 @@ Resource          ../../resources/CanCommunication.robot
 
 5.1.1 充电剩余时间
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     Log    周期发送BMS_DC_AC_RemChrgTime为1~4095分钟中间的一个数
     ${value}=    Evaluate    random.randint(1,4095)    random
     ${hours}=    Evaluate    str(${value} // 60)
@@ -2921,7 +3199,7 @@ Resource          ../../resources/CanCommunication.robot
     Log    检查车机侧显示
     Sleep    1s
     Take Screenshot And Log To Report
-    ${res}=    IS ELEMENT EXIST       ${Txt_ChrgStateDetailId}
+    ${res}=    Get Element Text And Match    ${Txt_ClusterWaringID}       ${Txt_ChrgStateDetailId}
     Should Be True    ${res}
 
     Log     获取充电剩余时间
@@ -2945,7 +3223,6 @@ Resource          ../../resources/CanCommunication.robot
 
 5.1.2 充电电压信息-车机侧
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     Log    显示形式:整数显示（只显示整数部分
     ${value}=    Evaluate    random.randint(0,1000)    random
     ${dispval}=    Evaluate    str(int(${value}))
@@ -2965,7 +3242,7 @@ Resource          ../../resources/CanCommunication.robot
     Log    检查正在充电界面
     Sleep    1s
     Take Screenshot And Log To Report
-    ${res}=    Is Element Exist    ${Txt_Charging}
+    ${res}=    Get Element Text And Match    ${Txt_ClusterWaringID}    ${Txt_Charging}
     Should Be True    ${res}
 
     Log    检查充电电压
@@ -2975,7 +3252,6 @@ Resource          ../../resources/CanCommunication.robot
 
 5.1.3充电电流信息-车机侧
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
 
     Log    充电电流信息-车机侧显示形式：保留一位小数
     ${value}=    Evaluate    random.randint(-10000,10000)*0.1    random
@@ -2990,7 +3266,7 @@ Resource          ../../resources/CanCommunication.robot
     Log    检查仪表显示
     Sleep    1s
     Take Screenshot And Log To Report
-    ${res}=    Is Element Exist    ${Txt_Charging}
+    ${res}=    Get Element Text And Match    ${Txt_ClusterWaringID}    ${Txt_Charging}
     Should Be True    ${res}
 
     Log    充电电流应为：${value}
@@ -3000,7 +3276,6 @@ Resource          ../../resources/CanCommunication.robot
 
 5.1.3充电功率信息-车机侧
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
 
     Log    充电电流信息-车机侧显示形式：保留一位小数
     ${value}=    Evaluate    random.randint(-10000,10000)*0.1    random
@@ -3025,7 +3300,7 @@ Resource          ../../resources/CanCommunication.robot
     Log    检查仪表显示
     Sleep    1s
     Take Screenshot And Log To Report
-    ${res}=    Is Element Exist    ${Txt_Charging}
+    ${res}=    Get Element Text And Match    ${Txt_ClusterWaringID}    ${Txt_Charging}
     Should Be True    ${res}
 
     Log    充电功率应为：${value_power}
@@ -3035,31 +3310,29 @@ Resource          ../../resources/CanCommunication.robot
 
 5.1.4 充电模式-快充-车机侧
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     ${message}=    Generate Can Message By Signal Name    BMS_DCS_InletConnectSta    1    BMS_DCS_ActOprtMode    6
     Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
     Log    检查车机侧显示
     Sleep    1s
-    ${res1}=    Is Element Exist    ${Txt_DCS_ActOprtMode_0x6}
+    ${res1}=    Get Element Text And Match    ${Txt_ClusterWaringID}    ${Txt_DCS_ActOprtMode_0x6}
     Should Be True    ${res1}
 
     ${message}=    Generate Can Message By Signal Name    BMS_DCS_InletConnectSta    1    BMS_DCS_ActOprtMode    5
     Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
     Log    检查车机侧显示
     Sleep    1s
-    ${res1}=    Is Element Exist    ${Txt_ChrgStateDetailId}
+    ${res1}=    Get Element Text And Match    ${Txt_ClusterWaringID}    ${Txt_ChrgStateDetailId}
     Should Be True    ${res1}
     ${message}=    Generate Can Message By Signal Name    BMS_DCS_InletConnectSta    1    BMS_DCS_ActOprtMode    0
     Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
     Log    检查车机侧显示
     Sleep    1s
-    ${res1}=    Is Element Exist    ${Txt_ChrgStateDetailId}
+    ${res1}=    Get Element Text And Match    ${Txt_ClusterWaringID}    ${Txt_ChrgStateDetailId}
     Should Not Be True    ${res1}
     [Teardown]    Stop All Signals And Stop Logcat
 
 5.1.5 充电模式-慢充-充电完成
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     Log    充电完成
     ${message}=    Generate Can Message By Signal Name       VCU_OBCOprtCmdToICU    3
     Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
@@ -3069,7 +3342,7 @@ Resource          ../../resources/CanCommunication.robot
     Log    检查车机侧显示
     Sleep    1s
     Take Screenshot And Log To Report
-    ${res1}=    Is Element Exist    ${Txt_DCS_ActOprtMode_0x6}
+    ${res1}=    Get Element Text And Match    ${Txt_ClusterWaringID}    ${Txt_DCS_ActOprtMode_0x6}
     Should Be True    ${res1}
 
     Log    慢充完成，不显示“剩余时间”
@@ -3079,7 +3352,6 @@ Resource          ../../resources/CanCommunication.robot
 
 5.1.6 充电模式-慢充-充电中
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     Log    充电完成
     ${message}=    Generate Can Message By Signal Name       VCU_OBCOprtCmdToICU    1
     Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
@@ -3089,7 +3361,7 @@ Resource          ../../resources/CanCommunication.robot
     Log    检查车机侧显示
     Sleep    1s
     Take Screenshot And Log To Report
-    ${res1}=    Is Element Exist    ${Txt_Charging}
+    ${res1}=    Get Element Text And Match    ${Txt_ClusterWaringID}    ${Txt_Charging}
     Should Be True    ${res1}
 
     Log    正在充电，显示“剩余时间”
@@ -3099,7 +3371,6 @@ Resource          ../../resources/CanCommunication.robot
 
 5.1.7 充电模式-慢充-放电中
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     Log    慢充放电中
     ${message}=    Generate Can Message By Signal Name       VCU_OBCOprtCmdToICU    4
     Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
@@ -3113,11 +3384,11 @@ Resource          ../../resources/CanCommunication.robot
     Should Not Be True    ${res}
 
     Log    检查车机侧显示
-    ${res1}=    Is Element Exist    ${Txt_DisCharging}
+    ${res1}=    Get Element Text And Match    ${Txt_ClusterWaringID}    ${Txt_DisCharging}
     Should Not Be True    ${res1}
 
     Log    车机侧显示"放电枪已连接，正在放电中"
-    ${res1}=    Is Element Exist    ${Txt_ChrgStateDetailId}
+    ${res1}=    Get Element Text And Match    ${Txt_ClusterWaringID}    ${Txt_ChrgStateDetailId}
     Should Not Be True    ${res1}    V2V Ddischarging时，车机侧显示"放电枪已连接，正在放电中"
 
     ${message}=    Generate Can Message By Signal Name       IPU_OBC_ActlOprtMode    8    IPU_OBC_InletConnctSta    2
@@ -3129,7 +3400,7 @@ Resource          ../../resources/CanCommunication.robot
     Should Be True    ${res}
 
     Log    检查车机侧显示
-    ${res1}=    Is Element Exist    ${Txt_DisCharging}
+    ${res1}=    Get Element Text And Match    ${Txt_ClusterWaringID}    ${Txt_DisCharging}
     Should Be True    ${res1}
 
     Log    车机侧显示"放电枪已连接，正在放电中"
@@ -3140,7 +3411,6 @@ Resource          ../../resources/CanCommunication.robot
 
 5.1.8 电量显示-车机侧
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
 
     ${bat_soc} =     Evaluate    '{:.1f}'.format(random.randint(0,1000)*0.1)    random
     ${display_soc}=     Evaluate    int(${bat_soc})
@@ -3163,7 +3433,6 @@ Resource          ../../resources/CanCommunication.robot
 
 5.2.1 充放电页面-预约中-车辆上电
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     Log    周期发送IPU_OBC_InletConnctSta为0x2
     ${message}=    Generate Can Message By Signal Name       IPU_OBC_InletConnctSta    2
     Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
@@ -3174,20 +3443,19 @@ Resource          ../../resources/CanCommunication.robot
     Log    检查仪表显示
     Sleep    1s
     Take Screenshot And Log To Report
-    ${res}=    Is Element Exist    ${Txt_ChargingReserved}
+    ${res}=    Get Element Text And Match    ${Txt_ClusterWaringID}    ${Txt_ChargingReserved}
     Should Be True    ${res}
     Log    周期发送IPU_OBC_ActlOprtMode为0x0
     ${message}=    Generate Can Message By Signal Name    VCU_ACChrgMode    1
     Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
     Log    检查仪表显示
     Sleep    1s
-    ${res}=    Is Element Exist    ${Txt_ChargingReserved}
+    ${res}=    Get Element Text And Match    ${Txt_ClusterWaringID}    ${Txt_ChargingReserved}
     Should Not Be True    ${res}
     [Teardown]    Stop All Signals And Stop Logcat
 
 5.2.2 充放电页面-充电中-车辆上电
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     Log    周期发送BMS_RunState><0x5
     ${message}=    Generate Can Message By Signal Name    BMS_RunState    3 
     Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
@@ -3199,33 +3467,32 @@ Resource          ../../resources/CanCommunication.robot
     ${res}    Find Target Image    ${Img_Charging}
     Should Be True    ${res}
     Log    车机侧显示"充电中"
-    ${res}=    Is Element Exist    ${Txt_Charging}
+    ${res}=    Get Element Text And Match    ${Txt_ClusterWaringID}    ${Txt_Charging}
     Should Be True    ${res}
-    ${res}=    Is Element Exist    ${Btn_ChargCloseRes_Id}
+    ${res}=    Get Element Text And Match    ${Txt_ClusterWaringID}    ${Btn_ChargCloseRes_Id}
     Should Be True    ${res}
     Log    点击关闭，显示小窗口
     Click Element    ${Btn_ChargCloseRes_Id}
-    ${res}=    Is Element Exist    ${Img_Charg_view_battery_mode_Id}
+    ${res}=    Get Element Text And Match    ${Txt_ClusterWaringID}    ${Img_Charg_view_battery_mode_Id}
     Should Not Be True    ${res}    小窗口不显示电池模型
-    ${res}    Is Element Exist    ${Img_Charg_State_thumbnail_view_Id}
+    ${res}    Get Element Text And Match    ${Txt_ClusterWaringID}    ${Img_Charg_State_thumbnail_view_Id}
     Should Be True    ${res}    小窗口显示充放电状态
     
     Log    点击小窗口，回到充放电主页
     Click Element    ${Img_Charg_State_thumbnail_view_Id}
-    ${res}=    Is Element Exist    ${Img_Charg_view_battery_mode_Id}
+    ${res}=    Get Element Text And Match    ${Txt_ClusterWaringID}    ${Img_Charg_view_battery_mode_Id}
     Should Be True    ${res}    充放电主页显示电池模型
     
     Delete Last Cyclic Can Message
     Sleep    3
     ${res}    Find Target Image    ${Img_Charging}
     Should Not Be True    ${res}    信号消失仪表侧不显示充电灯
-    ${res}=    Is Element Exist    ${Txt_Charging}
+    ${res}=    Get Element Text And Match    ${Txt_ClusterWaringID}    ${Txt_Charging}
     Should Not Be True    ${res}    信号消失车机侧不显示充电状态
     [Teardown]    Stop All Signals And Stop Logcat
 
 5.2.3.1 充放电页面-电池加热中-车辆上电(慢充)
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     Log    周期发送BMS_RunState><0x5
     ${message}=    Generate Can Message By Signal Name    BMS_RunState    5 
     Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
@@ -3238,33 +3505,32 @@ Resource          ../../resources/CanCommunication.robot
     ${res}    Find Target Image    ${Img_Charging}
     Should Be True    ${res}
     Log    车机侧显示"充电中"
-    ${res}=    Is Element Exist    ${Txt_Heating_new}
+    ${res}=    Get Element Text And Match    ${Txt_ClusterWaringID}    ${Txt_Heating_new}
     Should Be True    ${res}
-    ${res}=    Is Element Exist    ${Btn_ChargCloseRes_Id}
+    ${res}=    Get Element Text And Match    ${Txt_ClusterWaringID}    ${Btn_ChargCloseRes_Id}
     Should Be True    ${res}
     Log    点击关闭，显示小窗口
     Click Element    ${Btn_ChargCloseRes_Id}
-    ${res}=    Is Element Exist    ${Img_Charg_view_battery_mode_Id}
+    ${res}=    Get Element Text And Match    ${Txt_ClusterWaringID}    ${Img_Charg_view_battery_mode_Id}
     Should Not Be True    ${res}    小窗口不显示电池模型
-    ${res}    Is Element Exist    ${Img_Charg_State_thumbnail_view_Id}
+    ${res}    Get Element Text And Match    ${Txt_ClusterWaringID}    ${Img_Charg_State_thumbnail_view_Id}
     Should Be True    ${res}    小窗口显示充放电状态
     
     Log    点击小窗口，回到充放电主页
     Click Element    ${Img_Charg_State_thumbnail_view_Id}
-    ${res}=    Is Element Exist    ${Img_Charg_view_battery_mode_Id}
+    ${res}=    Get Element Text And Match    ${Txt_ClusterWaringID}    ${Img_Charg_view_battery_mode_Id}
     Should Be True    ${res}    充放电主页显示电池模型
     
     Delete Last Cyclic Can Message
     Sleep    2s
     ${res}    Find Target Image    ${Img_Charging}
     Should Not Be True    ${res}    信号消失仪表侧不显示充电灯
-    ${res}=    Is Element Exist    ${Txt_Heating_new}
+    ${res}=    Get Element Text And Match    ${Txt_ClusterWaringID}    ${Txt_Heating_new}
     Should Not Be True    ${res}    信号消失车机侧不显示充电状态
     [Teardown]    Stop All Signals And Stop Logcat
 
 5.2.3.2 充放电页面-电池加热中-车辆上电(快充)
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     Log    周期发送BMS_RunState><0x5
     ${message}=    Generate Can Message By Signal Name    BMS_RunState    5 
     Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
@@ -3277,45 +3543,44 @@ Resource          ../../resources/CanCommunication.robot
     ${res}    Find Target Image    ${Img_Charging}
     Should Be True    ${res}
     Log    车机侧显示"充电中"
-    ${res}=    Is Element Exist    ${Txt_Heating_new}
+    ${res}=    Get Element Text And Match    ${Txt_ClusterWaringID}    ${Txt_Heating_new}
     Should Be True    ${res}
-    ${res}=    Is Element Exist    ${Btn_ChargCloseRes_Id}
+    ${res}=    Get Element Text And Match    ${Txt_ClusterWaringID}    ${Btn_ChargCloseRes_Id}
     Should Be True    ${res}
     Log    点击关闭，显示小窗口
     Click Element    ${Btn_ChargCloseRes_Id}
-    ${res}=    Is Element Exist    ${Img_Charg_view_battery_mode_Id}
+    ${res}=    Get Element Text And Match    ${Txt_ClusterWaringID}    ${Img_Charg_view_battery_mode_Id}
     Should Not Be True    ${res}    小窗口不显示电池模型
-    ${res}    Is Element Exist    ${Img_Charg_State_thumbnail_view_Id}
+    ${res}    Get Element Text And Match    ${Txt_ClusterWaringID}    ${Img_Charg_State_thumbnail_view_Id}
     Should Be True    ${res}    小窗口显示充放电状态
     
     Log    点击小窗口，回到充放电主页
     Click Element    ${Img_Charg_State_thumbnail_view_Id}
-    ${res}=    Is Element Exist    ${Img_Charg_view_battery_mode_Id}
+    ${res}=    Get Element Text And Match    ${Txt_ClusterWaringID}    ${Img_Charg_view_battery_mode_Id}
     Should Be True    ${res}    充放电主页显示电池模型
     
     Delete Last Cyclic Can Message
     Sleep    2s
     ${res}    Find Target Image    ${Img_Charging}
     Should Not Be True    ${res}    信号消失仪表侧不显示充电灯
-    ${res}=    Is Element Exist    ${Txt_Heating_new}
+    ${res}=    Get Element Text And Match    ${Txt_ClusterWaringID}    ${Txt_Heating_new}
     Should Not Be True    ${res}    信号消失车机侧不显示充电状态
     [Teardown]    Stop All Signals And Stop Logcat
 
 5.2.4 充电完成界面-车辆上电
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     ${message}=    Generate Can Message By Signal Name     BMS_DCS_ActOprtMode    6
     Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
     Sleep    1s
     Log    检查仪表显示
     Take Screenshot And Log To Report
-    ${res1}=    Is Element Exist    ${Txt_DCS_ActOprtMode_0x6}
+    ${res1}=    Get Element Text And Match    ${Txt_ClusterWaringID}    ${Txt_DCS_ActOprtMode_0x6}
     Should Be True    ${res1}
     ${message}=    Generate Can Message By Signal Name    BMS_DCS_ActOprtMode    0
     Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
     Log    检查仪表显示
     Sleep    1s
-    ${res1}=    Is Element Exist    ${Txt_DCS_ActOprtMode_0x6}
+    ${res1}=    Get Element Text And Match    ${Txt_ClusterWaringID}    ${Txt_DCS_ActOprtMode_0x6}
     Should Not Be True    ${res1}
 
     Log    周期发送IPU_OBC_ActlOprtMode为0x3
@@ -3324,7 +3589,7 @@ Resource          ../../resources/CanCommunication.robot
     Sleep    1s
     Log    检查仪表显示
     Take Screenshot And Log To Report
-    ${res}=    Is Element Exist    ${Txt_DCS_ActOprtMode_0x6}
+    ${res}=    Get Element Text And Match    ${Txt_ClusterWaringID}    ${Txt_DCS_ActOprtMode_0x6}
     Should Be True    ${res}
 
     Log    周期发送IPU_OBC_ActlOprtMode为0x0
@@ -3332,7 +3597,7 @@ Resource          ../../resources/CanCommunication.robot
     Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
     Sleep    1s
     Log    检查仪表显示
-    ${res}=    Is Element Exist    ${Txt_DCS_ActOprtMode_0x6}
+    ${res}=    Get Element Text And Match    ${Txt_ClusterWaringID}    ${Txt_DCS_ActOprtMode_0x6}
     Should Not Be True    ${res}
 
     Log    周期发送VCU_OBCOprtCmdToICU为0x3
@@ -3341,7 +3606,7 @@ Resource          ../../resources/CanCommunication.robot
     Sleep    1s
     Log    检查仪表显示
     Take Screenshot And Log To Report
-    ${res}=    Is Element Exist    ${Txt_DCS_ActOprtMode_0x6}
+    ${res}=    Get Element Text And Match    ${Txt_ClusterWaringID}    ${Txt_DCS_ActOprtMode_0x6}
     Should Be True    ${res}
 
     Log    周期发送VCU_OBCOprtCmdToICU为0x0
@@ -3349,21 +3614,20 @@ Resource          ../../resources/CanCommunication.robot
     Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
     Sleep    1s
     Log    检查仪表显示
-    ${res}=    Is Element Exist    ${Txt_DCS_ActOprtMode_0x6}
+    ${res}=    Get Element Text And Match    ${Txt_ClusterWaringID}    ${Txt_DCS_ActOprtMode_0x6}
     Should Not Be True    ${res}
     
     [Teardown]    Stop All Signals And Stop Logcat
 
 5.2.5 充电错误界面-车辆上电
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     Log    周期发送BMS_DCS_ActOprtMode为0x4
     ${message}=    Generate Can Message By Signal Name    BMS_DCS_ActOprtMode    4
     Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
     Sleep    1s
     Log    检查仪表显示
     Take Screenshot And Log To Report
-    ${res}=    Is Element Exist    ${Txt_ChargingError}
+    ${res}=    Get Element Text And Match    ${Txt_ClusterWaringID}    ${Txt_ChargingError}
     Should Be True    ${res}
     Log    周期发送BMS_DCS_ActOprtMode为0x7
     ${message}=    Generate Can Message By Signal Name    BMS_DCS_ActOprtMode    7
@@ -3371,7 +3635,7 @@ Resource          ../../resources/CanCommunication.robot
     Sleep    1s
     Log    检查仪表显示
     Take Screenshot And Log To Report
-    ${res}=    Is Element Exist    ${Txt_ChargingError}
+    ${res}=    Get Element Text And Match    ${Txt_ClusterWaringID}    ${Txt_ChargingError}
     Should Be True    ${res}
     # Log    周期发送IPU_OBC_SysFailSta为0x1
     # ${message}=    Generate Can Message By Signal Name    IPU_OBC_SysFailSta    1
@@ -3379,7 +3643,7 @@ Resource          ../../resources/CanCommunication.robot
     # Log    检查仪表显示
     # ${srcimage}    Take Screenshot    ${ScreenshotPath}
     # Log Image As Base64 With Style    ${srcimage}
-    # ${res}=    Is Element Exist    ${Txt_ChargingError}
+    # ${res}=    Get Element Text And Match    ${Txt_ClusterWaringID}    ${Txt_ChargingError}
     # Should Be True    ${res}
     # Log    周期发送IPU_OBC_SysFailSta为0x2
     # ${message}=    Generate Can Message By Signal Name    IPU_OBC_SysFailSta    2
@@ -3387,7 +3651,7 @@ Resource          ../../resources/CanCommunication.robot
     # Log    检查仪表显示
     # ${srcimage}    Take Screenshot    ${ScreenshotPath}
     # Log Image As Base64 With Style    ${srcimage}
-    # ${res}=    Is Element Exist    ${Txt_ChargingError}
+    # ${res}=    Get Element Text And Match    ${Txt_ClusterWaringID}    ${Txt_ChargingError}
     # Should Be True    ${res}
     Log    周期发送IPU_OBC_SysFailSta为0x3
     ${message}=    Generate Can Message By Signal Name    IPU_OBC_SysFailSta    3
@@ -3395,7 +3659,7 @@ Resource          ../../resources/CanCommunication.robot
     Sleep    1s
     Log    检查仪表显示
     Take Screenshot And Log To Report
-    ${res}=    Is Element Exist    ${Txt_ChargingError}
+    ${res}=    Get Element Text And Match    ${Txt_ClusterWaringID}    ${Txt_ChargingError}
     Should Be True    ${res}
     # Log    周期发送IPU_OBC_SysFailSta为0x4
     # ${message}=    Generate Can Message By Signal Name    IPU_OBC_SysFailSta    4
@@ -3403,13 +3667,12 @@ Resource          ../../resources/CanCommunication.robot
     # Log    检查仪表显示
     # ${srcimage}    Take Screenshot    ${ScreenshotPath}
     # Log Image As Base64 With Style    ${srcimage}
-    # ${res}=    Is Element Exist    ${Txt_ChargingError}
+    # ${res}=    Get Element Text And Match    ${Txt_ClusterWaringID}    ${Txt_ChargingError}
     # Should Be True    ${res}
     [Teardown]    Stop All Signals And Stop Logcat
 
 5.2.6.1 放电中界面-车辆上电
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     Log    周期发送IPU_OBC_ActlOprtMode为0x8
     ${message}=    Generate Can Message By Signal Name    IPU_OBC_ActlOprtMode    8    IPU_OBC_InletConnctSta    2
     Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
@@ -3417,7 +3680,7 @@ Resource          ../../resources/CanCommunication.robot
     Sleep    1s
     ${res}    Find Target Image    ${Img_V2LDischarging}
     Should Be True    ${res}
-    ${res}=    Is Element Exist    ${Txt_V2LDischarging}
+    ${res}=    Get Element Text And Match    ${Txt_ClusterWaringID}    ${Txt_V2LDischarging}
     Should Be True    ${res}
     Log    周期发送IPU_OBC_ActlOprtMode为0x0
     ${message}=    Generate Can Message By Signal Name    IPU_OBC_ActlOprtMode    0
@@ -3426,13 +3689,12 @@ Resource          ../../resources/CanCommunication.robot
     Sleep    1s
     ${res}    Find Target Image    ${Img_V2LDischarging}
     Should Not Be True    ${res}
-    ${res}=    Is Element Exist    ${Txt_V2LDischarging}
+    ${res}=    Get Element Text And Match    ${Txt_ClusterWaringID}    ${Txt_V2LDischarging}
     Should Not Be True    ${res}
     [Teardown]    Stop All Signals And Stop Logcat
 
 5.2.6.2 放电中界面-车内放电中-车辆上电
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     Log    周期发送IPU_OBC_ActlOprtMode为0x8
     ${message}=    Generate Can Message By Signal Name    IPU_OBC_ActlOprtMode    8    IPU_OBC_InletConnctSta    0
     Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
@@ -3440,34 +3702,33 @@ Resource          ../../resources/CanCommunication.robot
     Sleep    1s
     ${res}    Find Target Image    ${Img_V2LDischarging}
     Should Be True    ${res}    仪表上只有文本提示“车内放电中”,A级
-    ${res}=    Is Element Exist    ${Txt_InCarDischarging}
+    ${res}=    Get Element Text And Match    ${Txt_ClusterWaringID}    ${Txt_InCarDischarging}
     Should Be True    ${res}    仪表上只有文本提示“车内放电中”,A级
     Log    周期发送IPU_OBC_ActlOprtMode为0x0
     ${message}=    Generate Can Message By Signal Name    IPU_OBC_ActlOprtMode    0
     Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
     Log    检查仪表显示
     Sleep    1s
-    ${res}=    Is Element Exist    ${Txt_InCarDischarging}
+    ${res}=    Get Element Text And Match    ${Txt_ClusterWaringID}    ${Txt_InCarDischarging}
     Should Not Be True    ${res}    仪表上只有文本提示“车内放电中”,A级
     [Teardown]    Stop All Signals And Stop Logcat
 
 5.2.7 放电停止界面-车辆上电
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     Log    周期发送IPU_OBC_ActlOprtMode为0xB
     ${message}=    Generate Can Message By Signal Name    IPU_OBC_ActlOprtMode        10
     Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
     Log    检查仪表显示
     Sleep    1s
     Take Screenshot And Log To Report
-    ${res}=    Is Element Exist    ${Txt_ChargingStopped}
+    ${res}=    Get Element Text And Match    ${Txt_ClusterWaringID}    ${Txt_ChargingStopped}
     Should Be True    ${res}
     Log    周期发送IPU_OBC_ActlOprtMode为0x0
     ${message}=    Generate Can Message By Signal Name    IPU_OBC_ActlOprtMode    0
     Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
     Log    检查仪表显示
     Sleep    1s
-    ${res}=    Is Element Exist    ${Txt_ChargingStopped}
+    ${res}=    Get Element Text And Match    ${Txt_ClusterWaringID}    ${Txt_ChargingStopped}
     Should Not Be True    ${res}
     [Teardown]    Stop All Signals And Stop Logcat
 
@@ -3481,7 +3742,7 @@ Resource          ../../resources/CanCommunication.robot
 #     Sleep    1s
 #     ${res}    Find Target Image    ${Img_ChargeCable}
 #     Should Be True    ${res}
-#     ${res}=    Is Element Exist    ${Txt_ChargingReserved}
+#     ${res}=    Get Element Text And Match    ${Txt_ClusterWaringID}    ${Txt_ChargingReserved}
 #     Should Be True    ${res}
 #     Log    周期发送IPU_OBC_ActlOprtMode为0xC 
 #     ${message}=    Generate Can Message By Signal Name    IPU_OBC_ActlOprtMode    12    IPU_OBC_InletConnctSta    2
@@ -3490,7 +3751,7 @@ Resource          ../../resources/CanCommunication.robot
 #     Sleep    1s
 #     ${res}    Find Target Image    ${Img_ChargeCable}
 #     Should Be True    ${res}
-#     ${res}=    Is Element Exist    ${Txt_ChargingReserved}
+#     ${res}=    Get Element Text And Match    ${Txt_ClusterWaringID}    ${Txt_ChargingReserved}
 #     Should Be True    ${res}
 #     [Teardown]    Stop All Signals And Stop Logcat
 
@@ -3505,13 +3766,13 @@ Resource          ../../resources/CanCommunication.robot
     # Sleep    1s
     # ${srcimage}    Take Screenshot    ${ScreenshotPath}
     # Log Image As Base64 With Style    ${srcimage}
-    # ${res}=    Is Element Exist    ${Txt_ChargingWaitting}
+    # ${res}=    Get Element Text And Match    ${Txt_ClusterWaringID}    ${Txt_ChargingWaitting}
     # Should Be True    ${res}
     # Log    周期发送IPU_OBC_ActlOprtMode为0x0
     # ${message}=    Generate Can Message By Signal Name    IPU_OBC_ActlOprtMode    0
     # Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
     # Log    检查仪表显示
     # Sleep    1s
-    # ${res}=    Is Element Exist    ${Txt_ChargingWaitting}
+    # ${res}=    Get Element Text And Match    ${Txt_ClusterWaringID}    ${Txt_ChargingWaitting}
     # Should Not Be True    ${res}
     # [Teardown]    Stop All Signals And Stop Logcat

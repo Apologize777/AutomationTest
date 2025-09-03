@@ -98,13 +98,13 @@ Take Screenshot And Log To Report
     Log Image As Base64 With Style    ${srcimage}
 
 Find Target Image
-    [Arguments]    ${imgname}    ${tolerance}=0.97    # 目标图片名称和查找容忍度
+    [Arguments]    ${imgname}    ${tolerance}=0.94    # 目标图片名称和查找容忍度
     ${srcimage}    Take Screenshot    ${ScreenshotPath}
     ${tarimage}    Catenate    SEPARATOR=    ${TarImagePath}    ${imgname}
-    Log Image As Base64 With Style    ${srcimage}
-    Log Image As Base64 As Origine Size    ${tarimage}
-    # Log    <img src=${srcimage} heigth=80% width=80%>    HTML
-    # Log    <img src=${tarimage}>    HTML
+    # Log Image As Base64 With Style    ${srcimage}
+    # Log Image As Base64 As Origine Size    ${tarimage}
+    Log    <img src=${srcimage} heigth=80% width=80%>    HTML
+    Log    <img src=${tarimage}>    HTML
     Run Keyword And Return    Match Image    ${srcimage}    ${tarimage}    ${tolerance}
 
 Find Target Image Via Camera

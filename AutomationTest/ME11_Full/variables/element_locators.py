@@ -605,6 +605,14 @@ Img_Driv_Seat_Belt_Id='com.android.systemui:id/iv_main_seat_safety_belt'
 Img_Other_Seat_Belt_Id='com.android.systemui:id/iv_other_safety_belt'
 Img_Auto_High_Beam_Id='com.android.systemui:id/iv_high_beam'
 
+#48 ldw
+Img_SpdLineLeft_Id='com.android.systemui:id/iv_left_speed_line'
+Img_SpdLineRight_Id='com.android.systemui:id/iv_right_speed_line'
+Txt_FCM_RelVeh_Dis_Id='com.android.systemui:id/tv_distance'
+Txt_FCM_SpdLimit_Id='com.android.systemui:id/tv_speed_limit'
+Txt_FCM_HighLimit_Id='com.android.systemui:id/tv_high_limit'
+
+
 
 	
 

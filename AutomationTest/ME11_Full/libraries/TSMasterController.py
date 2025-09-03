@@ -1,7 +1,7 @@
 from TSMasterAPI import *
 from ctypes import *
 import time
-from UiAutomatorLib import  UiAutomatorLib
+from UiAutomatorLib import  UiAutomatorLib as   UiAutomatorLib2
 import threading
 from queue import Queue
 class TSMasterController:
@@ -10,7 +10,7 @@ class TSMasterController:
     def __init__(self):
         self.appname = b'TSMaster'
         self.message = None
-        self.dev = UiAutomatorLib()
+        self.dev = UiAutomatorLib2()
         self.filtered_msg_data = []
         self.raw_msg_buffer = Queue()
         self.stop_event = threading.Event()
@@ -308,7 +308,7 @@ class TSMasterController:
             ret = tsapp_add_cyclic_msg_can(msg, period)
 
         if ret == 0:
-            print("发送成功")
+            print(f"成功发送CAN消息至通道{canchn}")
         else:
             print(ret)
 
@@ -349,7 +349,8 @@ class TSMasterController:
             print(f"Delete systempower frame is not allowed:{hex(self.message.FIdentifier)}!")
             return 0
             
-        ret = tsapp_delete_cyclic_msg_canfd(self.message)
+        # ret = tsapp_delete_cyclic_msg_canfd(self.message)
+        ret = tsapp_delete_cyclic_msg_can(self.message)
         if ret ==0:
             print(f'delete message:{hex(self.message.FIdentifier)} succeed!')
         else:
@@ -367,7 +368,7 @@ class TSMasterController:
         """
         if canfd:
             tsfifo_clear_canfd_receive_buffers(canchn)
-            time.sleep(1.2) # 先等1.2s更新一下通道中的消息
+            time.sleep(1.4) # 先等1.2s更新一下通道中的消息
             
             listcanfdmsg = (TLIBCANFD * 500)()
             canfdsize = c_int32(500)
@@ -436,6 +437,26 @@ class TSMasterController:
         click_thread.join()
         can_thread.join()
 
+    def capture_can_messages_and_swipe_coordinates_parallel(self, filtered_id, *args):
+        """
+        并行执行关键字函数
+        使用自定义函数filter_received_message_by_id抓取日志的同时，点击界面上的元素，然后检查下发信号
+        
+        :param filtered_id: 用来过滤CAN信号的ID
+        
+        :param *args: 如果operation_type是slide，该参数用来给函数slide_seekbar_to_position传参
+        """        
+        # 创建并启动线程
+        can_thread = threading.Thread(target=self.filter_received_message_by_id, args=(filtered_id,))
+        click_thread = threading.Thread(target=self.dev.swipe_coordinates, args=(args[0], args[1], args[2],args[3]))
+
+        can_thread.start()
+        click_thread.start()
+
+        # 等待两个线程结束
+        click_thread.join()
+        can_thread.join()
+
     def get_filtered_message_datas(self):
         """
         返回通过报文ID过滤后的CAN消息
@@ -466,8 +487,7 @@ class TSMasterController:
 
 if __name__ == "__main__":
     can_controller = TSMasterController()
-    can_controller.connect_tsmaster()
-    print(can_controller.get_timely_ODO())
+    can_controller.stop_tsmaster_cyclic_can_message()
 ##    Txt_WiprIntlTimeLv2 = "com.bihu.carcontrol:id/tv_wiper_3"
 ##    
 ##    try:
