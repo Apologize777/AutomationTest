@@ -611,7 +611,7 @@ Img_SpdLineRight_Id='com.android.systemui:id/iv_right_speed_line'
 Txt_FCM_RelVeh_Dis_Id='com.android.systemui:id/tv_distance'
 Txt_FCM_SpdLimit_Id='com.android.systemui:id/tv_speed_limit'
 Txt_FCM_HighLimit_Id='com.android.systemui:id/tv_high_limit'
-
+Txt_LDW_Satus_Id='com.android.systemui:id/iv_ldw_status'
 
 
 	
