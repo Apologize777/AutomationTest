@@ -80,10 +80,10 @@ Log Image As Base64
 Log Image As Base64 With Style
     [Arguments]  ${image_path}
     # 读取图片二进制并转换为 Base64
-    ${image_bytes}=  Get Binary File  ${image_path}
-    ${base64}=  Evaluate  "data:image/png;base64," + __import__("base64").b64encode($image_bytes).decode("utf-8")
+    # ${image_bytes}=  Get Binary File  ${image_path}
+    # ${base64}=  Evaluate  "data:image/png;base64," + __import__("base64").b64encode($image_bytes).decode("utf-8")
     # 输出 HTML 格式的日志
-    Log  <img src="${base64}" style="height:70%; width:70%;">    HTML    console=False
+    Log  <img src="${image_path}" style="height:70%; width:70%;">    HTML    console=False
 
 Log Image As Base64 As Origine Size
     [Arguments]  ${image_path}
