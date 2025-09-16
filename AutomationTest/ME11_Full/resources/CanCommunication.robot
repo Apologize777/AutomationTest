@@ -13,7 +13,7 @@ Set System PowerMode On
 
 Connect TSMaster Load DBC
     Set Log Level    DEBUG
-    Connect Tsmaster    ${False}    3
+    Connect Tsmaster    ${False}    2
     Load Dbc    ${DbcFilePath}    ${DbcFilePath2}    ${DbcFilePath3}
 
 Connect TSMaster Load DBC And Set PowerMode On

@@ -14,7 +14,7 @@ Library    Dialogs
 
     [Setup]    Start Capture Logs
     Start Capture Serial Logs
-    Open Webcamera    1
+    Open Webcamera    0
     ${35seconds_SleepCount}=    Set Variable    0
     FOR    ${I}    IN RANGE    1500
         Log    >>>>>>>>>>>>>>执行第${I}次唤醒<<<<<<<<<<<<
@@ -62,9 +62,9 @@ Library    Dialogs
             Sleep    3s
 
             Log    第${rvc_retry}次检测倒车影像
-            ${res}       Find Target Image Via Camera    ${Img_EV48_RVD}
+            ${res}       Find Target Image Via Camera    ${Img_EV48_RVC}
             IF    not ${res}
-                start_camera_record    10
+                start_camera_record    30
                 ${rvc_retry}=    Evaluate    ${rvc_retry} + 1
                 Run Keyword And Continue On Failure    Fail    倒車影像異常
                 IF    $rvc_retry < 4 

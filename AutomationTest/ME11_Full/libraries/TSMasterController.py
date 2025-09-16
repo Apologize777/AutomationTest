@@ -185,27 +185,27 @@ class TSMasterController:
 ##                print("2通道映射失败")
 ##
 
-            if canfd:
-               # 设置canfd波特率
-               if 0 == tsapp_configure_baudrate_canfd(0, 500.0, 2000.0, 1, 0, True):
-                   print("1通道canfd波特率成功")
-               else:
-                   print("1通道canfd波特率失败")
-            else:
-                for i in range(0, can_channel_count):
-                    if 0 == tsapp_set_mapping_verbose(self.appname, 0, i, "TC1014".encode("UTF8"), 3, 8, 0, i, True):
-                        print(f"通道{i+1}映射成功")
-                    else:
-                        raise(f"通道{i+1}映射失败")
-                    # 设置can波特率，
-                    # args[0]：channelID
-                    # args[1]：baudrateKbps
-                    # args[2]：AListenOnly
-                    # args[3]：AInstallTermResistor120Ohm
-                    if 0 == tsapp_configure_baudrate_can(i, 500.0, False, False):
-                        print(f"通道{i+1}can波特率成功")
-                    else:
-                        print(f"通道{i+1}can波特率失败")
+            # if canfd:
+            #    # 设置canfd波特率
+            #    if 0 == tsapp_configure_baudrate_canfd(0, 500.0, 2000.0, 1, 0, True):
+            #        print("1通道canfd波特率成功")
+            #    else:
+            #        print("1通道canfd波特率失败")
+            # else:
+            #     for i in range(0, can_channel_count):
+            #         if 0 == tsapp_set_mapping_verbose(self.appname, 0, i, "TC1013".encode("UTF8"), 3, 8, 0, i, True):
+            #             print(f"通道{i+1}映射成功")
+            #         else:
+            #             raise(f"通道{i+1}映射失败")
+            #         # 设置can波特率，
+            #         # args[0]：channelID
+            #         # args[1]：baudrateKbps
+            #         # args[2]：AListenOnly
+            #         # args[3]：AInstallTermResistor120Ohm
+            #         if 0 == tsapp_configure_baudrate_can(i, 500.0, False, False):
+            #             print(f"通道{i+1}can波特率成功")
+            #         else:
+            #             print(f"通道{i+1}can波特率失败")
         
             # 连接设备
             if 0 == tsapp_connect():
