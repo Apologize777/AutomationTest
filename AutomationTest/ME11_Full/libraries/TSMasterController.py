@@ -10,7 +10,7 @@ class TSMasterController:
     def __init__(self):
         self.appname = b'TSMaster'
         self.message = None
-        self.dev = UiAutomatorLib2()
+        # self.dev = UiAutomatorLib2()
         self.filtered_msg_data = []
         self.raw_msg_buffer = Queue()
         self.stop_event = threading.Event()
@@ -142,7 +142,7 @@ class TSMasterController:
         r = tsapp_enumerate_hw_devices(ACount)
         return r, ACount
 
-    def connect_tsmaster(self, canfd: bool=True, can_channel_count: int = 1):
+    def connect_tsmaster(self, canfd: bool=False, can_channel_count: int = 2):
         """
         连接TSmaster CAN控制器
         在TSMaster管理界面配置好，代码中不做配置
@@ -498,10 +498,23 @@ class TSMasterController:
         self.filter_received_message_by_id(frameid)
         return self.filtered_msg_data
     
-
+    def check_received_messages (self,canchn= 0,canfd = True) -> bool:
+        '''
+        check if there any received message on canbus
+        return :bool 
+        '''
+        msgs = self.receive_tsmaster_can_message(canchn, canfd)
+        # if len(msgs) > 0 
+        for i in range(len(msgs)):
+            if  msgs[i].FIdentifier != 0:
+                print(f'Found message {msgs[i].FIdentifier} on can bus!')
+                return  True
+        return  False       
+    
 if __name__ == "__main__":
     can_controller = TSMasterController()
-    can_controller.stop_tsmaster_cyclic_can_message()
+    can_controller .connect_tsmaster()
+    can_controller.check_received_messages(0,False)
 ##    Txt_WiprIntlTimeLv2 = "com.bihu.carcontrol:id/tv_wiper_3"
 ##    
 ##    try:

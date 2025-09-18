@@ -137,7 +137,7 @@ Start Capture Serial Logs
 *** Settings ***
 Library           ../libraries/TSMasterController.py
 Library           ../libraries/DbcParser.py
-Library           ../libraries/UiAutomatorLib.py
+# Library           ../libraries/UiAutomatorLib.py
 Library           ../libraries/LogCat.py
 Library    ../libraries/CapCompImg.py
 Library           ../libraries/SerialMonitor.py    WITH NAME    SOCSerial

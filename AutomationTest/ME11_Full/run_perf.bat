@@ -3,8 +3,8 @@ setlocal enabledelayedexpansion
 
 chcp 65001 > nul
 
-set TESTCASE=testcase\Performance\Perf_RVC_WithoutReboot.robot
-set MAX_RUNS=15
+set TESTCASE=testcase\Performance\Perf_RVC_With_SleepWakeup.robot
+set MAX_RUNS=5
 set LOG_DIR=results
 
 echo #############################################

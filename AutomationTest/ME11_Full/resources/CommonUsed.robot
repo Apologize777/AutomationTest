@@ -182,7 +182,7 @@ Variables         ../variables/target_images.py
 Library           ../libraries/AdbLib.py
 Library           ../libraries/ImageCompare.py
 Library           ../libraries/LogCat.py
-Library           ../libraries/UiAutomatorLib.py
+# Library           ../libraries/UiAutomatorLib.py
 Library           ../libraries/Common.py
 Library           ../libraries/CapCompImg.py
 Library           ../libraries/utils/EmailSmtp.py

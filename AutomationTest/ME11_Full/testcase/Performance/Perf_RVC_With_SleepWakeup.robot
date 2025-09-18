@@ -6,6 +6,7 @@ Default Tags      RVC
 Resource          ../../resources/CommonUsed.robot
 Resource          ../../resources/CanCommunication.robot
 Library    Dialogs
+Library    DateTime
 
 
 
@@ -16,7 +17,7 @@ Library    Dialogs
     Start Capture Serial Logs
     Open Webcamera    0
     ${35seconds_SleepCount}=    Set Variable    0
-    FOR    ${I}    IN RANGE    1500
+    FOR    ${I}    IN RANGE    1200
         Log    >>>>>>>>>>>>>>执行第${I}次唤醒<<<<<<<<<<<<
         #send 0x330 BCM_FLDoorAjarStatus 0 can2 1：Open 0:close
         ${message}=    Generate Can Message By Signal Name    BCM_FLDoorAjarStatus    0   BCM_PowerSts    0 
@@ -34,48 +35,56 @@ Library    Dialogs
         #send 0x330 BCM_FLDoorAjarStatus 1 can2 1：Open 0:close
         ${message}=    Generate Can Message By Signal Name    BCM_FLDoorAjarStatus    1    BCM_PowerSts    2
         send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}   1
-        Sleep    1
+        Sleep    3
         # Log    唤醒后尝试连接WIFI Adb
         # Connect ADB By WIFI
 
-        Log    周期发送spd
-        ${message}=    Generate Can Message By Signal Name    VCU_VehicleSpd    180
-        send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
-        Sleep    1s
         ${rvc_retry}=    Set Variable    1
-        WHILE    ${rvc_retry} < 4
-            Log    周期发送VCU_VhclActlGearPos为D
-            ${message}=    Generate Can Message By Signal Name    VCU_ActualGear    2
-            send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
-            Sleep    1s
-            
-            Log    检查D挡仪表显示
-            ${res}       Find Target Image Via Camera    ${Img_EV48_GearD}
-            IF    not ${res}
-                start_camera_record    15
-                # Pause Execution    请检查D挡状态，按OK继续
-                Run Keyword And Continue On Failure    Fail    D Gear position Failer
-            END
-            Log    周期发送VCU_VhclActlGearPos为0x3
+        WHILE    ${rvc_retry} < 3
+            Log    周期发送VCU_VhclActlGearPos为0x3(R挡)
             ${message}=    Generate Can Message By Signal Name    VCU_ActualGear    3
             send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+            ${current_datetime}=    Get Current Date
             Sleep    3s
-
+            
             Log    第${rvc_retry}次检测倒车影像
             ${res}       Find Target Image Via Camera    ${Img_EV48_RVC}
             IF    not ${res}
-                start_camera_record    30
+                ${camera_recording_file}    start_camera_record    15
                 ${rvc_retry}=    Evaluate    ${rvc_retry} + 1
                 Run Keyword And Continue On Failure    Fail    倒車影像異常
-                IF    $rvc_retry < 4 
-                    Log    10s后尝试重新挂R挡
+                IF    $rvc_retry < 3 
+                    Log    15s后尝试重新挂R挡
+                    Log    周期发送VCU_VhclActlGearPos为D
+                    ${message}=    Generate Can Message By Signal Name    VCU_ActualGear    2
+                    send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+                    Sleep    1s
                 ELSE
-                    Pause Execution    倒车影像在3次检测后失败，请检查倒车影像当前状态，按OK继续
+                    Send Email     第${I}次唤醒后EV48倒车影像异常    倒车信号发送时间戳：${current_datetime};\n倒车影像现场视频已保存：${${camera_recording_file}}
+                    # Pause Execution    倒车影像在2次检测后失败，请检查倒车影像当前状态，按OK继续
                     Fail    倒車影像異常
                 END
             ELSE
                 BREAK
             END
+        END
+        
+        Log    周期发送VCU_VhclActlGearPos为D
+        ${message}=    Generate Can Message By Signal Name    VCU_ActualGear    2
+        send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+        Sleep    1s
+
+        Log    周期发送spd
+        ${message}=    Generate Can Message By Signal Name    VCU_VehicleSpd    180
+        send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+        Sleep    1s
+        
+        Log    检查D挡仪表显示
+        ${res1}       Find Target Image Via Camera    ${Img_EV48_GearD}
+        IF    not ${res1}
+            start_camera_record    15
+            # Pause Execution    请检查D挡状态，按OK继续
+            Run Keyword And Continue On Failure    Fail    D Gear position Failer
         END
         #send 0x350 VCU_ActualGear 1  can1
         Log    周期发送VCU_VhclActlGearPos为0x1 -N挡
@@ -118,7 +127,14 @@ Library    Dialogs
         Log    已发送无工作请求信号，并停止所有信号发送，车机应在25s内sleep
         ${res} =     SOCSerial.read_serial_and_find_target     abcdeghINFO    25
         IF    not ${res}
-            Start Screen Recording
+            # Start Screen Recording
+            Log    检查can总线是否存在can消息:
+            ${res}    check_received_messages    0    ${False}
+            IF    $res == $True
+                Log    25s后车机仍持续发出CAN消息
+            ELSE
+                Log    25s后车机未发出CAN消息
+            END
             Run Keyword And Continue On Failure    Fail    车机未在25秒内睡眠
             # ${res} =     SOCSerial.read_serial_and_find_target     abcdeghINFO    115
             # IF    not ${res}
@@ -126,9 +142,9 @@ Library    Dialogs
             #     Pause Execution    请检查车机睡眠状态，按OK继续
             #     Fail    150秒内车机未休眠
             # ELSE
-            Log    25秒未睡眠后开始录制5s视频，检测CAN总线是否存在信号
-            Sleep    5s
-            Stop Screen Recording
+            # Log    25秒未睡眠后开始录制5s视频，检测CAN总线是否存在信号
+            # Sleep    5s
+            # Stop Screen Recording
                 # ${35seconds_SleepCount}=    Evaluate    ${35seconds_SleepCount} + 1
                 # Run Keyword And Continue On Failure    Fail    车机第${35seconds_SleepCount}/${I}次35秒后休眠
             # END
