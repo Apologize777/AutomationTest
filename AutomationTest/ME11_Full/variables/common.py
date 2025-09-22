@@ -13,6 +13,10 @@ CaseLogsPath = os.path.join(root_dir, 'logs/logcat/')
 #串口日志
 SerialLogsPath = os.path.join(root_dir, 'logs/serial/') 
 
+for _ in [CaseLogsPath,SerialLogsPath,ScreenshotPath,TarImagePath]:
+    if not os.path.exists(_):
+        os.makedirs(_)
+
 # dbc文件
 DbcFilePath = os.path.join(root_dir, 'dbc/E99项目整车网络通信协议-V6.7-EVCAN_CCM.dbc')
 DbcFilePath2 = os.path.join(root_dir, 'dbc/E99项目整车网络通信协议-V6.7-BodyCAN_CCM.dbc')
@@ -23,8 +27,8 @@ IpAddressPort = '172.20.210.158:5555'
 
 
 # serial port
-SOCSerialPort = 8 
+SOCSerialPort = 9 
 SOCSerialBoundrate = 1500000 
-MCUSerialPort = 12 
+MCUSerialPort = 8 
 MCUSerialBoundrate = 115200 
 RelaySerialPort = 10 

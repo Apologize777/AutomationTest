@@ -52,7 +52,7 @@ Library    DateTime
             IF    not ${res}
                 ${camera_recording_file}    start_camera_record    15
                 ${rvc_retry}=    Evaluate    ${rvc_retry} + 1
-                Run Keyword And Continue On Failure    Fail    倒車影像異常
+                Run Keyword And Continue On Failure    Fail    倒車影像異常1
                 IF    $rvc_retry < 3 
                     Log    15s后尝试重新挂R挡
                     Log    周期发送VCU_VhclActlGearPos为D
@@ -60,9 +60,11 @@ Library    DateTime
                     send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
                     Sleep    1s
                 ELSE
-                    Send Email     第${I}次唤醒后EV48倒车影像异常    倒车信号发送时间戳：${current_datetime};\n倒车影像现场视频已保存：${${camera_recording_file}}
+                    Send Email    The ${I} time EV48 RVC Exception    R GEAR SEND TIMESTAMP:${current_datetime};\n Field Camera Recording:${camera_recording_file}
+                    # Send Email    第${I}次唤醒后EV48倒车影像异常    倒车信号发送时间戳:${current_datetime};\n倒车影像现场视频已保存:${camera_recording_file}
                     # Pause Execution    倒车影像在2次检测后失败，请检查倒车影像当前状态，按OK继续
-                    Fail    倒車影像異常
+                    # Run Keyword And Continue On Failure    Fail    倒車影像異常
+                    Fail    倒車影像異常2
                 END
             ELSE
                 BREAK
