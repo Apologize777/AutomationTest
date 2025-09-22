@@ -185,5 +185,5 @@ Library           ../libraries/LogCat.py
 # Library           ../libraries/UiAutomatorLib.py
 Library           ../libraries/Common.py
 Library           ../libraries/CapCompImg.py
-Library           ../libraries/utils/EmailSmtp.py
+Library           ../libraries/utils/EmailSmtp.py    With Name    EmailSmtp
 Library          OperatingSystem
