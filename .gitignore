@@ -18,4 +18,5 @@ AutomationTest/ME11_Full/screen_recording/
 AutomationTest/ME11_Full/camera_recording/
 screenshot_*.png
 AutomationTest/ME11_Full/tools/adb
-AutomationTest/ME11_Full/logd_me11_tempSep02_RVC_Split_Sep05/
+*.tar.gz
+logd*
