@@ -23,9 +23,11 @@ class CapCompImg:
             for i in range(3):
                 # 打开摄像头,默认id=1
                 self.cap = cv2.VideoCapture(cam_id)
+                # self.cap = cv2.VideoCapture(cam_id,cv2.CAP_DSHOW)
                 if self.cap.isOpened():
                     print(f"尝试第{i+1}次打开摄像头成功")
                     self.set_camera_properties()
+                    self.cap.grab()
                     time.sleep(1)
                     break
                 else:
@@ -43,6 +45,7 @@ class CapCompImg:
         try:
             if self.cap:
                 self.cap.release()
+                self.cap =  None
         except:
             print(f"关闭摄像头失败，请检查！")
 
@@ -52,10 +55,12 @@ class CapCompImg:
         now = time.strftime("%m%d%H%M%S", time.localtime(time.time()))
         file_name = f"screenshot_{now}.png"
         screenshot_local_path = os.path.join(output_path,file_name)
+
         # 检测摄像头状态
-        if not self.cap:
-            print ("摄像头未开启，请检查！")
-            return
+        if not self.cap or not self.cap.isOpened():
+            self.open_webcamera()
+            if not self.cap.isOpened():
+                raise Exception("无法初始化摄像头")
         # cap = cv2.VideoCapture(1)
         # if not secap.isOpened():
         #     raise Exception("无法打开摄像头")
@@ -145,7 +150,7 @@ class CapCompImg:
             ("CAP_PROP_FRAME_HEIGHT", cv2.CAP_PROP_FRAME_HEIGHT,720),
             ("CAP_PROP_BRIGHTNESS", cv2.CAP_PROP_BRIGHTNESS,88),
             ("CAP_PROP_CONTRAST", cv2.CAP_PROP_CONTRAST,32),
-            ("CAP_PROP_EXPOSURE", cv2.CAP_PROP_EXPOSURE,-6),
+            ("CAP_PROP_EXPOSURE", cv2.CAP_PROP_EXPOSURE,-7),
             # # ("CAP_PROP_WHITE_BALANCE", cv2.CAP_PROP_WHITE_BALANCE),
             # ("CAP_PROP_AUTO_EXPOSURE", cv2.CAP_PROP_AUTO_EXPOSURE),
             # ("CAP_PROP_AUTOFOCUS", cv2.CAP_PROP_AUTOFOCUS),
@@ -233,6 +238,7 @@ class CapCompImg:
 
     def start_camera_record(self, timeout):
         """改进版的视频录制方法"""
+        out = None
         try:
             timeout = float(timeout)
             if timeout <= 0:
@@ -263,8 +269,8 @@ class CapCompImg:
                 raise RuntimeError("无法创建视频文件")
 
             # 清空缓冲区
-            for _ in range(int(fps * 2)):  # 清空2秒的缓冲区
-                self.cap.grab()
+            # for _ in range(int(fps * 2)):  # 清空2秒的缓冲区
+            #     self.cap.grab()
 
             print(f"开始录制: {output_filename} (目标时长: {timeout}秒)")
             start_time = time.time()
@@ -287,10 +293,14 @@ class CapCompImg:
                     print(f"进度: {frame_count}/{target_frames} 帧 | 剩余: {remaining:.1f}秒")
 
             print(f"录制完成: {output_filename}")
+            if 'out' in locals() and out.isOpened():
+                out.release()
             return output_filename
 
         except Exception as e:
             print(f"录制失败: {str(e)}")
+            if out.isOpened():
+                out.release()
             return None
         finally:
             if 'out' in locals() and out.isOpened():
