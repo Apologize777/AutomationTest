@@ -48,8 +48,8 @@ Library    DateTime
             Sleep    3s
             
             Log    第${rvc_retry}次检测倒车影像
-            ${res}       Find Target Image Via Camera    ${Img_EV48_RVC}
-            IF    not ${res}
+            ${res2}       Find Target Image Via Camera    ${Img_EV48_RVC}
+            IF    not ${res2}
                 ${camera_recording_file}    start_camera_record    15
                 ${rvc_retry}=    Evaluate    ${rvc_retry} + 1
                 Run Keyword And Continue On Failure    Fail    倒車影像異常1
