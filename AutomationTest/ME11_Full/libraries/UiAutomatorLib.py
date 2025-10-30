@@ -357,7 +357,7 @@ class UiAutomatorLib:
             screenshot_local_path = dir_path + file_name
             self.device.screenshot(screenshot_local_path)
             time.sleep(0.5)
-            print(f"截图已保存为: {screenshot_local_path}")
+            # print(f"截图已保存为: {screenshot_local_path}")
             return screenshot_local_path
         except Exception as e:
             print(f"截图失败: {e}")

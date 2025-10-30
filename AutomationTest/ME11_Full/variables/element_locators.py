@@ -147,7 +147,14 @@ Txt_SOC_Id = "com.android.systemui:id/tv_ev"
 Txt_RemainChargeHour_Id = "com.android.systemui:id/tv_hour"
 Txt_RemainChargeMiniute_Id = "com.android.systemui:id/tv_min"
 Txt_InstantConsumption_Id = "com.android.systemui:id/tv_value2"
-	
+Txt_AvgConsumption_Id = "com.android.systemui:id/tv_value3"
+Txt_DrvBattChargCurrent_Id = "com.android.systemui:id/tv_current"
+Txt_DrvBattChargVolt_Id = "com.android.systemui:id/tv_voltage"
+Txt_DrvBattMaxTemp_Id = "com.android.systemui:id/tv_max_temp"
+Txt_DrvBattMinTemp_Id = "com.android.systemui:id/tv_min_temp"
+Txt_DrvBattMaxVolt_Id = "com.android.systemui:id/tv_max_vol"
+Txt_DrvBattMinVolt_Id = "com.android.systemui:id/tv_min_vol"
+Txt_PowerVolt_Id = "com.android.systemui:id/tv_power_vol"
 
 
 # 空调背景

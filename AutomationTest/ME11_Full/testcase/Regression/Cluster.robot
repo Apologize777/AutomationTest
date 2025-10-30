@@ -50,15 +50,35 @@ Library    String
 4.2.1 动力电池剩余电量
     [Setup]    Start Capture Logs And Set System PowerMode On
     Log    设置动力电池剩余电量 BMS_Batterysoc在0~100之间
-    ${value}=    Evaluate    random.randint(0,100)    random
-    
+    ${value}=    Evaluate    random.randint(20,100)    random
     ${message}=    Generate Can Message By Signal Name    BMS_Batterysoc    ${value}
     Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
     Log    检查仪表显示
-    Sleep    1s
-    Take Screenshot And Log To Report
+    Sleep    2s
     ${res}=    Get Element Text    ${Txt_SOC_Id}
     Should Be Equal As Strings   ${res}    ${value}%
+    ${res}=    Find Target Image    ${Img_BatteryLevGreen}
+    Should Be True    ${res}    SOC指示颜色异常
+
+    ${value}=    Evaluate    random.randint(11,20)    random
+    ${message}=    Generate Can Message By Signal Name    BMS_Batterysoc    ${value}
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Log    检查仪表显示
+    Sleep    2s
+    ${res}=    Get Element Text    ${Txt_SOC_Id}
+    Should Be Equal As Strings   ${res}    ${value}%
+    ${res}=    Find Target Image    ${Img_BatteryLevYellow}
+    Should Be True    ${res}    SOC指示颜色异常
+
+    ${value}=    Evaluate    random.randint(0,10)    random
+    ${message}=    Generate Can Message By Signal Name    BMS_Batterysoc    ${value}
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Log    检查仪表显示
+    Sleep    2s
+    ${res}=    Get Element Text    ${Txt_SOC_Id}
+    Should Be Equal As Strings   ${res}    ${value}%
+    ${res}=    Find Target Image    ${Img_BatteryLevRed}
+    Should Be True    ${res}    SOC指示颜色异常
 
     Log    当“BMS_Batterysoc”信号丢失后，CCM 做 SOC 值保持
     Delete Last Cyclic Can Message
@@ -133,7 +153,6 @@ Library    String
     Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
     Log    检查仪表显示
     Sleep    2s
-    Take Screenshot And Log To Report
 
     ${res}=    Get Element Text    ${Txt_InstantConsumption_Id}
     Should Be Equal As Strings   ${res}    --
@@ -145,9 +164,158 @@ Library    String
     Should Be Equal As Strings   ${res}    --
     [Teardown]    Stop All Signals And Stop Logcat
 
+4.2.4 平均能耗
+    [Setup]    Start Capture Logs And Set System PowerMode On
+    Log    当平均能耗有效位 VCU_AVERAGE_ENERGY_CONSUM_VD 0x0 有效时，仪表平均能耗显示真实数值
+    Log    滑动至平均电耗界面
+    Swipe Cluster View To Second To Last Page
+    ${value}=    Evaluate    random.randint(0,1023)*0.1    random
+    ${displayvalue}=    Evaluate    f"{${value}:.1f}"
+    ${message}=    Generate Can Message By Signal Name    VCU_AVERAGE_ENERGY_CONSUMPTION    ${value}    VCU_AVERAGE_ENERGY_CONSUM_VD    0
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Log    检查仪表显示
+    Sleep    2s
+    Take Screenshot And Log To Report
+
+    ${res}=    Get Element Text    ${Txt_AvgConsumption_Id}
+    Should Be Equal As Strings   ${res}    ${displayvalue}
+
+    Log    若平均能耗信号通讯丢失或信号无效时，中控显示屏显示“——”
+    ${message}=    Generate Can Message By Signal Name    VCU_AVERAGE_ENERGY_CONSUMPTION    ${value}    VCU_AVERAGE_ENERGY_CONSUM_VD    1
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Log    检查仪表显示
+    Sleep    2s
+
+    ${res}=    Get Element Text    ${Txt_AvgConsumption_Id}
+    Should Be Equal As Strings   ${res}    --
+
+    Delete Last Cyclic Can Message
+    Sleep    3
+
+    ${res}=    Get Element Text    ${Txt_AvgConsumption_Id}
+    Should Be Equal As Strings   ${res}    --
+    [Teardown]    Stop All Signals And Stop Logcat
+
+    
+4.2.5.1 动力电池充放电电流电压
+    [Setup]    Start Capture Logs
+    Log    跟随信号显示，不以电源模式作为显示判断条件，通信丢失时显示——
+    Log    滑动至动力电池充放电界面
+    Swipe Cluster View To Second Page
+    ${value}=    Evaluate    random.randint(-5000,11383)*0.1    random
+    ${value2}=    Evaluate    random.randint(0,1023)    random
+    ${displayvalue}=    round_traditional    ${value}
+    ${message}=    Generate Can Message By Signal Name    BMS_Batterycurrent    ${value}    BMS_Packvoltage    ${value2}
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Log    检查仪表显示
+    Sleep    2s
+    Take Screenshot And Log To Report
+
+    ${res}=    Get Element Text    ${Txt_DrvBattChargCurrent_Id}
+    Should Be Equal As Strings   ${res}    ${displayvalue}    动力电池充放电电流异常
+
+    ${res}=    Get Element Text    ${Txt_DrvBattChargVolt_Id}
+    Should Be Equal As Strings   ${res}    ${value2}    动力电池母线电压值异常
+
+    Log    通信丢失时显示——
+    Delete Last Cyclic Can Message
+    Sleep    3
+    ${res}=    Get Element Text    ${Txt_DrvBattChargCurrent_Id}
+    Should Be Equal As Strings   ${res}    --    动力电池充放电电流异常
+
+    ${res}=    Get Element Text    ${Txt_DrvBattChargVolt_Id}
+    Should Be Equal As Strings   ${res}    --    动力电池母线电压值异常
+    [Teardown]    Stop All Signals And Stop Logcat
+
+    
+4.2.5.2 单体电池最高/最低温度
+    [Setup]    Start Capture Logs
+    Log    跟随信号显示，不以电源模式作为显示判断条件，通信丢失时显示——
+    Log    滑动至动力电池信息界面
+    Swipe Cluster View To Last Page
+    ${value1}=    Evaluate    random.randint(-400,875)*0.1    random
+    ${value2}=    Evaluate    random.randint(-400,875)*0.1    random
+    ${displayvalue1}=    Evaluate    f"{${value1}:.1f}"
+    ${displayvalue2}=    Evaluate    f"{${value2}:.1f}"
+    ${message}=    Generate Can Message By Signal Name    BMS_Maxtempcell    ${value1}    BMS_Mintempcell    ${value2}
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Log    检查仪表显示
+    Sleep    2s
+    Take Screenshot And Log To Report
+
+    ${res}=    Get Element Text    ${Txt_DrvBattMaxTemp_Id}
+    # Should Be Equal As Strings   ${res}    ${displayvalue1}    电池最高温度异常
+    Should Be True   ${res} -${value1}<0.25    电池最高温度异常
+
+    ${res}=    Get Element Text    ${Txt_DrvBattMinTemp_Id}
+    # Should Be Equal As Strings   ${res}    ${displayvalue2}    电池最低温度异常
+    Should Be True   ${res} -${value2}<0.25    电池最低温度异常
+
+    Log    通信丢失时显示——
+    Delete Last Cyclic Can Message
+    Sleep    3
+
+    ${res}=    Get Element Text    ${Txt_DrvBattMaxTemp_Id}
+    Should Be Equal As Strings   ${res}    --    电池最高温度异常
+
+    ${res}=    Get Element Text    ${Txt_DrvBattMinTemp_Id}
+    Should Be Equal As Strings   ${res}    --    电池最低温度异常
+
+    [Teardown]    Stop All Signals And Stop Logcat
+
+    
+4.2.5.3 单体电池最高/最低电压
+    [Setup]    Start Capture Logs
+    Log    跟随信号显示，不以电源模式作为显示判断条件，通信丢失时显示——
+    Log    滑动至动力电池信息界面
+    Swipe Cluster View To Last Page
+    ${value1}=    Evaluate    random.randint(0,63535)*0.001    random
+    ${value2}=    Evaluate    random.randint(0,63535)*0.001    random
+    ${displayvalue1}=    Evaluate    f"{${value1}:.1f}"
+    ${displayvalue2}=    Evaluate    f"{${value2}:.1f}"
+    ${message}=    Generate Can Message By Signal Name    BMS_Maxvoltcell    ${value1}    BMS_Minvoltcell    ${value2}
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Log    检查仪表显示
+    Sleep    2s
+    Take Screenshot And Log To Report
+
+    ${res}=    Get Element Text    ${Txt_DrvBattMaxVolt_Id}
+    # Should Be Equal As Strings   ${res}    ${displayvalue1}    电池最高温度异常
+    Should Be True   ${res} -${value1}<0.1    电池最高电压异常
+
+    ${res}=    Get Element Text    ${Txt_DrvBattMinVolt_Id}
+    # Should Be Equal As Strings   ${res}    ${displayvalue2}    电池最低温度异常
+    Should Be True   ${res} -${value2}<0.1    电池最低电压异常
+
+    Log    通信丢失时显示——
+    Delete Last Cyclic Can Message
+    Sleep    3
+
+    ${res}=    Get Element Text    ${Txt_DrvBattMaxVolt_Id}
+    Should Be Equal As Strings   ${res}    --    电池最高电压异常
+
+    ${res}=    Get Element Text    ${Txt_DrvBattMinVolt_Id}
+    Should Be Equal As Strings   ${res}    --    电池最低电压异常
+
+    [Teardown]    Stop All Signals And Stop Logcat
+
+    
+4.2.5.4 低压蓄电池电压
+    [Setup]    Start Capture Logs
+    Log    低压蓄电池电压、总里程显示按照 CCM 计算的真实值显示，通讯丢失或信号无效时，中控显示屏显示“——”不以电源模式作为显示判断条件
+    Log    滑动至动力电池信息界面
+    Swipe Cluster View To Last Page
+    Take Screenshot And Log To Report
+
+    ${res}=    Get Element Text    ${Txt_PowerVolt_Id}
+    Should Be True   8< ${res}<18    蓄电池电压显示异常
+
+    [Teardown]    Stop All Signals And Stop Logcat
+
+
+
 3.2 档位显示
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     Log    周期发送VCU_VhclActlGearPos为0x0
     ${message}=    Generate Can Message By Signal Name    VCU_VhclActlGearPos    0    VCU_VhclActlGearPosV    1
     Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
@@ -193,7 +361,6 @@ Library    String
 
 3.3 总里程（ODO）
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     Log    仪表切换到总里程页，设置车速ESC_VehicleSpeed为120km/h
     Swipe Cluster View To First Page
     Sleep    1s
@@ -246,7 +413,6 @@ Library    String
 
 3.11.1 电流信息-仪表侧
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     Log    仪表切换到动力电池页，周期发送BMS_ActlExchgCurnt为30A
     Swipe Cluster View To Last Page
     ${value}=    Evaluate    random.randint(-1000,1000)    random
@@ -276,7 +442,6 @@ Library    String
 
 3.11.2 整车电压-仪表侧
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     Log    仪表切换到动力电池页，周期发送BMS_HVBatActlVoltage为220V
     Swipe Cluster View To Last Page
     ${value}=    Evaluate    random.uniform(0,1000)    random
@@ -307,7 +472,6 @@ Library    String
 
 3.11.3 蓄电池电压-仪表侧
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     Swipe Cluster View To Last Page
     ${res}=    Is Element Exist    ${Txt_KL30VoltageId}
     Should Be True    ${res}
@@ -343,7 +507,6 @@ Library    String
 
 3.4.1 驾驶模式-经济模式指示灯
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     Log    周期发送VCU_VehActDrvMod1为0x0
     ${message}=    Generate Can Message By Signal Name    VCU_VehActDrvMod1    0
     Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
@@ -367,7 +530,6 @@ Library    String
 
 3.4.2 驾驶模式-AI模式指示灯
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     Log    周期发送VCU_VehActDrvMod1为0x0
     ${message}=    Generate Can Message By Signal Name    VCU_VehActDrvMod1    0
     Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
@@ -391,7 +553,6 @@ Library    String
 
 3.4.3 驾驶模式-自定义模式指示灯
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     Log    周期发送VCU_VehActDrvMod1为0x3
     ${message}=    Generate Can Message By Signal Name    VCU_VehActDrvMod1    3
     Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
@@ -411,7 +572,6 @@ Library    String
 
 3.7 状态栏_剩余电量
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     Log    周期发送BMS_BatSOC_Rpt大于50
     ${value}=    Evaluate    random.randint(51,100)    random
     ${disval}=    Evaluate    str(${value})
@@ -456,13 +616,11 @@ Library    String
 
 3.8 状态栏_续航里程
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     Log     见VehicleControl-5.1 续航里程显示切换
     [Teardown]    Stop All Signals And Stop Logcat
 
 3.9 驱动能力和回收能力（功率表）显示
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     Log    周期发送VCU_MotorActualPowerType为0x0并设置实际和后备驱动功率的值
     ${index}=    Evaluate    random.randint(0,int(204.6/0.2))    random
     ${actvalue}=    Evaluate    ${index}*0.2
@@ -507,7 +665,6 @@ Library    String
 
 3.10.1 平均能耗
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     Log    仪表切换到平均能耗页，周期发送VCU_VhclPwrCnsmpAvrg为0.1~51.1中的一个值
     Swipe Cluster View To First Page
     Sleep    0.5s
@@ -569,7 +726,6 @@ Library    String
 
 4.1 位置灯状态指示
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     Log    周期发送BCM_PosLampSta为0x0
     ${message}=    Generate Can Message By Signal Name    BCM_PosLampSta    0
     Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
@@ -594,7 +750,6 @@ Library    String
 
 4.2 近光灯状态指示
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     Log    周期发送BCM_LowBeamSta为0x0
     ${message}=    Generate Can Message By Signal Name    BCM_LowBeamSta    0
     Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
@@ -619,7 +774,6 @@ Library    String
 
 4.3 远光灯状态指示
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     Log    周期发送BCM_HighBeamSta为0x0
     ${message}=    Generate Can Message By Signal Name    BCM_HighBeamSta    0
     Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
@@ -644,7 +798,6 @@ Library    String
 
 4.4 自动远近光灯状态指示
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     Log    周期发送FCM_HMASts为0x0
     ${message}=    Generate Can Message By Signal Name    FCM_HMASts    0
     Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
@@ -690,7 +843,6 @@ Library    String
 
 4.5 前雾灯状态指示
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     Log    周期发送BCM_FogLampSta_Front为0x0
     ${message}=    Generate Can Message By Signal Name    BCM_FogLampSta_Front    0
     Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
@@ -715,7 +867,6 @@ Library    String
 
 4.6 后雾灯状态指示
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     Log    周期发送BCM_FogLampSta_Rear为0x0
     ${message}=    Generate Can Message By Signal Name    BCM_FogLampSta_Rear    0
     Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
@@ -740,7 +891,6 @@ Library    String
 
 4.6.1 制动灯
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     Log    周期发送BCM_BrakeLampSta为0x0
     ${message}=    Generate Can Message By Signal Name    BCM_BrakeLampSta    0
     Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
@@ -769,7 +919,6 @@ Library    String
 
 4.7.1 左转向灯状态指示
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     Log    周期发送BCM_TurnLampSta_Left为0x0
     ${message}=    Generate Can Message By Signal Name    BCM_TurnLampSta_Left    0
     Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
@@ -794,7 +943,6 @@ Library    String
 
 4.7.2 右转向灯状态指示
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     Log    周期发送BCM_TurnLampSta_Right为0x0
     ${message}=    Generate Can Message By Signal Name    BCM_TurnLampSta_Right    0
     Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
@@ -819,7 +967,6 @@ Library    String
 
 4.7.3 危险报警灯状态指示
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     Log    周期发送BCM_TurnLampSta_Left为0x0和BCM_TurnLampSta_Right为0x0
     ${message}=    Generate Can Message By Signal Name    BCM_TurnLampSta_Left    0    BCM_TurnLampSta_Right    0
     Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
@@ -850,7 +997,6 @@ Library    String
 
 4.8 P档故障灯
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     Log    周期发送VhclPGearError为0x0
     ${message}=    Generate Can Message By Signal Name    VCU_VhclPGearError    0
     Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
@@ -879,7 +1025,6 @@ Library    String
 
 4.9.1 主驾车门未关提醒指示灯
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     Log    P/R挡，1、灯亮2、车模显示对应车门未关
     FOR    ${GearPos}    IN    0    3
         Log    P档和R档情况下，周期发送BCM_DoorAjarSta_FL为0x1
@@ -952,7 +1097,6 @@ Library    String
 
 4.9.2 副驾车门未关提醒指示灯
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     Log    P/R挡，1、灯亮2、车模显示对应车门未关
     FOR    ${GearPos}    IN    0    3
         Log    P档和R档情况下，周期发送BCM_DoorAjarSta_FR为0x1
@@ -1025,7 +1169,6 @@ Library    String
 
 4.9.3 侧滑门未关提示指示灯
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     Log    P/R挡，1、灯亮2、车模显示对应车门未关
     FOR    ${GearPos}    IN    0    3
         Log    P档和R档情况下，周期发送BCM_DoorAjarSta_RR为0x1
@@ -1098,7 +1241,6 @@ Library    String
 
 4.9.4 后背门未关提醒指示灯
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     Log    P/R挡，1、灯亮2、车模显示对应车门未关
     FOR    ${GearPos}    IN    0    3
         Log    P档和R档情况下，周期发送BCM_AjarSta_Trunk为0x1
@@ -1171,7 +1313,6 @@ Library    String
 
 4.10 请将钥匙靠近点火线圈
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     Log    周期发送BCM_IndicationKeyCloser为0x0
     ${message}=    Generate Can Message By Signal Name    BCM_IndicationKeyCloser    0
     Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
@@ -1202,7 +1343,6 @@ Library    String
 
 4.11 提示请挂驻车档
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     Log    周期发送BCM_IndicationShifttoNeutral为0x0
     ${message}=    Generate Can Message By Signal Name    BCM_IndicationShifttoNeutral    0
     Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
@@ -1229,7 +1369,6 @@ Library    String
 
 4.12 钥匙电量低
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     Log    周期发送BCM_KeyLoBattLvlWarn为0x0
     ${message}=    Generate Can Message By Signal Name    BCM_KeyLoBattLvlWarn    0
     Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
@@ -1258,7 +1397,6 @@ Library    String
 
 4.13 防盗认证未通过
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     Log    周期发送INV_AntithftAuthRslt为0x0
     ${message}=    Generate Can Message By Signal Name    INV_AntithftAuthRslt    0
     Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
@@ -1294,7 +1432,6 @@ Library    String
 
 4.14 钥匙离开车内警告
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     Log    周期发送BCM_WarnKeyOutReminder为0x0
     ${message}=    Generate Can Message By Signal Name    BCM_WarnKeyOutReminder    0
     Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
@@ -1323,7 +1460,6 @@ Library    String
 
 4.15 钥匙未找到
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     Log    周期发送BCM_WarnNoKeyFound为0x0
     ${message}=    Generate Can Message By Signal Name    BCM_WarnNoKeyFound    0
     Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
@@ -1352,7 +1488,6 @@ Library    String
     
 4.16 车内存在有效钥匙警告
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     Log    周期发送BCM_AvaluebleKeyInCar为0x0
     ${message}=    Generate Can Message By Signal Name    BCM_AvaluebleKeyInCar    0
     Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
@@ -1408,7 +1543,6 @@ Library    String
     
 4.18 VCU信息提示
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     Log    周期发送VCU_InfoDisp为0x1
     ${message}=    Generate Can Message By Signal Name    VCU_InfoDisp    1
     Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
@@ -1531,7 +1665,6 @@ Library    String
     
 4.19 蓄电池充电指示灯（低压电池放电）
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     Log    周期发送VCU_12VBatLowVolSta 为0x1
     ${message}=    Generate Can Message By Signal Name    VCU_12VBatLowVolSta    1
     Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
@@ -1562,7 +1695,6 @@ Library    String
    
 4.20 车辆动力系统故障指示灯
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     Log    周期发送VCU_PCUFailSta 为0x0
     ${message}=    Generate Can Message By Signal Name    VCU_PCUFailSta    0
     Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
@@ -1593,7 +1725,6 @@ Library    String
 
 4.21 动力系统Ready指示灯
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     FOR    ${var}    IN    1    3    0
         Log    周期发送VCU_PTActlOprtMode为${var}
         ${message}=    Generate Can Message By Signal Name    VCU_PTActlOprtMode    ${var}
@@ -1621,7 +1752,6 @@ Library    String
 
 4.22 电机故障指示灯
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     FOR    ${var}    IN    1    2    3    4
         Log    周期发送VCU_PTActlOprtMode为${var}
         ${message}=    Generate Can Message By Signal Name    VCU_DrvMotorSta    ${var}
@@ -1660,7 +1790,6 @@ Library    String
 4.23 定速巡航指示灯（低配）
     [Setup]    Start Capture Logs And Set System PowerMode On
     [Tags]    Stage2    ADAS
-    Clear ACC System Fault
     Log    周期发送VCU_CruiseCtrlSta为0X0
     ${message}=    Generate Can Message By Signal Name    VCU_CruiseCtrlSta    0
     Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}    
@@ -1694,7 +1823,6 @@ Library    String
 4.24 定速巡航目标车速指示灯（低配）
     [Setup]    Start Capture Logs And Set System PowerMode On
     [Tags]    Stage2    ADAS
-    Clear ACC System Fault
     Log    设置目标车速VCU_CruiseCtrTgtSpd在15,130km/h之间
     ${value}=    Set Variable    100
     # ${value}=    Evaluate    random.randint(15,130)    random
@@ -1718,7 +1846,6 @@ Library    String
    
 4.25 跛行指示灯
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     Log    周期发送VCU_LimpHomeSta 为0x0
     ${message}=    Generate Can Message By Signal Name    VCU_LimpHomeSta    0
     Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
@@ -1749,7 +1876,6 @@ Library    String
    
 4.27 电机过热
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     Log    周期发送VCU_MotorHighTempWrning 为0x1
     ${message}=    Generate Can Message By Signal Name    VCU_MotorHighTempWrning    1
     Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
@@ -1789,7 +1915,6 @@ Library    String
    
 4.28 陡坡缓降(HDC)工作及报警指示
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     Log    周期发送VCU_HDCStatus 为0x1
     ${message}=    Generate Can Message By Signal Name    VCU_HDCStatus    1
     Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
@@ -1814,7 +1939,6 @@ Library    String
    
 4.29.1 间接式胎压报警灯
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     Log    周期发送TMPS_AbnmPrsrWarn 为0x0
     ${message}=    Generate Can Message By Signal Name    TMPS_AbnmPrsrWarn    0
     Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
@@ -1845,7 +1969,6 @@ Library    String
    
 4.29.2 间接式胎压报警灯-FL
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     Log    周期发送TMPS_AbnmPrsrWarn 为0x0
     ${message}=    Generate Can Message By Signal Name    TPMS_PressureSta_FL    0
     Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
@@ -1876,7 +1999,6 @@ Library    String
    
 4.29.3 间接式胎压报警灯-FR
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     Log    周期发送TMPS_AbnmPrsrWarn 为0x0
     ${message}=    Generate Can Message By Signal Name    TPMS_PressureSta_FR    0
     Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
@@ -1907,7 +2029,6 @@ Library    String
    
 4.29.4 间接式胎压报警灯-RL
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     Log    周期发送TMPS_AbnmPrsrWarn 为0x0
     ${message}=    Generate Can Message By Signal Name    TPMS_PressureSta_RL    0
     Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
@@ -1938,7 +2059,6 @@ Library    String
    
 4.29.5 间接式胎压报警灯-RR
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     Log    周期发送TMPS_AbnmPrsrWarn 为0x0
     ${message}=    Generate Can Message By Signal Name    TPMS_PressureSta_RR    0
     Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
@@ -1969,7 +2089,6 @@ Library    String
 
 4.30.1 主驾安全带未系报警指示灯
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     Log    周期发送SRS_DrvSeatbeltBucklestatus为0x1
     ${message}=    Generate Can Message By Signal Name    SRS_DrvSeatbeltBucklestatus    1    SRS_DrvSeatbeltBuckleValid    1
     Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
@@ -2042,7 +2161,6 @@ Library    String
 
 4.30.2 副驾安全带未系报警指示灯
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     Log    设置表显车速小于5
     ${i}=    Evaluate    random.randint(0,69)    random
     ${speedvalue}=    Evaluate    0.05625*${i}   
@@ -2119,7 +2237,6 @@ Library    String
 
 4.30.3 中间座位安全带未系报警指示灯
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     Log    设置表显车速小于5
     ${i}=    Evaluate    random.randint(0,69)    random
     ${speedvalue}=    Evaluate    0.05625*${i}   
@@ -2195,7 +2312,6 @@ Library    String
 
 4.30.4 副驾-中间座位安全带未系报警指示灯轮流显示
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     Log    设置表显车速大于等于5
     ${i}=    Evaluate    random.randint(70,3537)    random
     ${speedvalue}=    Evaluate    0.05625*${i}   
@@ -2234,7 +2350,6 @@ Library    String
 
 4.31 安全气囊报警灯
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     Log    周期发送SRS_AirbagWarningLampSts,SRS_PassengerAirbagSta_Rsvr为0x1,0x0
     ${message}=    Generate Can Message By Signal Name    SRS_AirbagWarningLampSts    1    SRS_PassengerAirbagSta_Rsvr    0
     Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
@@ -2267,7 +2382,6 @@ Library    String
 4.32 低速行人警示灯
     [Setup]    Start Capture Logs And Set System PowerMode On
     Log    该功能在KL15 OFF/ON条件下工作。
-    Clear ACC System Fault
     Log    周期发送AVAS_State 为0x1
     ${message}=    Generate Can Message By Signal Name    AVAS_State    1
     Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
@@ -2292,7 +2406,6 @@ Library    String
 
 4.33 绝缘故障指示灯
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     Log    周期发送BMS_InsulationWrningDistgsh 为0x0
     ${message}=    Generate Can Message By Signal Name    BMS_InsulationWrningDistgsh    0
     Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
@@ -2330,7 +2443,6 @@ Library    String
 
 4.34 动力电池切断指示灯
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     Log    周期发送BMS_PwrTrainConnectSta为0x1
     ${message}=    Generate Can Message By Signal Name    BMS_PwrTrainConnectSta    1
     Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
@@ -2359,7 +2471,6 @@ Library    String
 
 4.35 动力电池故障指示灯
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     Log    周期发送BMS_SysFailSta为0x2或者0x3
     FOR    ${var}    IN    2    3
         Log    周期发送BMS_SysFailSta为0x0
@@ -2393,7 +2504,6 @@ Library    String
 4.36 热失控故障指示灯
     [Setup]    Start Capture Logs And Set System PowerMode On
     Log    该功能在KL15 OFF/ON条件下工作。
-    Clear ACC System Fault
     Log    周期发送BMS_ThermalrunawayWrn 为0x0
     ${message}=    Generate Can Message By Signal Name    BMS_ThermalrunawayWrn    0
     Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
@@ -2430,7 +2540,6 @@ Library    String
 4.37.1 交流充电枪连接指示灯
     [Setup]    Start Capture Logs And Set System PowerMode On
     Log    该功能在KL15 OFF/ON条件下工作。
-    Clear ACC System Fault
     Log    周期发送IPU_OBC_InletConnctSta为0x2
     ${message}=    Generate Can Message By Signal Name    IPU_OBC_InletConnctSta    2
     Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
@@ -2462,7 +2571,6 @@ Library    String
 
 4.37.2 直流充电枪连接指示灯
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     Log    周期发送BMS_DCS_InletConnectSta为0x0
     ${message}=    Generate Can Message By Signal Name    BMS_DCS_InletConnectSta    0
     Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
@@ -2487,7 +2595,6 @@ Library    String
 
 4.38 动力蓄电池低荷电状态指示灯
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     Log    周期发送BMS_BatSOC_Rpt大于10%
     ${value}=    Evaluate    random.uniform(10.1,100.0)    random
     ${message}=    Generate Can Message By Signal Name    BMS_BatSOC_Rpt    ${value}
@@ -2514,7 +2621,6 @@ Library    String
 
 4.39.1 制动系统故障指示灯-ESC_HMI_WarningOn
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     ${message}=    Generate Can Message By Signal Name    EHB_EPB_WarnLampSta    0    EHB_BrakeLiquidLevelWarn    0
     Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
     Log    周期发送ESC_HMI_WarningOn 为 0x0
@@ -2554,7 +2660,6 @@ Library    String
 
 4.39.2 制动系统故障指示灯—ESC_EBDFailed
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     ${message}=    Generate Can Message By Signal Name    EHB_EPB_WarnLampSta    0    EHB_BrakeLiquidLevelWarn    0
     Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
     Log    周期发送ESC_EBDFailed 为 0x0
@@ -2585,7 +2690,6 @@ Library    String
 
 4.39.3 制动系统故障指示灯-EHB_EPB_WarnLampSta
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     ${message}=    Generate Can Message By Signal Name    ESC_HMI_WarningOn    0    ESC_EBDFailed    0
     Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
     Log    周期发送EHB_EPB_WarnLampSta 为 0x0
@@ -2619,7 +2723,6 @@ Library    String
 
 4.39.4 制动系统故障指示灯-EHB_BrakeLiquidLevelWarn
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     ${message}=    Generate Can Message By Signal Name    ESC_HMI_WarningOn    0    ESC_EBDFailed    0
     Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
     Log    周期发送EHB_BrakeLiquidLevelWarn 为 0x0
@@ -2650,7 +2753,6 @@ Library    String
 
 4.40 AutoHold指示灯
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     Log    周期发送EHB_AVHLampReq 为 0x0
     ${message}=    Generate Can Message By Signal Name    EHB_AVHLampReq    0
     Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
@@ -2689,7 +2791,6 @@ Library    String
 
 4.41.1 自动驻车故障指示灯1
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     Log    周期发送EHB_AVHDispMSG 为 0x0
     ${message}=    Generate Can Message By Signal Name    EHB_AVHDispMSG    0
     Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
@@ -2737,7 +2838,6 @@ Library    String
     
 4.41.2 自动驻车故障指示灯2
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     FOR    ${var}    IN    1    3    4    5    6
         Log    周期发送EHB_EPB_DisplayMsgID 为 ${var}
         ${message}=    Generate Can Message By Signal Name    EHB_EPB_DisplayMsgID    ${var}
@@ -2768,7 +2868,6 @@ Library    String
 
 4.42 驻车指示灯
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     Log    周期发送EHB_EPB_ParkLampSta 为 0x0
     ${message}=    Generate Can Message By Signal Name    EHB_EPB_ParkLampSta    0
     Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
@@ -2800,7 +2899,6 @@ Library    String
 
 4.43 ABS故障灯
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     Log    周期发送ESC_ABSFailed 为 0x0
     ${message}=    Generate Can Message By Signal Name    ESC_ABSFailed    0
     Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
@@ -2826,7 +2924,6 @@ Library    String
 
 4.44 ESC工作指示灯
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     Log    周期发送ESC_TCSActiveSta,ESC_ESPActiveSta,ESC_ESCorTCSFailed为0x0
     ${message}=    Generate Can Message By Signal Name    ESC_TCSActiveSta    0    ESC_ESPActiveSta    0    ESC_ESCorTCSFailed    0
     Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
@@ -2866,7 +2963,6 @@ Library    String
 
 4.45 ESC关闭指示灯
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     Log    周期发送ESC_ESCDisable为0x1
     ${message}=    Generate Can Message By Signal Name    ESC_ESCDisable    1
     Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
@@ -2891,7 +2987,6 @@ Library    String
 
 4.46 电子助力转向系统（EPS）故障报警灯
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     ${message}=    Generate Can Message By Signal Name    ESC_HMI_WarningOn    0    ESC_EBDFailed    0
     Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
     Log    周期发送EPS_FaultLvl 为 0x0
@@ -2936,7 +3031,6 @@ Library    String
 
 4.47 防侧翻（RMI）状态指示灯
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     Log    周期发送ESC_RMIActiveSta 为 0x0
     ${message}=    Generate Can Message By Signal Name    ESC_RMIActiveSta    0
     Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
@@ -2962,7 +3056,6 @@ Library    String
 
 4.50.1 交流充电状态指示灯
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     FOR    ${value}    IN RANGE    0    13
         Log    周期发送IPU_OBC_ActlOprtMode为${value} 
         ${message}=    Generate Can Message By Signal Name    IPU_OBC_ActlOprtMode    ${value}
@@ -2985,7 +3078,6 @@ Library    String
 
 4.50.2 直流充电状态指示灯
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     FOR    ${value}    IN RANGE    0    8
         Log    周期发送BMS_DCS_ActOprtMode为${value}
         ${message}=    Generate Can Message By Signal Name    BMS_DCS_ActOprtMode    ${value}
@@ -3008,7 +3100,6 @@ Library    String
 
 4.50.3 V2L放电状态提示灯
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     Log    周期发送IPU_OBC_ActlOprtMode为0x0
     ${message}=    Generate Can Message By Signal Name    IPU_OBC_ActlOprtMode    0    IPU_OBC_InletConnctSta    2
     Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
@@ -3032,7 +3123,6 @@ Library    String
 
 4.51 维修模式/拖车模式
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     FOR    ${value}    IN RANGE    0    13
         Log    周期发送EHB_EPB_SystemState${value}
         ${message}=    Generate Can Message By Signal Name    EHB_EPB_SystemState    ${value}
@@ -3064,7 +3154,6 @@ Library    String
 
 5.1.1 充电剩余时间
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     Log    周期发送BMS_DC_AC_RemChrgTime为1~4095分钟中间的一个数
     ${value}=    Evaluate    random.randint(1,4095)    random
     ${hours}=    Evaluate    str(${value} // 60)
@@ -3098,7 +3187,6 @@ Library    String
 
 5.1.2 充电电压信息-车机侧
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     Log    显示形式:整数显示（只显示整数部分
     ${value}=    Evaluate    random.randint(0,1000)    random
     ${dispval}=    Evaluate    str(int(${value}))
@@ -3128,7 +3216,6 @@ Library    String
 
 5.1.3 充电电流信息-车机侧
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
 
     Log    充电电流信息-车机侧显示形式：保留一位小数
     ${value}=    Evaluate    random.randint(-10000,10000)*0.1    random
@@ -3153,7 +3240,6 @@ Library    String
 
 5.1.3 充电功率信息-车机侧
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
 
     Log    充电电流信息-车机侧显示形式：保留一位小数
     ${value}=    Evaluate    random.randint(-10000,10000)*0.1    random
@@ -3188,7 +3274,6 @@ Library    String
 
 5.1.4 充电模式-快充-车机侧
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     Log    周期发送BMS_RunState><0x5
     ${message}=    Generate Can Message By Signal Name    BMS_RunState    3 
     Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
@@ -3224,7 +3309,6 @@ Library    String
 
 5.1.5 充电模式-慢充-充电完成
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     Log    充电完成
     ${message}=    Generate Can Message By Signal Name       VCU_OBCOprtCmdToICU    3
     Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
@@ -3252,7 +3336,6 @@ Library    String
 
 5.1.6 充电模式-慢充-充电中
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     Log    充电完成
     ${message}=    Generate Can Message By Signal Name       VCU_OBCOprtCmdToICU    1
     Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
@@ -3272,7 +3355,6 @@ Library    String
 
 5.1.7 充电模式-慢充-放电中
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     Log    慢充放电中
     ${message}=    Generate Can Message By Signal Name       VCU_OBCOprtCmdToICU    4
     Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
@@ -3313,7 +3395,6 @@ Library    String
 
 5.1.8 电量显示-车机侧
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
 
     ${bat_soc} =     Evaluate    '{:.1f}'.format(random.randint(0,1000)*0.1)    random
     ${display_soc}=     Evaluate    int(${bat_soc})
@@ -3336,7 +3417,6 @@ Library    String
 
 5.2.1 充放电页面-预约中-车辆上电
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     Log    周期发送IPU_OBC_InletConnctSta为0x2
     ${message}=    Generate Can Message By Signal Name       IPU_OBC_InletConnctSta    2
     Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
@@ -3360,7 +3440,6 @@ Library    String
 
 5.2.2 充放电页面-充电中-车辆上电
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     Log    周期发送VCU_VhclActlGearPos为0x1
     ${message}=    Generate Can Message By Signal Name    VCU_VhclActlGearPos    1    VCU_VhclActlGearPosV    1
     Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
@@ -3401,7 +3480,6 @@ Library    String
 
 5.2.3.1 充放电页面-电池加热中-车辆上电(慢充)
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     Log    周期发送BMS_RunState><0x5
     ${message}=    Generate Can Message By Signal Name    BMS_RunState    5 
     Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
@@ -3440,7 +3518,6 @@ Library    String
 
 5.2.3.2 充放电页面-电池加热中-车辆上电(快充)
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     Log    周期发送BMS_RunState><0x5
     ${message}=    Generate Can Message By Signal Name    BMS_RunState    5 
     Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
@@ -3479,7 +3556,6 @@ Library    String
 
 5.2.4 充电完成界面-车辆上电
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     
     Log    周期发送BMS_DCS_InletConnectSta为1(连接) BMS_DCS_ActOprtMode为5(充电中)
     ${message}=    Generate Can Message By Signal Name    BMS_DCS_ActOprtMode    5
@@ -3544,7 +3620,6 @@ Library    String
 
 5.2.5 充电错误界面-车辆上电
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     Log    周期发送BMS_DCS_ActOprtMode为0x4
     ${message}=    Generate Can Message By Signal Name    BMS_DCS_ActOprtMode    4
     Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
@@ -3597,7 +3672,6 @@ Library    String
 
 5.2.6.1 放电中界面-车辆上电
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     Log    周期发送IPU_OBC_ActlOprtMode为0x8
     ${message}=    Generate Can Message By Signal Name    IPU_OBC_ActlOprtMode    8    IPU_OBC_InletConnctSta    2
     Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
@@ -3620,7 +3694,6 @@ Library    String
 
 5.2.6.2 放电中界面-车内放电中-车辆上电
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     Log    周期发送IPU_OBC_ActlOprtMode为0x8
     ${message}=    Generate Can Message By Signal Name    IPU_OBC_ActlOprtMode    8    IPU_OBC_InletConnctSta    0
     Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
@@ -3641,7 +3714,6 @@ Library    String
 
 5.2.7 放电停止界面-车辆上电
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
     Log    周期发送IPU_OBC_ActlOprtMode为0xB
     ${message}=    Generate Can Message By Signal Name    IPU_OBC_ActlOprtMode        10
     Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}

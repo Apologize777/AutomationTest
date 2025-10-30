@@ -135,7 +135,7 @@ Connect ADB By WIFI
     Connect ADB     ${IpAddressPort}
 
 Start Capture Logs
-    Start Logcat    ${CaseLogsPath}    ${TEST_NAME}     timestamp=${True}
+    Start Logcat    ${CaseLogsPath}    ${TEST_NAME}     timestamp=${False}
 
     
 Start Capture Logs AND APPEND

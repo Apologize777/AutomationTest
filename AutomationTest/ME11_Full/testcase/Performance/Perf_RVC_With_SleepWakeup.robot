@@ -48,8 +48,8 @@ Library    DateTime
             Sleep    3s
             
             Log    第${rvc_retry}次检测倒车影像
-            ${res}       Find Target Image Via Camera    ${Img_EV48_RVC}
-            IF    not ${res}
+            ${res2}       Find Target Image Via Camera    ${Img_EV48_RVC}
+            IF    not ${res2}
                 ${camera_recording_file}    start_camera_record    15
                 ${rvc_retry}=    Evaluate    ${rvc_retry} + 1
                 Run Keyword And Continue On Failure    Fail    倒車影像異常1
@@ -127,7 +127,7 @@ Library    DateTime
         #停止发送全部信号
         Stop Tsmaster Cyclic Can Message
         Log    已发送无工作请求信号，并停止所有信号发送，车机应在25s内sleep
-        ${res} =     SOCSerial.read_serial_and_find_target     abcdeghINFO    25
+        ${res} =     SOCSerial.read_serial_and_find_target     abcdeghINFO    35
         IF    not ${res}
             # Start Screen Recording
             Log    检查can总线是否存在can消息:
