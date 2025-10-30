@@ -144,24 +144,42 @@ Start Capture Logs AND APPEND
     
 Swipe Cluster View To Last Page
     FOR    ${val}    IN RANGE    5
-        ${res}=    Is Element Exist    ${Txt_PowerBattery}
+        ${res}=    Is Element Exist    	蓄电池电压
         IF    ${res}==${True}
             BREAK
         ELSE
-            Swipe Coordinates    294    563    0    563
+            Swipe Coordinates    220    600    60    600    
         END
     END
 
 Swipe Cluster View To First Page
     FOR    ${val}    IN RANGE    5
-        ${res}=    Is Element Exist    ${Txt_AvgPowerConsume}
+        ${res}=    Is Element Exist    	总里程
         IF    ${res}==${True}
             BREAK
         ELSE
-            Swipe Coordinates    0    563    294    563
+            Swipe Coordinates    60    600    220    600
+            Sleep    1
         END
     END
 
+Swipe Cluster View To Second Page
+    Swipe Cluster View To First Page
+    Swipe Coordinates    220    600    60    600    
+    Sleep    1
+
+Swipe Cluster View To Third Page
+    Swipe Cluster View To First Page
+    Swipe Coordinates    220    600    60    600    
+    Sleep    1
+    Swipe Coordinates    220    600    60    600    
+    Sleep    1
+
+Swipe Cluster View To Second To Last Page
+    Swipe Cluster View To Last Page
+    Swipe Coordinates    60    600    220    600
+    Sleep    1
+    
 Swipe Cluster From TopRight To BottemRight
     Log    向下滑动界面
     Swipe Coordinates    1267    61    1267    707
@@ -182,7 +200,7 @@ Variables         ../variables/target_images.py
 Library           ../libraries/AdbLib.py
 Library           ../libraries/ImageCompare.py
 Library           ../libraries/LogCat.py
-# Library           ../libraries/UiAutomatorLib.py
+Library           ../libraries/UiAutomatorLib.py
 Library           ../libraries/Common.py
 Library           ../libraries/CapCompImg.py
 Library           ../libraries/utils/EmailSmtp.py    With Name    EmailSmtp

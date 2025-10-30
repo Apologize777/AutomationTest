@@ -5,7 +5,8 @@ import numpy as np
 import os
 from mss import mss
 from datetime import datetime
-
+import os
+os.environ["OPENCV_VIDEOIO_MSMF_ENABLE_HW_TRANSFORMS"] = "0"
 
 class CapCompImg:
     ROBOT_LIBRARY_SCOPE = 'GLOBAL'  # RF中导入Lib时使用

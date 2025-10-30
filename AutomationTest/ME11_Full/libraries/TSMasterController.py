@@ -501,6 +501,8 @@ class TSMasterController:
     def check_received_messages (self,canchn= 0,canfd = True) -> bool:
         '''
         check if there any received message on canbus
+        param canchn: can channel, default 0
+        param canfd: canfd or not, default True
         return :bool 
         '''
         msgs = self.receive_tsmaster_can_message(canchn, canfd)

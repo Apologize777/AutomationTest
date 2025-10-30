@@ -99,7 +99,7 @@ Txt_KL30VoltageId = "com.android.systemui:id/tv_accumulator_voltage"
 Txt_AvgPowerConsResId = "com.android.systemui:id/tv_value1"
 Txt_ActPowerConsResId = "com.android.systemui:id/tv_value"
 Txt_OdoMileResId = "com.android.systemui:id/tv_value2"
-Txt_VehSpeedResId = "com.android.systemui:id/tv_speed"
+Txt_VehSpeedResId = "com.android.systemui:id/speed_tv"
 Txt_VCU_CruiseCtrTgtSpdId = "com.android.systemui:id/tiv_cruising_speed"
 Txt_GearPosResId = "com.android.systemui:id/tv_drive"
 Txt_ReservePowerResId = "com.android.systemui:id/tv_pb_left"
@@ -143,6 +143,12 @@ Txt_SpeedLongResId = "com.bihu.carcontrol:id/tv_speed_long"
 
 Txt_WiFiConnectStsResId = "com.ub.settings:id/tv_connect_status"
 Txt_BTConnectStsResId = "com.ub.settings:id/tv_status"
+Txt_SOC_Id = "com.android.systemui:id/tv_ev"
+Txt_RemainChargeHour_Id = "com.android.systemui:id/tv_hour"
+Txt_RemainChargeMiniute_Id = "com.android.systemui:id/tv_min"
+Txt_InstantConsumption_Id = "com.android.systemui:id/tv_value2"
+	
+
 
 # 空调背景
 Bkg_BlowWindLResId = "com.android.car.carlauncher:id/iv_wind_effect_top_l"

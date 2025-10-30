@@ -5,19 +5,19 @@ Suite Teardown    Disconnect TSMaster
 Default Tags      Cluster
 Resource          ../../resources/CommonUsed.robot
 Resource          ../../resources/CanCommunication.robot
+Library    String
 
 *** Test Cases ***
 
-4.1 车速显示
+4.1 车速显示与下发
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Clear ACC System Fault
-    Log    显示车速范围为 0~255km/h，显示精度为1km/h，车速有小数时向上取整
-
-    Log    设置车速ESC_VehicleSpeed在0~655.35km/h之间
-    ${value}=    Evaluate    round(random.randint(0,65535)*0.01, 2)    random
+    Log    显示车速范围为 0~255km/h，显示精度为1km/h，
+    Log    车速信号显示不以电源模式作为显示判断条件
+    Log    设置车速ESC_VehicleSpeed在0~255km/h之间
+    ${value}=    Evaluate    random.randint(0,255)    random
     IF    ${value}<0.1
-        ${dispval}=    Evaluate    0
-    ELSE IF    ${value}<5 and ${value}>=0.1
+        ${dispval}=    Set Variable    0
+    ELSE IF    ${value}<5
         ${dispval}=    Evaluate    str(math.ceil(${value} * 1.025))    math
     ELSE IF    ${value}>=5 and ${value}<10
         ${dispval}=    Evaluate    str(math.ceil(${value} * 1.025 + 0.5))    math
@@ -32,20 +32,117 @@ Resource          ../../resources/CanCommunication.robot
     Sleep    1s
     Take Screenshot And Log To Report
     ${res}=    Get Element Text    ${Txt_VehSpeedResId}
-    Should Be Equal    ${res}    ${dispval}
-    Log    设置车速ESC_VehicleSpeed为200
-    ${message}=    Generate Can Message By Signal Name    VCU_VehicleSpd    ${value}
-    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}    ${message[3]}
-    Log    检查仪表显示
-    Sleep    1s
-    Take Screenshot And Log To Report
-    ${res}=    Get Element Text    ${Txt_VehSpeedResId}
-    Should Be Equal    ${res}    199
-    Log    500ms后仍然没有收到车速信号，车速值显示--
+    Should Be Equal As Strings   ${res}    ${dispval}
+    
+    Log    获取当前HU发送的速度显示值
+    ${msg}=    Get Timely Received Message Data    310
+    ${res}=    get_signal_value_from_message    310    ${msg}    CCM_VehicleSpd_Dsp
+    Should Be Equal As Strings    ${res}   ${dispval}    
+
+    Log    信号丢失(500ms未收到) 显示 --
     Delete Last Cyclic Can Message
     Sleep    3
     ${res}=    Get Element Text    ${Txt_VehSpeedResId}
     Should Be Equal    ${res}    --
+    [Teardown]    Stop All Signals And Stop Logcat
+
+    
+4.2.1 动力电池剩余电量
+    [Setup]    Start Capture Logs And Set System PowerMode On
+    Log    设置动力电池剩余电量 BMS_Batterysoc在0~100之间
+    ${value}=    Evaluate    random.randint(0,100)    random
+    
+    ${message}=    Generate Can Message By Signal Name    BMS_Batterysoc    ${value}
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Log    检查仪表显示
+    Sleep    1s
+    Take Screenshot And Log To Report
+    ${res}=    Get Element Text    ${Txt_SOC_Id}
+    Should Be Equal As Strings   ${res}    ${value}%
+
+    Log    当“BMS_Batterysoc”信号丢失后，CCM 做 SOC 值保持
+    Delete Last Cyclic Can Message
+    Sleep    3
+    ${res}=    Get Element Text    ${Txt_SOC_Id}
+    Should Be Equal As Strings   ${res}    ${value}%
+    [Teardown]    Stop All Signals And Stop Logcat
+
+    
+4.2.2 剩余充电时间
+    [Setup]    Start Capture Logs And Set System PowerMode On
+    Log    CCM 在整车充电状态 VCU_ChrgSts 为“0x2 或 0x3”即整车为“正在充电中”时，根据“BMS_Remainingchargetime”在仪表上显示“剩余充电时间”
+    ${value}=    Evaluate    random.randint(2,3)    random
+    ${message}=    Generate Can Message By Signal Name    VCU_ChrgSts    ${value}
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Log    检查仪表显示
+    Sleep    1s
+    ${value}=    Evaluate    random.randint(0,65534)    random
+    ${hours}=    Evaluate    ${value}//60
+    ${mins}=    Evaluate    ${value}%60
+    ${message}=    Generate Can Message By Signal Name    BMS_Remainingchargetime    ${value}
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Sleep    1s
+    Take Screenshot And Log To Report
+
+    ${res}=    Get Element Text    ${Txt_RemainChargeHour_Id}
+    Should Be Equal As Strings   ${res}    ${hours}
+
+    ${res}=    Get Element Text    ${Txt_RemainChargeMiniute_Id}
+    Should Be Equal As Strings   ${res}    ${mins}
+
+    Log    CCM 未接收到剩余充电时间报文显示“——”
+    Delete Last Cyclic Can Message
+    Sleep    3
+    ${res}=    Get Element Text    ${Txt_RemainChargeHour_Id}
+    Should Be Equal As Strings   ${res}    --
+    ${res}=    Get Element Text    ${Txt_RemainChargeMiniute_Id}
+    Should Be Equal As Strings   ${res}    --
+
+    Log    CCM 接收剩余充电时间为最大值（65535）时，显示“——”
+    ${message}=    Generate Can Message By Signal Name    BMS_Remainingchargetime    65535
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Sleep    1s
+
+    ${res}=    Get Element Text    ${Txt_RemainChargeHour_Id}
+    Should Be Equal As Strings   ${res}    --
+
+    ${res}=    Get Element Text    ${Txt_RemainChargeMiniute_Id}
+    Should Be Equal As Strings   ${res}    --
+
+    [Teardown]    Stop All Signals And Stop Logcat
+
+    
+4.2.3 瞬时电耗
+    [Setup]    Start Capture Logs And Set System PowerMode On
+    Log    当瞬时电耗有效位 VCU_INSTANT_ENERGY_CONSUM_VD为0x0 有效时，仪表瞬时电耗显示真实数值
+    Log    滑动值瞬时电耗界面
+    Swipe Cluster View To Third Page
+    ${value}=    Evaluate    random.randint(-1023,1024)*0.1    random
+    ${displayvalue}=    Evaluate    f"{${value}:.1f}"
+    ${message}=    Generate Can Message By Signal Name    VCU_INSTANT_ENERGY_CONSUMPTION    ${value}    VCU_INSTANT_ENERGY_CONSUM_VD    0
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Log    检查仪表显示
+    Sleep    2s
+    Take Screenshot And Log To Report
+
+    ${res}=    Get Element Text    ${Txt_InstantConsumption_Id}
+    Should Be Equal As Strings   ${res}    ${displayvalue}
+
+    Log    若瞬时电耗信号通讯丢失或信号无效时，中控显示屏显示“——”
+    ${message}=    Generate Can Message By Signal Name    VCU_INSTANT_ENERGY_CONSUMPTION    ${value}    VCU_INSTANT_ENERGY_CONSUM_VD    1
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Log    检查仪表显示
+    Sleep    2s
+    Take Screenshot And Log To Report
+
+    ${res}=    Get Element Text    ${Txt_InstantConsumption_Id}
+    Should Be Equal As Strings   ${res}    --
+
+    Delete Last Cyclic Can Message
+    Sleep    3
+
+    ${res}=    Get Element Text    ${Txt_InstantConsumption_Id}
+    Should Be Equal As Strings   ${res}    --
     [Teardown]    Stop All Signals And Stop Logcat
 
 3.2 档位显示

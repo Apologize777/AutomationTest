@@ -133,25 +133,25 @@ Library    DateTime
             Log    检查can总线是否存在can消息:
             ${res}    check_received_messages    0    ${False}
             IF    $res == $True
-                Log    25s后车机仍持续发出CAN消息
+                Log    25s后车机仍持续发出CAN消息    WARN
             ELSE
-                Log    25s后车机未发出CAN消息
+                Log    25s后车机未发出CAN消息    INFO
             END
             Run Keyword And Continue On Failure    Fail    车机未在25秒内睡眠
-            # ${res} =     SOCSerial.read_serial_and_find_target     abcdeghINFO    115
-            # IF    not ${res}
-            #     Stop Screen Recording
-            #     Pause Execution    请检查车机睡眠状态，按OK继续
-            #     Fail    150秒内车机未休眠
-            # ELSE
+            ${res} =     SOCSerial.read_serial_and_find_target     abcdeghINFO    125
+            IF    not ${res}
+                # Stop Screen Recording
+                # Pause Execution    请检查车机睡眠状态，按OK继续
+                Run Keyword And Continue On Failure    Fail    150秒内车机未睡眠
+                # Fail    150秒内车机未睡眠
+            ELSE
             # Log    25秒未睡眠后开始录制5s视频，检测CAN总线是否存在信号
             # Sleep    5s
             # Stop Screen Recording
-                # ${35seconds_SleepCount}=    Evaluate    ${35seconds_SleepCount} + 1
-                # Run Keyword And Continue On Failure    Fail    车机第${35seconds_SleepCount}/${I}次35秒后休眠
-            # END
+                ${35seconds_SleepCount}=    Evaluate    ${35seconds_SleepCount} + 1
+                Run Keyword And Continue On Failure    Fail    车机第${35seconds_SleepCount}/${I}次35秒后睡眠
+            END
         END
-        # Run Keyword And Continue On Failure    Should Be True   ${res}    35 秒内车机未休眠
         Sleep    2s   #wait for MCU response
     END
     [Teardown]   Stop All Signals And Stop Logcat And Close Serial Webcamera
