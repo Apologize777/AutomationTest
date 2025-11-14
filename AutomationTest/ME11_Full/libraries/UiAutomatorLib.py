@@ -13,19 +13,58 @@ import numpy as np
 class UiAutomatorLib:
     ROBOT_LIBRARY_SCOPE = 'GLOBAL'
     
-    def __init__(self):
+    def __init__(self,init_flag = True, device_serial= None):
+        self.device = None
+        if init_flag:
+            self.u2_connect_device(device_serial)
+            
+    def u2_connect_device(self, device_serial=None):
         """
-        初始化设备连接，默认连接第一个通过ADB线直连的设备
+        连接到指定设备
+        :param device_serial: 设备序列号，如果为None则连接默认设备
         """
         try:
-            self.device = u2.connect()
+            print(f"Start connect Device {device_serial} by uiautomator2...")
+            if device_serial:
+                self.device = u2.connect(device_serial)
+            else:
+                self.device = u2.connect()
             u2.debug = True
         except Exception as e:
             print(f"Connect failed: {e}")
             subprocess.run(["adb", "kill-server"])
+            time.sleep(1)
             subprocess.run(["adb", "start-server"])
             self.device = u2.connect()  # Retry
-
+            
+    def check_u2_connection(self, device_serial=None):
+        """检查uiautomator2连接状态"""
+        try:
+            ret = None
+            if self.device is None:
+                print("=== 尝试直接连接设备 ===")
+                self.u2_connect_device(device_serial)
+                
+            ret = self.device.info  # 尝试获取设备信息
+            if ret is None:
+                self.u2_connect_device(device_serial)
+                
+            ret = self.device.info  # 尝试获取设备信息
+            if ret is None:
+                print("无法获取设备信息，uiautomator2连接失败！")
+                return False
+            else:
+                print(f"设备信息: {self.device.info}")
+                print(f"屏幕状态: {'开启' if self.device.info.get('screenOn') else '关闭'}")
+                print(f"设备序列号: {self.device.serial}")
+                # 尝试简单的UI操作
+                current_app = self.device.app_current()
+                print(f"当前应用: {current_app}")
+                print("✅ uiautomator2连接正常")
+                return True
+        except Exception as e:
+            print(f"❌ uiautomator2连接失败: {e}")
+            return False
     def start_app(self, package_name):
         """
         启动指定应用
@@ -412,10 +451,10 @@ class UiAutomatorLib:
         try:
             element = self._wrapper_element_locator(locator)
             if element.exists(timeout=2): #在2s内出现
-                print(f"元素存在: {locator}")
+                print(f"元素存在:{locator}")
                 return True
             else:
-                print(f"元素不存在: {locator}")
+                print(f"元素不存在:{locator}")
                 return False
         except Exception as e:
             print(f"判断元素存在失败: {e}")
@@ -747,5 +786,7 @@ class UiAutomatorLib:
 if __name__ == "__main__":
     # pass
     dev = UiAutomatorLib()
+    dev.u2_connect_device('')
+    dev.check_u2_connection()
     dev.get_element_image_by_xpath('com.bihu.carcontrol:id/seek_bar_driving','drvingenery')
     print(dev.get_airconditionar_windspeed(2))

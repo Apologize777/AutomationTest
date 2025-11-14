@@ -39,38 +39,35 @@ Library    DateTime
         # Log    唤醒后尝试连接WIFI Adb
         # Connect ADB By WIFI
 
-        ${rvc_retry}=    Set Variable    1
-        WHILE    ${rvc_retry} < 3
-            Log    周期发送VCU_VhclActlGearPos为0x3(R挡)
+        Log    周期发送VCU_VhclActlGearPos为0x3(R挡)
+        ${message}=    Generate Can Message By Signal Name    VCU_ActualGear    3
+        send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+        Sleep    3s
+        
+        Log    第1次检测倒车影像
+        ${res2}       Find Target Image Via Camera    ${Img_EV48_RVC}
+        IF    not ${res2}
+            ${camera_recording_file}    start_camera_record    15
+            Run Keyword And Continue On Failure    Fail    倒车影像在1次检测后失败
+            Log    15s后尝试重新挂R挡
+            ${message}=    Generate Can Message By Signal Name    VCU_ActualGear    2
+            send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+            Sleep    1s
             ${message}=    Generate Can Message By Signal Name    VCU_ActualGear    3
             send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
-            ${current_datetime}=    Get Current Date
             Sleep    3s
-            
-            Log    第${rvc_retry}次检测倒车影像
+            ${current_datetime}=    Get Current Date
+            Log    第2次检测倒车影像
             ${res2}       Find Target Image Via Camera    ${Img_EV48_RVC}
             IF    not ${res2}
-                ${camera_recording_file}    start_camera_record    15
-                ${rvc_retry}=    Evaluate    ${rvc_retry} + 1
-                Run Keyword And Continue On Failure    Fail    倒車影像異常1
-                IF    $rvc_retry < 3 
-                    Log    15s后尝试重新挂R挡
-                    Log    周期发送VCU_VhclActlGearPos为D
-                    ${message}=    Generate Can Message By Signal Name    VCU_ActualGear    2
-                    send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
-                    Sleep    1s
-                ELSE
-                    Send Email    The ${I} time EV48 RVC Exception    R GEAR SEND TIMESTAMP:${current_datetime};\n Field Camera Recording:${camera_recording_file}
-                    # Send Email    第${I}次唤醒后EV48倒车影像异常    倒车信号发送时间戳:${current_datetime};\n倒车影像现场视频已保存:${camera_recording_file}
-                    # Pause Execution    倒车影像在2次检测后失败，请检查倒车影像当前状态，按OK继续
-                    # Run Keyword And Continue On Failure    Fail    倒車影像異常
-                    Fail    倒車影像異常2
-                END
-            ELSE
-                BREAK
+                ${camera_recording_file}    start_camera_record    30
+                Send Email    The ${I} time EV48 RVC Exception    R GEAR SEND TIMESTAMP:${current_datetime};\n Field Camera Recording:${camera_recording_file}
+                # Pause Execution    倒车影像在2次检测后失败，请检查倒车影像当前状态，按OK继续
+                Run Keyword And Continue On Failure    Fail    倒车影像在2次检测后失败
+                # Fail    倒车影像在2次检测后失败
             END
         END
-        
+    
         Log    周期发送VCU_VhclActlGearPos为D
         ${message}=    Generate Can Message By Signal Name    VCU_ActualGear    2
         send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
@@ -137,8 +134,8 @@ Library    DateTime
             ELSE
                 Log    25s后车机未发出CAN消息    INFO
             END
-            Run Keyword And Continue On Failure    Fail    车机未在25秒内睡眠
-            ${res} =     SOCSerial.read_serial_and_find_target     abcdeghINFO    125
+            Run Keyword And Continue On Failure    Fail    车机未在35秒内睡眠
+            ${res} =     SOCSerial.read_serial_and_find_target     abcdeghINFO    115
             IF    not ${res}
                 # Stop Screen Recording
                 # Pause Execution    请检查车机睡眠状态，按OK继续

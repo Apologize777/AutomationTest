@@ -359,7 +359,7 @@ class TSMasterController:
         parameter: args, singnalname 
         """
         # delete systempower on is not allowed:
-        if self.message.FIdentifier == 416:
+        if self.message.FIdentifier == 816:  #0x330
             print(f"Delete systempower frame is not allowed:{hex(self.message.FIdentifier)}!")
             return 0
             

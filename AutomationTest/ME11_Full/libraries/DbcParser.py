@@ -151,13 +151,12 @@ class DbcParser:
                 value = 0
             msg_data[signal.name] = value
             
-        # powermode = True
+        powermode = True
         # if 'SysPwrMode' in kwargs.keys():
         #     powermode = kwargs['SysPwrMode']
-        # if message.frame_id == 416: # 0x1A0，ME11电源模式
-        #     if not "BCM_SysPwrMode" in args[::2]  and powermode: 
-        #         msg_data["BCM_SysPwrMode"] = 2
-        #     msg_data["BCM_SysPwrModeV"] = 1
+        if message.frame_id == 816: # 0x330，EV48电源模式
+            if not "BCM_PowerSts" in args[::2]  and powermode: 
+                msg_data["BCM_PowerSts"] = 2
         # if message.frame_id == 491: # 0x1EB
         #     if not "HU_vSetDis" in args[::2]:
         #         msg_data["HU_vSetDis"] = 30 # 该信号的最小值为30

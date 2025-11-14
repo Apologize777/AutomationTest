@@ -31,4 +31,5 @@ SOCSerialPort = 9
 SOCSerialBoundrate = 1500000 
 MCUSerialPort = 8 
 MCUSerialBoundrate = 115200 
-RelaySerialPort = 10 
+RelaySerialPort = 3 
+RelaySerialBoundrate = 115200 

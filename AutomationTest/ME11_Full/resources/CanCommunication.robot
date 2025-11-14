@@ -1,15 +1,10 @@
 *** Keywords ***
 Set System PowerMode On
     ${message}=    Generate Can Message By Signal Name    BCM_PowerSts    2
-    send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}    1
+    send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
 #    ${message}=    Generate Can Message By Signal Name    BMS_PwrTrainConnectSta    1
 #    send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
     Sleep    3s
-    ${res}=    Is Element Exist    ${Btn_OtaCloseResId}
-    IF    ${res}==${True}
-        Click Element    ${Btn_OtaCloseResId}
-        Sleep    0.5s
-    END
 
 Connect TSMaster Load DBC
     Set Log Level    DEBUG
@@ -22,8 +17,8 @@ Connect TSMaster Load DBC And Set PowerMode On
     Set System PowerMode On
 
 Set System PowerMode Off
-    ${message}=    Generate Can Message By Signal Name    BCM_SysPwrMode    0    BCM_SysPwrModeV    1
-    send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+    ${message}=    Generate Can Message By Signal Name    BCM_PowerSts    0
+    send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
     Sleep    1s
 
 Reset SystemPowerMode On
@@ -40,11 +35,7 @@ Connect TSMaster Load DBC And Set PowerMode Off
     ${message}=    Generate Can Message By Signal Name    BCM_SysPwrMode    0    BCM_SysPwrModeV    1
     send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
     Sleep    2s
-    ${res}=    Is Element Exist    ${Btn_OtaCloseResId}
-    IF    ${res}==${True}
-        Click Element    ${Btn_OtaCloseResId}
-        Sleep    0.5s
-    END
+
 Stop All Signals And Disconnect TSMaster
     Stop Tsmaster Cyclic Can Message
     disconnect_tsmaster
@@ -65,30 +56,8 @@ Stop All Signals And Stop Logcat And Close Serial Webcamera
     Stop Logcat
     SOCSerial.Stop Continuous Serial Read
     MCUSerial.Stop Continuous Serial Read
-    # RelaySerial.Close Relay Connection
+    RelaySerial.Close Relay Connection
     Close Webcamera
-Open AC Main View
-    ${res}=    Get Element Text    ${Txt_GearPosResId}
-    # ${gearposition}    Set Variable    R
-    IF     $res == 'R'
-        Log    发送N档
-        ${message}=    Generate Can Message By Signal Name    VCU_VhclActlGearPos    1    VCU_VhclActlGearPosV    1
-        send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
-        Sleep    1
-    END
-    ${res}=    Is Element Exist    ${Btn_ACBlowIconResId}
-    IF     not ${res}
-        Log    点击'HOME'以保证按钮存在
-        Click Element    ${Btn_HomeResId}
-        Sleep    1s
-    END
-    ${res}=    Is Element Exist    ${Btn_ACBlowIconResId}
-    IF     not ${res}
-        Log    ERROR
-        Fail    主界面不存在空调按钮，请确认
-    END
-    Click Element    ${Btn_ACBlowIconResId}
-    Sleep    1s
 Set Gear Position To N
     Log    发送N档
     ${message}=    Generate Can Message By Signal Name    VCU_VhclActlGearPos    1    VCU_VhclActlGearPosV    1
@@ -127,9 +96,9 @@ Start Capture Serial Logs
     Start Capture MCU Serial Logs
     Start Capture SOC Serial Logs
 
-# Connect Relay
-#     RelaySerial.Connect Serial    ${RelaySerialPort}
-#     Log    Relay Serial Connected
+Connect Relay
+    RelaySerial.Connect Serial    ${RelaySerialPort}    ${RelaySerialBoundrate}
+    Log    Relay Serial Connected
 # Switch KL15 On
 #     RelaySerial.switch_kl15_on   
 # Switch KL15 Off
@@ -137,11 +106,10 @@ Start Capture Serial Logs
 *** Settings ***
 Library           ../libraries/TSMasterController.py
 Library           ../libraries/DbcParser.py
-# Library           ../libraries/UiAutomatorLib.py
 Library           ../libraries/LogCat.py
 Library    ../libraries/CapCompImg.py
 Library           ../libraries/SerialMonitor.py    WITH NAME    SOCSerial
 Library           ../libraries/SerialMonitor.py    WITH NAME    MCUSerial
-# Library           ../libraries/SerialMonitor.py    WITH NAME    RelaySerial
+Library           ../libraries/SerialMonitor.py    WITH NAME    RelaySerial
 Variables         ../variables/common.py
 Variables         ../variables/element_locators.py
