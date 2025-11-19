@@ -1739,16 +1739,129 @@ Library    String
     [Teardown]    Stop All Signals And Stop Logcat
 
 
+5.8.1 ABS故障指示灯
+    
+    [Setup]    Start Capture Logs And Set System PowerMode On
+    Log    周期发送信号值 1
+    ${message}=    Generate Can Message By Signal Name    ABS_ABSFailStatus    1       
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Sleep    1s
+    TAKE SCREENSHOT AND LOG TO REPORT
+    ${res}=    Find Target Image   ${Img_ESC_ABSFailed}    
+    Should Be True    ${res}
+
+    ${message}=    Generate Can Message By Signal Name    ABS_ABSFailStatus    0       
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Sleep    1s
+    TAKE SCREENSHOT AND LOG TO REPORT
+    ${res}=    Find Target Image   ${Img_ESC_ABSFailed}    
+    Should Not Be True    ${res}
+    [Teardown]    Stop All Signals And Stop Logcat
+
+5.8.2 制动系统故障指示灯
+
+    [Setup]    Start Capture Logs And Set System PowerMode On
+    ${message}=    Generate Can Message By Signal Name    VCU_BrakSysWarn    1    
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Log    检查仪表显示
+    Sleep    1s
+    ${res}    Find Target Image    ${Img_ESC_HMI_WarningOnRed}
+    Should Be True    ${res}
+    ${message}=    Generate Can Message By Signal Name    VCU_BrakSysWarn    0    
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Log    检查仪表显示
+    Sleep    1s
+    ${res}    Find Target Image    ${Img_ESC_HMI_WarningOnRed}
+    Should Not Be True    ${res}
+    Delete Last Cyclic Can Message
+    ${message}=    Generate Can Message By Signal Name    iEHB_BrakeWarninglampReq    2    
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Log    检查仪表显示
+    Sleep    1s
+    ${res}    Find Target Image    ${Img_ESC_HMI_WarningOnYellow}
+    Should Be True    ${res}
+    ${message}=    Generate Can Message By Signal Name    iEHB_BrakeWarninglampReq    4    
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Log    检查仪表显示
+    Sleep    1s
+    ${res}    Find Target Image    ${Img_ESC_HMI_WarningOnRed}
+    Should Be True    ${res}
+    [Teardown]    Stop All Signals And Stop Logcat
+
+5.8.4 电子转向助力系统故障指示灯
+
+    [Setup]    Start Capture Logs And Set System PowerMode On
+    ${message}=    Generate Can Message By Signal Name    EPS_RunState    2    
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Log    检查仪表显示
+    Sleep    1s
+    ${res}    Find Target Image    ${Img_EPS_Fault}
+    Should Be True    ${res}
+    ${message}=    Generate Can Message By Signal Name    EPS_RunState    0    
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Log    检查仪表显示
+    Sleep    1s
+    ${res}    Find Target Image    ${Img_EPS_Fault}
+    Should Not Be True    ${res}
+    ${message}=    Generate Can Message By Signal Name    EPS_RunState    1    
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Log    检查仪表显示
+    Sleep    1s
+    ${res}    Find Target Image    ${Img_EPS_Fault}
+    Should Not Be True    ${res}
+    [Teardown]    Stop All Signals And Stop Logcat
 
 
+5.8.5 驻车状态指示灯
+
+    [Setup]    Start Capture Logs And Set System PowerMode On
+
+    ${message}=    Generate Can Message By Signal Name    VCU_ParkState    0    
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    ${message}=    Generate Can Message By Signal Name    VCU_VehicleSpd    3    
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Log    检查仪表显示
+    Sleep    1s
+    ${res}    Find Target Image    ${Img_EHB_EPB_ParkLampSta}
+    Should Not Be True    ${res}
+    ${message}=    Generate Can Message By Signal Name    VCU_ParkState    1    
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    ${message}=    Generate Can Message By Signal Name    VCU_VehicleSpd    3    
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Log    检查仪表显示
+    Sleep    1s
+    ${res}    Find Target Image    ${Img_EHB_EPB_ParkLampSta}
+    Should Be True    ${res}
+    [Teardown]    Stop All Signals And Stop Logcat
+
+5.8.6 ESC指示灯
+
+    [Setup]    Start Capture Logs And Set System PowerMode On
+    Log    周期发送ESC_TCSActiveSta,ESC_ESPActiveSta,ESC_ESCorTCSFailed为0x0
+    ${message}=    Generate Can Message By Signal Name    iEHB_ESCFail    0    iEHB_TCSFail    1    
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Log    检查仪表显示
+    Sleep    1s
+    ${res}    Find Target Image    ${Img_ESCFault}    
+    Should Be True    ${res}
+
+    ${message}=    Generate Can Message By Signal Name    iEHB_ESCFail    0    iEHB_TCSFail    0    
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Log    检查仪表显示
+    Sleep    1s
+    ${res}    Find Target Image    ${Img_ESCFault}    
+    Should Not Be True    ${res}
+
+    ${message}=    Generate Can Message By Signal Name    iEHB_ESCFail    1    iEHB_TCSFail    0    
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Log    检查仪表显示
+    Sleep    1s
+    ${res}    Find Target Image    ${Img_ESCFault}    
+    Should Be True    ${res}
+    [Teardown]    Stop All Signals And Stop Logcat
 
 
-
-
-
-
-
-
+5.8.7 ESC 关闭指示灯
 
 
 
@@ -3725,45 +3838,6 @@ Library    String
     Should Be True    ${res}    	BMS节点丢失(500ms)未亮黄灯
     [Teardown]    Stop All Signals And Stop Logcat
 
-4.39.1 制动系统故障指示灯-ESC_HMI_WarningOn
-    [Setup]    Start Capture Logs And Set System PowerMode On
-    ${message}=    Generate Can Message By Signal Name    EHB_EPB_WarnLampSta    0    EHB_BrakeLiquidLevelWarn    0
-    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
-    Log    周期发送ESC_HMI_WarningOn 为 0x0
-    ${message}=    Generate Can Message By Signal Name    ESC_HMI_WarningOn    0    ESC_EBDFailed    0
-    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
-    Sleep    1s
-    Log    检查仪表显示
-    ${res}    Find Target Image    ${Img_ESC_HMI_WarningOnRed}
-    Should Not Be True    ${res}
-    Log    周期发送ESC_HMI_WarningOn 为0x1
-    ${message}=    Generate Can Message By Signal Name    ESC_HMI_WarningOn    1    ESC_EBDFailed    0
-    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
-    Sleep    1s
-    Log    检查仪表显示
-    ${res}    Find Target Image    ${Img_ESC_HMI_WarningOnYellow}
-    Should Be True    ${res}
-    ${res}    Is Element Exist    ${Txt_ESC_HMI_WarningOn0x1}
-    Should Be True    ${res}
-    Log    周期发送ESC_HMI_WarningOn 为0x2
-    ${message}=    Generate Can Message By Signal Name    ESC_HMI_WarningOn    2    ESC_EBDFailed    0
-    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
-    Sleep    1s
-    Log    检查仪表显示
-    ${res}    Find Target Image    ${Img_ESC_HMI_WarningOnRed}
-    Should Be True    ${res}
-    ${res}    Is Element Exist    ${Txt_ESC_HMI_WarningOn0x2}
-    Should Be True    ${res}
-
-    Log    节点丢失(500ms)亮红灯
-    Delete Last Cyclic Can Message
-    Sleep    2
-    ${res}    Find Target Image    ${Img_ESC_HMI_WarningOnRed}
-    Should Be True    ${res}    	节点丢失(500ms)未亮红灯
-    ${res}    Is Element Exist    ${Txt_ESC_HMI_WarningOn0x2}
-    Should Not Be True    ${res}
-    [Teardown]    Stop All Signals And Stop Logcat
-
 4.39.2 制动系统故障指示灯—ESC_EBDFailed
     [Setup]    Start Capture Logs And Set System PowerMode On
     ${message}=    Generate Can Message By Signal Name    EHB_EPB_WarnLampSta    0    EHB_BrakeLiquidLevelWarn    0
@@ -4003,69 +4077,6 @@ Library    String
     Should Be True    ${res}    	节点丢失(500ms)灯未常
     [Teardown]    Stop All Signals And Stop Logcat
 
-4.43 ABS故障灯
-    [Setup]    Start Capture Logs And Set System PowerMode On
-    Log    周期发送ESC_ABSFailed 为 0x0
-    ${message}=    Generate Can Message By Signal Name    ESC_ABSFailed    0
-    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
-    Sleep    1s
-    Log    检查仪表显示
-    ${res}    Find Target Image    ${Img_ESC_ABSFailed}
-    Should NOT Be True    ${res}
-    Log    周期发送ESC_ABSFailed 为0x0
-    ${message}=    Generate Can Message By Signal Name    ESC_ABSFailed    1
-    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
-    Sleep    1s
-    Log    检查仪表显示
-    ${res}    Find Target Image    ${Img_ESC_ABSFailed}
-    Should Be True    ${res}
-
-    Log    节点丢失(500ms)灯亮
-    Delete Last Cyclic Can Message
-    Sleep    2
-    ${res}    Find Target Image    ${Img_ESC_ABSFailed}
-    Should Be True    ${res}    	节点丢失(500ms)灯未常
-    [Teardown]    Stop All Signals And Stop Logcat
-
-
-4.44 ESC工作指示灯
-    [Setup]    Start Capture Logs And Set System PowerMode On
-    Log    周期发送ESC_TCSActiveSta,ESC_ESPActiveSta,ESC_ESCorTCSFailed为0x0
-    ${message}=    Generate Can Message By Signal Name    ESC_TCSActiveSta    0    ESC_ESPActiveSta    0    ESC_ESCorTCSFailed    0
-    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
-    Log    检查仪表显示
-    Sleep    1s
-    ${res}    Find Target Image    ${Img_ESCFault}    0.94
-    Should Not Be True    ${res}
-    #暂无法获取闪烁元素
-    # Log    周期发送ESC_TCSActiveSta,0x1,ESC_ESPActiveSta,ESC_ESCorTCSFailed为0x0
-    # ${message}=    Generate Can Message By Signal Name    ESC_TCSActiveSta    1    ESC_ESPActiveSta    0    ESC_ESCorTCSFailed    0
-    # Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
-    # Log    检查仪表显示
-    # Sleep    1s
-    # ${res}    WAIT FOR ELEMENT APPER    ${BLK_ESCFault}
-    # Should Be True    ${res}
-    # Log    周期发送ESC_TCSActiveSta,ESC_ESPActiveSta,0x1,ESC_ESCorTCSFailed为0x0
-    # ${message}=    Generate Can Message By Signal Name    ESC_TCSActiveSta    0    ESC_ESPActiveSta    1    ESC_ESCorTCSFailed    0
-    # Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
-    # Log    检查仪表显示
-    # Sleep    1s
-    # ${res}    WAIT FOR ELEMENT APPER    ${BLK_ESCFault}
-    # Should Be True    ${res}
-    Log    周期发送ESC_TCSActiveSta,ESC_ESPActiveSta,0x0,ESC_ESCorTCSFailed,0x1
-    ${message}=    Generate Can Message By Signal Name    ESC_TCSActiveSta    0    ESC_ESPActiveSta    0    ESC_ESCorTCSFailed    1
-    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
-    Log    检查仪表显示
-    Sleep    1s
-    ${res}    Find Target Image    ${Img_ESCFault}
-    Should Be True    ${res}
-
-    Log    	信号丢失(500ms)灯灭
-    Delete Last Cyclic Can Message
-    Sleep    2
-    ${res}    Find Target Image    ${Img_ESCFault}
-    Should Not Be True    ${res}    	节点丢失(500ms)灯未灭
-    [Teardown]    Stop All Signals And Stop Logcat
 
 4.45 ESC关闭指示灯
     [Setup]    Start Capture Logs And Set System PowerMode On

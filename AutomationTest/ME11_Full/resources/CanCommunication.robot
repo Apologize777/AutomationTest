@@ -56,7 +56,7 @@ Stop All Signals And Stop Logcat And Close Serial Webcamera
     Stop Logcat
     SOCSerial.Stop Continuous Serial Read
     MCUSerial.Stop Continuous Serial Read
-    RelaySerial.Close Relay Connection
+    # RelaySerial.Close Relay Connection
     Close Webcamera
 Set Gear Position To N
     Log    发送N档
