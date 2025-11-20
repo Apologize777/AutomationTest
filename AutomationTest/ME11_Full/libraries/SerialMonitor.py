@@ -5,6 +5,8 @@ import threading
 import time
 from queue import Queue,Empty
 from datetime import datetime
+import re
+
 
 # 配置参数
 SERIAL_PORT = 'auto'       # 'auto'自动检测，或手动指定如 '/dev/ttyS5'/'COM3'
@@ -31,7 +33,7 @@ class SerialMonitor:
         self.port= None
         self.baudrate= 9600
         self.ser = None
-
+        self.target_line = None                # 目标字符串匹配行
     def connect_serial(self,port,baudrate=9600):
         # self.port = SERIAL_PORT if SERIAL_PORT != 'auto' else self.find_serial_port()
         self.port= f'COM{port}'
@@ -97,12 +99,12 @@ class SerialMonitor:
                                     # self.log_queue.put(match_msg)
                                     self.match_event.set()
                                     self.start_monitor.clear()
-                                    
+                                    self.target_line = line
                                 # Timeout check
                                 if time.time() - self.start_time > self.timeout:
                                     timeout_msg = f"\n!!! Monitoring timeout ({self.timeout}s) - target not found !!!\n"
                                     print(timeout_msg)
-                                    self.log_queue.put(timeout_msg)
+                                    # self.log_queue.put(timeout_msg)
                                     self.match_event.set()  # Signal timeout
                                     self.start_monitor.clear()
                     
@@ -157,8 +159,8 @@ class SerialMonitor:
         self.ser.close()
         
         # 等待队列剩余数据写入
-        while not self.log_queue.empty():
-            time.sleep(0.1)
+        if not self.log_queue.empty():
+            time.sleep(1)
             
         # 写入结束标记
         with open(self.log_file, 'a') as f:
@@ -174,8 +176,13 @@ class SerialMonitor:
             formatted_time = now.strftime("%Y-%m-%d_%H%M%S")   
             output_file = f"{log_file}_{formatted_time}.txt"  
         self.start(output_file)  # 立即开始记录日志
-
-    def read_serial_and_find_target(self, target_str,timeout = 35.0):
+        
+    def read_serial_and_find_target(self, target_str,timeout = 35.0)-> bool:
+        '''
+        Read serial data and look for a target string within a timeout period.
+        :param target_str: The string to search for in the serial data.
+        :param timeout: The maximum time to wait for the target string (in seconds).
+        :return: True if the target string is found, False if timeout occurs.'''
         self.timeout = float(timeout)
         self.target_str = target_str
         self.trigger_monitor()
@@ -184,6 +191,47 @@ class SerialMonitor:
         
         # Return True if matched, False if timed out
         return result
+        
+    def read_serial_and_get_target_str(self, target_str,timeout = 35.0)-> str:
+        '''
+        Read serial data and look for a target string within a timeout period.
+        :param target_str: The string to search for in the serial data.
+        :param timeout: The maximum time to wait for the target string (in seconds).
+        :return: target line if found, else empty string.'''
+        self.timeout = float(timeout)
+        self.target_str = target_str
+        self.trigger_monitor()
+        result = self.match_event.wait(timeout=self.timeout)
+        # Return True if matched, False if timed out
+        if result:
+            return self.target_line
+        else:
+            return ""
+        
+    def read_serial_and_get_MCU_PowerState(self, ps_type:int = 1, timeout = 35.0)-> float:
+        '''
+        Read serial data and return 'PowerState N X.XX' within a timeout period.
+        :param ps_type: PowerState type (1 or 0).,default is 1
+        :param target_str: The string to search for in the serial data.
+        :param timeout: The maximum time to wait for the target string (in seconds).
+        :return: target line if found, else empty string.'''
+        target_str = f'PowerState {ps_type}'
+        target_line = ''
+        pattern = f'PowerState {ps_type} (\d+\.\d+)'
+        target_line = self.read_serial_and_get_target_str(target_str, timeout)
+        if target_line:
+            match = re.search(pattern, target_line)
+            if match:
+                voltage_str = match.group(1)
+                try:
+                    voltage = float(voltage_str)
+                    print(f'Found PowerState {ps_type} voltage: {voltage} V')
+                    return voltage
+                except ValueError:
+                    print(f"无法将电压值转换为浮点数: {voltage_str}")
+                    return -1.0
+        print(f'NOT Found PowerState {ps_type} voltage,return -1.0 V')
+        return -1.0
     
     def stop_continuous_serial_read(self):
         self.stop()
@@ -229,6 +277,49 @@ class SerialMonitor:
         except Exception as e:
             print(e)
 
+
+    def switch_relay_on(self,channel=1):
+        '''
+        works with new relay board
+        param channel: 1-4
+        '''
+        d=bytes.fromhex(f'A0 0{channel} 01 A{1+channel}')
+        try:
+            self.ser.flushOutput()
+            self.ser.write(d)
+            time.sleep(0.1)
+            relay_raw_data= b'' 
+            if self.ser.in_waiting > 0:
+                relay_raw_data = self.ser.read(self.ser.in_waiting)
+                if f'CH{channel}:ON' in relay_raw_data.decode('utf-8', errors='replace'):
+                    print(f"---------Relay 0{channel} Switched ON---------")
+                else:
+                    print(f"relay 0{channel} switch on failed, feedback: {relay_raw_data}")
+            time.sleep(1)
+        except Exception as e:
+            print(e)
+
+    def switch_relay_off(self,channel=1):
+        '''
+        works with new relay board
+        param channel: 1-4
+        '''
+        d=bytes.fromhex(f'A0 0{channel} 00 A{channel}')
+        try:
+            self.ser.flushOutput()
+            self.ser.write(d)
+            time.sleep(0.1)
+            relay_raw_data= b'' 
+            if self.ser.in_waiting > 0:
+                relay_raw_data = self.ser.read(self.ser.in_waiting)
+                if f'CH{channel}:OFF' in relay_raw_data.decode('utf-8', errors='replace'):
+                    print(f"---------Relay 0{channel} Switched OFF---------")
+                else:
+                    print(f"Relay 0{channel} switch off failed, feedback: {relay_raw_data}")
+            time.sleep(1)
+        except Exception as e:
+            print(e)
+            
     def close_relay_connection(self):
         self.ser.close()
         print (f'Serial {self.ser.name} is closed!')
@@ -293,15 +384,12 @@ class SerialMonitor:
 # 使用示例
 if __name__ == "__main__":
     monitor = SerialMonitor()
-    monitor.connect_serial(8,1500000)
-    monitor.send_command("su")
-    monitor.send_command("echo 1 > /sys/devices/platform/fe5b0000.i2c/i2c-2/2-0045/techpoint-dev/dump_register")
-    print (monitor.read_response())
-    # # while (1):
-    # monitor.switch_kl15_on()
-    # time.sleep(3)
-    # monitor.switch_kl15_off()
-    # time.sleep(3)
+    monitor.connect_serial(7)
+    # while (1):
+    monitor.switch_kl15_on()
+    time.sleep(3)
+    monitor.switch_kl15_off()
+    time.sleep(3)
     # try:
     #     monitor.start()  # 立即开始记录日志
         

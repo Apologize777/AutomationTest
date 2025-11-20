@@ -103,3 +103,26 @@ Resource          ../../resources/CanCommunication.robot
     ${res}=    Get Element Text    ${Txt_OdoMileResId}
     Should Be Equal As Strings    ${res}    ${sendval_display}
     [Teardown]    Stop All Signals And Stop Logcat
+
+    
+
+
+5.4.1 整车可行驶状态(ready)
+    [Setup]    Start Capture Logs And Set System PowerMode On
+    FOR    ${I}    IN RANGE    5000    
+        Log    ${I}
+        Log    VCU_PtRdy信号周期发送为0，进入非ready状态
+        ${message}=    Generate Can Message By Signal Name    VCU_PtRdy    0    
+        Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+        Sleep    1s
+        ${res}=    Is Element Exist   com.android.systemui:id/iv_ready
+        Should Not Be True    ${res}
+        Log    VCU_PtRdy信号周期发送为1，进入ready状态
+        ${message}=    Generate Can Message By Signal Name    VCU_PtRdy    1    
+        Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+        Sleep    1s
+        ${res}=    Find Target Image   ${Img_Cluster_Ready}   
+        Should Be True    ${res}
+        Sleep    3
+    END
+    [Teardown]    Stop All Signals And Stop Logcat

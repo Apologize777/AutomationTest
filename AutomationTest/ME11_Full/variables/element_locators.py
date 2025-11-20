@@ -98,7 +98,7 @@ Txt_BattVolResId = "com.android.systemui:id/tv_power_battery_voltage"
 Txt_KL30VoltageId = "com.android.systemui:id/tv_accumulator_voltage"
 Txt_AvgPowerConsResId = "com.android.systemui:id/tv_value1"
 Txt_ActPowerConsResId = "com.android.systemui:id/tv_value"
-Txt_OdoMileResId = "com.android.systemui:id/tv_value2"
+Txt_OdoMileResId = "com.android.systemui:id/tv_value"
 Txt_VehSpeedResId = "com.android.systemui:id/speed_tv"
 Txt_VCU_CruiseCtrTgtSpdId = "com.android.systemui:id/tiv_cruising_speed"
 Txt_GearPosResId = "com.android.systemui:id/tv_drive"
@@ -625,6 +625,15 @@ Txt_FCM_RelVeh_Dis_Id='com.android.systemui:id/tv_distance'
 Txt_FCM_SpdLimit_Id='com.android.systemui:id/tv_speed_limit'
 Txt_FCM_HighLimit_Id='com.android.systemui:id/tv_high_limit'
 Txt_LDW_Satus_Id='com.android.systemui:id/iv_ldw_status'
+
+#car control driving settings
+Btn_DrvModDynamic='com.bihu.carcontrol:id/tv_driving_2'
+Btn_DrvModCLTC='com.bihu.carcontrol:id/tv_driving_1'
+Txt_DrvMode='com.android.systemui:id/tv_mode'
+
+#Cluster TXT
+Txt_SystemFaultId = 'com.android.systemui:id/tv_system_fault'
+
 
 
 	
