@@ -174,6 +174,7 @@ class SerialMonitor:
             formatted_time = now.strftime("%Y-%m-%d_%H%M%S")   
             output_file = f"{log_file}_{formatted_time}.txt"  
         self.start(output_file)  # 立即开始记录日志
+
     def read_serial_and_find_target(self, target_str,timeout = 35.0):
         self.timeout = float(timeout)
         self.target_str = target_str
@@ -183,50 +184,124 @@ class SerialMonitor:
         
         # Return True if matched, False if timed out
         return result
+    
     def stop_continuous_serial_read(self):
         self.stop()
     
     #打开第1路USB开关并反馈：A0 01 03 A4，继电器会吸合，并反馈状态A0 01 01 A2
     #关闭第1路USB开关并反馈：A0 01 02 A3，继电器会释放，并反馈状态A0 01 00 A1
-
+    
     def switch_kl15_on(self):
         d=bytes.fromhex('A0 01 03 A4')
+        relay_raw_data= b'' 
+        retry_count = 0 
         try:
-            self.ser.write(d)
-            relay_raw_data= b'' 
-            if self.ser.in_waiting > 0:
-                relay_raw_data = self.ser.read(self.ser.in_waiting)
-            if relay_raw_data == bytes.fromhex('A0 01 01 A2'):
-                print("relay 01 switched on")
-            time.sleep(1)
+            while retry_count < 3:
+                self.ser.write(d)
+                if self.ser.in_waiting > 0:
+                    relay_raw_data = self.ser.read(self.ser.in_waiting)
+                if relay_raw_data == bytes.fromhex('A0 01 01 A2'):
+                    print("relay 01 switched on")
+                    break
+                time.sleep(1)
+                retry_count += 1
+                if retry_count > 2:
+                    raise Exception("Failed to switch kl15 on, please check Relay status!")
         except Exception as e:
             print(e)
 
     def switch_kl15_off(self):
         d = bytes.fromhex('A0 01 02 A3')
+        relay_raw_data= b'' 
+        retry_count = 0 
         try:
-            self.ser.write(d)
-            relay_raw_data= b'' 
-            if self.ser.in_waiting > 0:
-                relay_raw_data = self.ser.read(self.ser.in_waiting)
-            if relay_raw_data == bytes.fromhex('A0 01 00 A1'):
-                print("relay 01 switched off")
-            time.sleep(1)
+            while retry_count < 3:
+                self.ser.write(d)
+                if self.ser.in_waiting > 0:
+                    relay_raw_data = self.ser.read(self.ser.in_waiting)
+                if relay_raw_data == bytes.fromhex('A0 01 00 A1'):
+                    print("relay 01 switched off")
+                    break
+                time.sleep(1)
+                retry_count += 1
+                if retry_count > 2:
+                    raise Exception("Failed to switch kl15 off, please check Relay status!")
         except Exception as e:
             print(e)
 
     def close_relay_connection(self):
         self.ser.close()
         print (f'Serial {self.ser.name} is closed!')
+
+    def send_command(self, command, wait_response=True, delay=0.5):
+        """发送命令到串口"""
+        if not self.ser or not self.ser.is_open:
+            print("串口未连接")
+            return None
+        
+        try:
+            # 确保命令以换行符结尾（模拟终端输入）
+            if not command.endswith('\n'):
+                command += '\n'
+            
+            print(f"发送命令: {command.strip()}")
+            
+            # 编码并发送
+            data = command.encode('utf-8')
+            self.ser.write(data)
+            self.ser.flush()  # 确保数据完全发送
+            
+            # 等待响应
+            if wait_response:
+                time.sleep(delay)
+                response = self.read_response()
+                return response
+            return True
+            
+        except Exception as e:
+            print(f"发送命令失败: {e}")
+            return None
+    
+    def read_response(self, timeout=2):
+        """读取串口响应"""
+        if not self.ser:
+            return None
+        
+        original_timeout = self.ser.timeout
+        self.ser.timeout = timeout
+        
+        try:
+            response = b""
+            start_time = time.time()
+            
+            while time.time() - start_time < timeout:
+                if self.ser.in_waiting > 0:
+                    chunk = self.ser.read(self.ser.in_waiting)
+                    response += chunk
+                    # 如果收到提示符，认为命令执行完成
+                    if b'# ' in chunk or b'$ ' in chunk or b'> ' in chunk:
+                        break
+                time.sleep(0.1)
+            
+            return response.decode('utf-8', errors='ignore').strip()
+            
+        except Exception as e:
+            print(f"读取响应失败: {e}")
+            return None
+        finally:
+            self.ser.timeout = original_timeout
 # 使用示例
 if __name__ == "__main__":
     monitor = SerialMonitor()
-    monitor.connect_serial(7)
-    # while (1):
-    monitor.switch_kl15_on()
-    time.sleep(3)
-    monitor.switch_kl15_off()
-    time.sleep(3)
+    monitor.connect_serial(8,1500000)
+    monitor.send_command("su")
+    monitor.send_command("echo 1 > /sys/devices/platform/fe5b0000.i2c/i2c-2/2-0045/techpoint-dev/dump_register")
+    print (monitor.read_response())
+    # # while (1):
+    # monitor.switch_kl15_on()
+    # time.sleep(3)
+    # monitor.switch_kl15_off()
+    # time.sleep(3)
     # try:
     #     monitor.start()  # 立即开始记录日志
         

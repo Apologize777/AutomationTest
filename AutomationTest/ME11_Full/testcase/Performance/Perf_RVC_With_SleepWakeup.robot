@@ -50,6 +50,8 @@ Library    DateTime
             Log    第${rvc_retry}次检测倒车影像
             ${res2}       Find Target Image Via Camera    ${Img_EV48_RVC}
             IF    not ${res2}
+                SOCSerial.send_command    su
+                SOCSerial.send_command    echo 1 > sys/devices/platform/fe5b0000.i2c/i2c-2/2-0044/techpoint-dev/dump_register
                 ${camera_recording_file}    start_camera_record    15
                 ${rvc_retry}=    Evaluate    ${rvc_retry} + 1
                 Run Keyword And Continue On Failure    Fail    倒車影像異常1
@@ -63,8 +65,8 @@ Library    DateTime
                     Send Email    The ${I} time EV48 RVC Exception    R GEAR SEND TIMESTAMP:${current_datetime};\n Field Camera Recording:${camera_recording_file}
                     # Send Email    第${I}次唤醒后EV48倒车影像异常    倒车信号发送时间戳:${current_datetime};\n倒车影像现场视频已保存:${camera_recording_file}
                     # Pause Execution    倒车影像在2次检测后失败，请检查倒车影像当前状态，按OK继续
-                    # Run Keyword And Continue On Failure    Fail    倒車影像異常
-                    Fail    倒車影像異常2
+                    Run Keyword And Continue On Failure    Fail    倒車影像異常2
+                    # Fail    倒車影像異常2
                 END
             ELSE
                 BREAK
@@ -133,21 +135,19 @@ Library    DateTime
             Log    检查can总线是否存在can消息:
             ${res}    check_received_messages    0    ${False}
             IF    $res == $True
-                Log    25s后车机仍持续发出CAN消息    WARN
+                Log    35s后车机仍持续发出CAN消息    WARN
             ELSE
-                Log    25s后车机未发出CAN消息    INFO
+                Log    35s后车机未发出CAN消息    INFO
             END
-            Run Keyword And Continue On Failure    Fail    车机未在25秒内睡眠
-            ${res} =     SOCSerial.read_serial_and_find_target     abcdeghINFO    125
+            Run Keyword And Continue On Failure    Fail    车机未在35秒内睡眠
+            ${res} =     SOCSerial.read_serial_and_find_target     abcdeghINFO    115
             IF    not ${res}
                 # Stop Screen Recording
+                # Send Email    The ${I} time EV48 Sleep Exception    EV48 Did Not Sleep in 150 seconds
                 # Pause Execution    请检查车机睡眠状态，按OK继续
-                Run Keyword And Continue On Failure    Fail    150秒内车机未睡眠
                 # Fail    150秒内车机未睡眠
+                Run Keyword And Continue On Failure    Fail    150秒内车机未睡眠
             ELSE
-            # Log    25秒未睡眠后开始录制5s视频，检测CAN总线是否存在信号
-            # Sleep    5s
-            # Stop Screen Recording
                 ${35seconds_SleepCount}=    Evaluate    ${35seconds_SleepCount} + 1
                 Run Keyword And Continue On Failure    Fail    车机第${35seconds_SleepCount}/${I}次35秒后睡眠
             END
