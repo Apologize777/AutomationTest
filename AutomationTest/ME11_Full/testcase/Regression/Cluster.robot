@@ -312,63 +312,16 @@ Library    String
 
     [Teardown]    Stop All Signals And Stop Logcat
 
-
-
-3.2 档位显示
+4.3 总里程（ODO）
     [Setup]    Start Capture Logs And Set System PowerMode On
-    Log    周期发送VCU_VhclActlGearPos为0x0
-    ${message}=    Generate Can Message By Signal Name    VCU_VhclActlGearPos    0    VCU_VhclActlGearPosV    1
-    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
-    Log    检查仪表显示
-    Sleep    1s
-    Take Screenshot And Log To Report
-    ${res}=    Get Element Text    ${Txt_GearPosResId}
-    Should Be Equal    ${res}    P
-    Log    周期发送VCU_VhclActlGearPos为0x1
-    ${message}=    Generate Can Message By Signal Name    VCU_VhclActlGearPos    1    VCU_VhclActlGearPosV    1
-    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
-    Log    检查仪表显示
-    Sleep    1s
-    Take Screenshot And Log To Report
-    ${res}=    Get Element Text    ${Txt_GearPosResId}
-    Should Be Equal    ${res}    N
-    Log    周期发送VCU_VhclActlGearPos为0x2
-    ${message}=    Generate Can Message By Signal Name    VCU_VhclActlGearPos    2    VCU_VhclActlGearPosV    1
-    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
-    Log    检查仪表显示
-    Sleep    1s
-    Take Screenshot And Log To Report
-    ${res}=    Get Element Text    ${Txt_GearPosResId}
-    Should Be Equal    ${res}    D
-    Log    周期发送VCU_VhclActlGearPos为0x3
-    ${message}=    Generate Can Message By Signal Name    VCU_VhclActlGearPos    3    VCU_VhclActlGearPosV    1
-    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
-    Log    检查仪表显示
-    Sleep    1s
-    Take Screenshot And Log To Report
-    ${res}=    Get Element Text    ${Txt_GearPosResId}
-    Should Be Equal    ${res}    R
-    Log    周期发送VCU_VhclActlGearPos为0x1
-    ${message}=    Generate Can Message By Signal Name    VCU_VhclActlGearPos    1    VCU_VhclActlGearPosV    1
-    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
-    Sleep    1s
-    Take Screenshot And Log To Report
-    Delete Last Cyclic Can Message
-    Sleep    2
-    ${res}=    Get Element Text    ${Txt_GearPosResId}
-    Should Be Equal    ${res}    N
-    [Teardown]    Stop All Signals And Stop Logcat
-
-3.3 总里程（ODO）
-    [Setup]    Start Capture Logs And Set System PowerMode On
-    Log    仪表切换到总里程页，设置车速ESC_VehicleSpeed为120km/h
     Swipe Cluster View To First Page
     Sleep    1s
+    
     ${oldodoval_disp}=    Get Element Text    ${Txt_OdoMileResId}
     ${newodoval_disp}=    Evaluate    str(int(${oldodoval_disp}) + 1)
     Log    获取当前HU发送的总里程ODO
-    ${msg}=    Get Timely Received Message Data    26E
-    ${res}=    get_signal_value_from_message    26E    ${msg}    ICU_ICUTotalOdometer
+    ${msg}=    Get Timely Received Message Data    353
+    ${res}=    get_signal_value_from_message    353    ${msg}    TotalOdometer
     ${oldodosendval}=     Evaluate    '{:.1f}'.format(${res})
     ${newodosendval}=     Evaluate    ${oldodosendval}+10
 
@@ -377,17 +330,17 @@ Library    String
     Should Be Equal As Strings    ${oldodosendval_display}    ${oldodoval_disp}
 
     Log    发送车速信号180km/h     
-    ${message}=    Generate Can Message By Signal Name    ESC_VehicleSpeed    180    ESC_VehicleSpeedV    1
+    ${message}=    Generate Can Message By Signal Name    VCU_VehicleSpd    180
     Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
     Log    等待200s后，预期增长10km
     Sleep    200s
     Log    设置车速ESC_VehicleSpeed为0km/h
-    ${message}=    Generate Can Message By Signal Name    ESC_VehicleSpeed    0    ESC_VehicleSpeedV    1
+    ${message}=    Generate Can Message By Signal Name    VCU_VehicleSpd    0
     Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
     
     Log    获取当前HU发送的总里程ODO
-    ${msg}=    Get Timely Received Message Data    26E
-    ${res}=    get_signal_value_from_message    26E    ${msg}    ICU_ICUTotalOdometer
+    ${msg}=    Get Timely Received Message Data    353
+    ${res}=    get_signal_value_from_message    353    ${msg}    TotalOdometer
     ${sendval}=     Evaluate    '{:.1f}'.format(${res})
 
     Log    等待200s后，预期增长10km
@@ -410,6 +363,1519 @@ Library    String
     ${res}=    Get Element Text    ${Txt_OdoMileResId}
     Should Be Equal As Strings    ${res}    ${sendval_display}
     [Teardown]    Stop All Signals And Stop Logcat
+
+4.4 剩余里程
+    [Setup]    Start Capture Logs And Set System PowerMode On
+    Sleep    1s
+    Log    设置为动态续航模式
+    Click Element    ${Btn_CarCtlResId}
+    Sleep    1s
+    Click Coordinate    	496    163     # 点击驾驶模式设置
+    Click Element    ${Btn_DrvModDynamic}
+
+    Log    当选择设置为动态续驶里程时，仪表判断动态续 驶 里 程 有 效 位 VCU_ActualRemaRangeVd 为 0x0 有 效 时 ， 读 取 动 态 续 驶 里 程 信 号VCU_ActualRemaRange 进行处理并显示在仪表上
+    Log    当选择设置为 CLTC 续驶里程时，仪表判 断 CLTC 工况续驶里程有效位 VCU_CLTCRemaRangeVd 为0x0 有效时，读取 CLTC 工况续驶里程信号 VCU_CLTCRemaRange 进行处理并显示在仪表上
+    ${value}=    Evaluate    random.randint(0,819)    random
+    ${value2}=    Evaluate    random.randint(0,819)    random
+    ${message}=    Generate Can Message By Signal Name    VCU_ActualRemaRange    ${value}    VCU_ActualRemaRangeVd    0    VCU_CLTCRemaRangeVd    0    VCU_CLTCRemaRange    ${value2}
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Log    检查仪表显示
+    Sleep    1s
+    Take Screenshot And Log To Report
+    ${res}=    Get Element Text    ${Txt_RemainingMileageId}
+    Should Be Equal As Strings    ${res}    ${value}
+    Log    CCM 需要将仪表区显示的续驶里程信号 CCM_RemaRangeDisp 发送至 CAN 总线
+    
+    Log    获取当前HU发送的续驶里程
+    ${msg}=    Get Timely Received Message Data    354
+    ${res}=    get_signal_value_from_message    354    ${msg}    CCM_RemaRangeDisp
+    Should Be Equal As Strings    ${res}    ${value}
+
+    Log    切换至CLTC续航模式
+    Click Element    ${Btn_DrvModCLTC}    
+    Sleep    1s
+    ${res}=    Get Element Text    ${Txt_RemainingMileageId}
+    Should Be Equal As Strings    ${res}    ${value2} 
+    
+    Log    获取当前HU发送的续驶里程
+    ${msg}=    Get Timely Received Message Data    354
+    ${res}=    get_signal_value_from_message    354    ${msg}    CCM_RemaRangeDisp
+    Should Be Equal As Strings    ${res}    ${value2}
+
+    Log    CCM 通讯丢失或续驶里程有效位为“无效”时显示“—”
+    ${message}=    Generate Can Message By Signal Name    VCU_ActualRemaRange    ${value}    VCU_ActualRemaRangeVd    0    VCU_CLTCRemaRangeVd    1    VCU_CLTCRemaRange    ${value2}
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Log    检查仪表显示
+    Sleep    1s
+    Take Screenshot And Log To Report
+    ${res}=    Get Element Text    ${Txt_RemainingMileageId}
+    Should Be Equal As Strings    ${res}    --
+
+    Log    CCM 通讯丢失或续驶里程有效位为“无效”时显示“—”
+    ${message}=    Generate Can Message By Signal Name    VCU_ActualRemaRange    ${value}    VCU_ActualRemaRangeVd    0    VCU_CLTCRemaRangeVd    0    VCU_CLTCRemaRange    ${value2}
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Log    检查仪表显示
+    Sleep    2s
+    Delete Last Cyclic Can Message
+    Sleep    3s
+    ${res}=    Get Element Text    ${Txt_RemainingMileageId}
+    Should Be Equal As Strings    ${res}    --
+
+    [Teardown]    Stop All Signals And Stop Logcat
+
+4.5 档位显示
+    [Setup]    Start Capture Logs And Set System PowerMode On
+    Log    周期发送VCU_ActualGear为0x1
+    ${message}=    Generate Can Message By Signal Name    VCU_ActualGear    1    
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Log    检查仪表显示
+    Sleep    1s
+    ${res}=    Get Element Text    ${Txt_GearPosResId}
+    Should Be Equal    ${res}    N
+    Log    周期发送VCU_ActualGear为0x1
+    ${message}=    Generate Can Message By Signal Name    VCU_ActualGear    2    
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Log    检查仪表显示
+    Sleep    1s
+    ${res}=    Get Element Text    ${Txt_GearPosResId}
+    Should Be Equal    ${res}    D
+    Log    周期发送VCU_ActualGear为0x1
+    ${message}=    Generate Can Message By Signal Name    VCU_ActualGear    3    
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Log    检查仪表显示
+    Sleep    1s
+    ${res}=    Get Element Text    ${Txt_GearPosResId}
+    Should Be Equal    ${res}    R
+    Log    周期发送VCU_ActualGear为0x1
+    ${message}=    Generate Can Message By Signal Name    VCU_ActualGear    0    
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Log    检查仪表显示
+    Sleep    1s
+    Take Screenshot And Log To Report
+    ${res}=    Get Element Text    ${Txt_GearPosResId}
+    Should Be Equal    ${res}    N
+    Delete Last Cyclic Can Message
+    Sleep    2
+    ${res}=    Get Element Text    ${Txt_GearPosResId}
+    Should Be Equal    ${res}    N
+    [Teardown]    Stop All Signals And Stop Logcat
+
+4.6 动力输出模式
+
+    [Setup]    Start Capture Logs And Set System PowerMode On
+    ${Empty}=    Evaluate    " "*6
+    Log    周期发送VCU_DriveMode为0x1
+    ${message}=    Generate Can Message By Signal Name    VCU_DriveMode    0    
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Log    检查仪表显示
+    Sleep    1s
+    ${res}=    Get Element Text    ${Txt_DrvMode}
+    Should Be Equal As Strings   ${res}    ${Empty}          
+    Log    周期发送VCU_DriveMode为0x1
+    ${message}=    Generate Can Message By Signal Name    VCU_DriveMode    1    
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Log    检查仪表显示
+    Sleep    1s
+    ${res}=    Get Element Text    ${Txt_DrvMode}
+    Should Be Equal    ${res}    SPORT
+    Log    周期发送VCU_DriveMode为0x1
+    ${message}=    Generate Can Message By Signal Name    VCU_DriveMode    2    
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Log    检查仪表显示
+    Sleep    1s
+    ${res}=    Get Element Text    ${Txt_DrvMode}
+    Should Be Equal    ${res}    NORMAL
+    Log    周期发送VCU_DriveMode为0x1
+    ${message}=    Generate Can Message By Signal Name    VCU_DriveMode    3    
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Log    检查仪表显示
+    Sleep    1s
+    ${res}=    Get Element Text    ${Txt_DrvMode}
+    Should Be Equal    ${res}    ECO
+    Delete Last Cyclic Can Message
+    Sleep    2
+    ${res}=    Get Element Text    ${Txt_DrvMode}
+    Should Be Equal As Strings   ${res}    ${Empty}          
+    [Teardown]    Stop All Signals And Stop Logcat
+
+5.1.1 左转向工作指示灯
+    [Setup]    Start Capture Logs And Set System PowerMode On
+    Log    周期发送BCM_TurnIndcrLe为0x0
+    ${message}=    Generate Can Message By Signal Name    BCM_TurnIndcrLe    0
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Log    检查仪表显示
+    Sleep    1s
+    ${res}    Find Target Image    ${Img_TurnLeft}
+    Should Not Be True    ${res}
+    Log    周期发送BCM_TurnLampSta_Left为0x1
+    ${message}=    Generate Can Message By Signal Name    BCM_TurnIndcrLe    1
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Log    检查仪表显示
+    Sleep    1s
+    ${res}    Find Target Image    ${Img_TurnLeft}
+    Should Be True    ${res}
+
+    Log    周期发送BCM_TurnLampSta_Left为0x1
+    ${message}=    Generate Can Message By Signal Name    BCM_TurnIndcrLe    2
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Log    检查仪表显示
+    Sleep    1s
+    ${res}    Find Target Image    ${Img_TurnLeft}
+    Should Not Be True    ${res}
+
+    Log    周期发送BCM_TurnLampSta_Left为0x1
+    ${message}=    Generate Can Message By Signal Name    BCM_TurnIndcrLe    3
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Log    检查仪表显示
+    Sleep    1s
+    ${res}    Find Target Image    ${Img_TurnLeft}
+    Should Not Be True    ${res}
+    [Teardown]    Stop All Signals And Stop Logcat
+
+
+5.1.2 右转向工作指示灯
+    [Setup]    Start Capture Logs And Set System PowerMode On
+    Log    周期发送BCM_TurnIndcrRi为0x0
+    ${message}=    Generate Can Message By Signal Name    BCM_TurnIndcrRi    0
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Log    检查仪表显示
+    Sleep    1s
+    ${res}    Find Target Image    ${Img_TurnRight}
+    Should Not Be True    ${res}
+    Log    周期发送BCM_TurnIndcrRi为0x1
+    ${message}=    Generate Can Message By Signal Name    BCM_TurnIndcrRi    1
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Log    检查仪表显示
+    Sleep    1s
+    ${res}    Find Target Image    ${Img_TurnRight}
+    Should Be True    ${res}
+
+    Log    周期发送BCM_TurnIndcrRi为0x1
+    ${message}=    Generate Can Message By Signal Name    BCM_TurnIndcrRi    2
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Log    检查仪表显示
+    Sleep    1s
+    ${res}    Find Target Image    ${Img_TurnRight}
+    Should Not Be True    ${res}
+
+    Log    周期发送BCM_TurnIndcrRi为0x1
+    ${message}=    Generate Can Message By Signal Name    BCM_TurnIndcrRi    3
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Log    检查仪表显示
+    Sleep    1s
+    ${res}    Find Target Image    ${Img_TurnRight}
+    Should Not Be True    ${res}
+    [Teardown]    Stop All Signals And Stop Logcat
+
+5.1.3 远光灯工作指示灯
+    [Setup]    Start Capture Logs And Set System PowerMode On
+    Log    周期发送BCM_HighBeameStatus为0x0
+    ${message}=    Generate Can Message By Signal Name    BCM_HighBeamStatus    0
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Log    检查仪表显示
+    Sleep    1s
+    ${res}    Find Target Image    ${Img_HighBeam}
+    Should Not Be True    ${res}
+    Log    周期发送BCM_HighBeameStatus为0x1
+    ${message}=    Generate Can Message By Signal Name    BCM_HighBeamStatus    1
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Log    检查仪表显示
+    Sleep    1s
+    ${res}    Find Target Image    ${Img_HighBeam}
+    Should Be True    ${res}
+    [Teardown]    Stop All Signals And Stop Logcat
+    
+
+5.1.4 近光灯工作指示灯
+    [Setup]    Start Capture Logs And Set System PowerMode On
+    Log    周期发送BCM_LowBeamSta为0x0
+    ${message}=    Generate Can Message By Signal Name    BCM_LowBeamStatus    0
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Log    检查仪表显示
+    Sleep    1s
+    ${res}    Find Target Image    ${Img_LowBeam}
+    Should Not Be True    ${res}
+    Log    周期发送BCM_LowBeamSta为0x1
+    ${message}=    Generate Can Message By Signal Name    BCM_LowBeamStatus    1
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Log    检查仪表显示
+    Sleep    1s
+    ${res}    Find Target Image    ${Img_LowBeam}
+    Should Be True    ${res}
+    [Teardown]    Stop All Signals And Stop Logcat
+
+
+5.1.5 后雾灯工作指示灯
+    [Setup]    Start Capture Logs And Set System PowerMode On
+    Log    周期发送BCM_RearFogLightStatus为0x0
+    ${message}=    Generate Can Message By Signal Name    BCM_RearFogLightStatus    0
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Log    检查仪表显示
+    Sleep    1s
+    ${res}    Find Target Image    ${Img_RearFog}
+    Should Not Be True    ${res}
+    Log    周期发送BCM_RearFogLightStatus为0x1
+    ${message}=    Generate Can Message By Signal Name    BCM_RearFogLightStatus    1
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Log    检查仪表显示
+    Sleep    1s
+    ${res}    Find Target Image    ${Img_RearFog}
+    Should Be True    ${res}
+    [Teardown]    Stop All Signals And Stop Logcat
+
+5.1.6 位置灯工作指示灯
+    [Setup]    Start Capture Logs And Set System PowerMode On
+    Log    周期发送BCM_PosLampSta为0x0
+    ${message}=    Generate Can Message By Signal Name    BCM_PositionLightStatus    0
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Log    检查仪表显示
+    Sleep    1s
+    ${res}    Find Target Image    ${Img_PosLamp}
+    Should Not Be True    ${res}
+    Log    周期发送BCM_PosLampSta为0x1
+    ${message}=    Generate Can Message By Signal Name    BCM_PositionLightStatus    1
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Log    检查仪表显示
+    Sleep    1s
+    ${res}    Find Target Image    ${Img_PosLamp}
+    Should Be True    ${res}
+    [Teardown]    Stop All Signals And Stop Logcat
+
+5.2.1 小灯未关文本提示
+
+    [Setup]    Start Capture Logs And Set System PowerMode On
+    Log    周期发送BCM_PosLampSta为0x0
+    ${message}=    Generate Can Message By Signal Name    BCM_PositionLightWarning    1    BCM_PowerSts    2   
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Log    检查仪表显示
+    Sleep    1s
+    ${res}    Is Element Exist    小灯未关
+    Should Not Be True    ${res}
+    Log    周期发送BCM_PosLampSta为0x1
+    ${message}=    Generate Can Message By Signal Name    BCM_PositionLightWarning    1    BCM_PowerSts    0   
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Log    检查仪表显示
+    Sleep    1s
+    ${res}    Is Element Exist    小灯未关
+    Should Be True    ${res}
+    [Teardown]    Stop All Signals And Stop Logcat
+
+5.4.1 Ready 指示灯
+    [Setup]    Start Capture Logs And Set System PowerMode On
+    Log    VCU_PtRdy信号周期发送为0，进入非ready状态
+    ${message}=    Generate Can Message By Signal Name    VCU_PtRdy    0    
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Sleep    1s
+    ${res}=    Is Element Exist   com.android.systemui:id/iv_ready
+    Should Not Be True    ${res}
+    Log    VCU_PtRdy信号周期发送为1，进入ready状态
+    ${message}=    Generate Can Message By Signal Name    VCU_PtRdy    1    
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Sleep    1s
+    ${res}=    Find Target Image   ${Img_Cluster_Ready}   
+    Should Be True    ${res}
+    Sleep    3
+    [Teardown]    Stop All Signals And Stop Logcat
+
+5.4.2 系统故障指示灯
+    [Setup]    Start Capture Logs And Set System PowerMode On
+    Log    VCU_FAULTLEVEL信号周期发送为0，
+    ${message}=    Generate Can Message By Signal Name    VCU_FAULTLEVEL    0    
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Sleep    1s
+    ${res}=    Find Target Image   ${Img_VCU_FAULTLEVEL_0x1}   
+    Should Not Be True    ${res}
+    Log    VCU_FAULTLEVEL信号周期发送为1，
+    ${message}=    Generate Can Message By Signal Name    VCU_FAULTLEVEL    1    
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Sleep    1s
+    ${res}=    Find Target Image   ${Img_VCU_FAULTLEVEL_0x1}   
+    Should Be True    ${res}
+    Log    VCU_FAULTLEVEL信号周期发送为1，
+    ${message}=    Generate Can Message By Signal Name    VCU_FAULTLEVEL    2    
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Sleep    1s
+    ${res}=    Find Target Image   ${Img_VCU_FAULTLEVEL_0x2}   
+    Should Be True    ${res}
+    ${res}=    get_element_text_and_match   ${Txt_SystemFaultId}    请进站维修
+    Should Be True    ${res}
+    
+    Log    VCU_FAULTLEVEL信号周期发送为1，
+    ${message}=    Generate Can Message By Signal Name    VCU_FAULTLEVEL    3    
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Sleep    1s
+    ${res}=    Find Target Image   ${Img_VCU_FAULTLEVEL_0x2}   
+    Should Be True    ${res}
+    ${res}=    get_element_text_and_match   ${Txt_SystemFaultId}    请靠边停车
+    Should Be True    ${res}
+    [Teardown]    Stop All Signals And Stop Logcat
+
+5.4.3 充电线连接指示灯
+    [Setup]    Start Capture Logs And Set System PowerMode On
+    Log    VCU_ChrgCnctrSts信号周期发送为0，
+    ${message}=    Generate Can Message By Signal Name    VCU_ChrgCnctrSts    0    
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Sleep    1s
+    ${res}=    Find Target Image   ${Img_VCU_ChrgCnctrSts_Connected}   
+    Should Not Be True    ${res}
+    Log    VCU_ChrgCnctrSts信号周期发送为1，
+    ${message}=    Generate Can Message By Signal Name    VCU_ChrgCnctrSts    1    
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Sleep    1s
+    ${res}=    Find Target Image   ${Img_VCU_ChrgCnctrSts_Connected}   
+    Should Be True    ${res}
+    Log    VCU_ChrgCnctrSts信号周期发送为1，
+    ${message}=    Generate Can Message By Signal Name    VCU_ChrgCnctrSts    2    
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Sleep    1s
+    ${res}=    Find Target Image   ${Img_VCU_ChrgCnctrSts_Connected}   
+    Should Be True    ${res}
+    Log    VCU_ChrgCnctrSts信号周期发送为1，
+    ${message}=    Generate Can Message By Signal Name    VCU_ChrgCnctrSts    3    
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Sleep    1s
+    ${res}=    Find Target Image   ${Img_VCU_ChrgCnctrSts_Connected}   
+    Should Be True    ${res}
+    Log    VCU_ChrgCnctrSts信号周期发送为1，
+    ${message}=    Generate Can Message By Signal Name    VCU_ChrgCnctrSts    4    
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Sleep    1s
+    ${res}=    Find Target Image   ${Img_VCU_ChrgCnctrSts_Connected}   
+    Should Not Be True    ${res}
+    [Teardown]    Stop All Signals And Stop Logcat
+
+5.4.4 充电状态指示灯
+    [Setup]    Start Capture Logs And Set System PowerMode On
+    Log    周期发送VCU_ChrgSts为0
+    ${message}=    Generate Can Message By Signal Name    VCU_ChrgSts    0
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Log    检查仪表显示
+    Sleep    1s
+    ${res}    Find Target Image    ${Img_Charging}
+    Should Not Be True    ${res}
+    Log    周期发送VCU_ChrgSts为0
+    ${message}=    Generate Can Message By Signal Name    VCU_ChrgSts    1
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Log    检查仪表显示
+    Sleep    1s
+    ${res}    Find Target Image    ${Img_Charging}
+    Should Not Be True    ${res}
+    Log    周期发送VCU_ChrgSts为0
+    ${message}=    Generate Can Message By Signal Name    VCU_ChrgSts    2
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Log    检查仪表显示
+    Sleep    1s
+    ${res}    Find Target Image    ${Img_Charging}
+    Should Be True    ${res}
+    ${res}=    get_element_text_and_match   ${Txt_ClusterWaringID}    充电中
+    Should Be True    ${res}
+    Log    周期发送VCU_ChrgSts为0
+    ${message}=    Generate Can Message By Signal Name    VCU_ChrgSts    3
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Log    检查仪表显示
+    Sleep    1s
+    ${res}    Find Target Image    ${Img_Charging}
+    Should Be True    ${res}
+    ${res}=    get_element_text_and_match   ${Txt_ClusterWaringID}    充电中
+    Should Be True    ${res}
+    Log    周期发送VCU_ChrgSts为0
+    ${message}=    Generate Can Message By Signal Name    VCU_ChrgSts    4
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Log    检查仪表显示
+    Sleep    1s
+    ${res}    Find Target Image    ${Img_Charging}
+    Should Not Be True    ${res}
+    ${res}=    get_element_text_and_match   ${Txt_ClusterWaringID}    充电完成
+    Should Be True    ${res}
+    Log    周期发送VCU_ChrgSts为0
+    ${message}=    Generate Can Message By Signal Name    VCU_ChrgSts    5
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Log    检查仪表显示
+    Sleep    1s
+    ${res}    Find Target Image    ${Img_Charging}
+    Should Not Be True    ${res}
+    ${res}=    get_element_text_and_match   ${Txt_ClusterWaringID}    充电错误
+    Should Be True    ${res}
+    [Teardown]    Stop All Signals And Stop Logcat
+
+5.4.5 放电状态指示灯
+    [Setup]    Start Capture Logs And Set System PowerMode On
+    Log    周期发送VCU_DisChrgSts为0
+    ${message}=    Generate Can Message By Signal Name    VCU_DisChrgSts    0
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Log    检查仪表显示
+    Sleep    1s
+    ${res}    Find Target Image    ${Img_V2LDischarging}
+    Should Not Be True    ${res}
+    Log    周期发送VCU_DisChrgSts为0
+    ${message}=    Generate Can Message By Signal Name    VCU_DisChrgSts    1
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Log    检查仪表显示
+    Sleep    1s
+    ${res}    Find Target Image    ${Img_V2LDischarging}
+    Should Be True    ${res}
+    Log    周期发送VCU_DisChrgSts为0
+    ${message}=    Generate Can Message By Signal Name    VCU_DisChrgSts    2
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Log    检查仪表显示
+    Sleep    1s
+    ${res}    Find Target Image    ${Img_V2LDischarging}
+    Should Not Be True    ${res}
+    [Teardown]    Stop All Signals And Stop Logcat
+
+5.4.6 跛行指示灯/限功率指示灯
+   
+    [Setup]    Start Capture Logs And Set System PowerMode On
+    Log    周期发送VCU_LimpHomeSta 为0x0
+    ${message}=    Generate Can Message By Signal Name    VCU_DrivePwrLim    0
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Sleep    1s
+    Log    检查仪表显示
+    ${res}    Find Target Image    ${Img_VCU_LimpHomeSta}
+    Should Not Be True    ${res}
+    Log    周期发送VCU_LimpHomeSta 为0x1
+    ${message}=    Generate Can Message By Signal Name    VCU_DrivePwrLim    1
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Sleep    1s
+    Log    检查仪表显示
+    ${res}    Find Target Image    ${Img_VCU_LimpHomeSta}
+    Should Be True    ${res}
+    [Teardown]    Stop All Signals And Stop Logcat
+
+5.4.7 电机系统故障指示灯
+    [Setup]    Start Capture Logs And Set System PowerMode On
+    Log    周期发送VCU_MCUErr为0
+    ${message}=    Generate Can Message By Signal Name    VCU_MCUErr    0
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Log    检查仪表显示
+    Sleep    1s
+    ${res}    Find Target Image    ${Img_VCU_DrvMotorSta}
+    Should Not Be True    ${res}
+    Log    周期发送VCU_MCUErr为1
+    ${message}=    Generate Can Message By Signal Name    VCU_MCUErr    1
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Log    检查仪表显示
+    Sleep    1s
+    ${res}    Find Target Image    ${Img_VCU_DrvMotorSta}
+    Should Be True    ${res}
+    ${res}=    get_element_text_and_match   ${Txt_ClusterWaringID}    电机电控系统故障
+    Should Be True    ${res}
+    [Teardown]    Stop All Signals And Stop Logcat
+
+5.4.8 动力电池系统故障指示灯
+    [Setup]    Start Capture Logs And Set System PowerMode On
+    Log    周期发送VCU_HVBattErr为0x0
+    ${message}=    Generate Can Message By Signal Name    VCU_HVBattErr    0
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Log    检查仪表显示
+    Sleep    1s
+    ${res}    Find Target Image    ${Img_BatteryFault}
+    Should Not Be True    ${res}
+
+    ${message}=    Generate Can Message By Signal Name    VCU_HVBattErr    1
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Log    检查仪表显示
+    Sleep    1s
+    ${res}    Find Target Image    ${Img_BatteryFault}
+    Should Be True    ${res}
+    ${res}=    get_element_text_and_match   ${Txt_ClusterWaringID}    动力电池系统故障
+    Should Be True    ${res}
+
+    [Teardown]    Stop All Signals And Stop Logcat
+
+5.4.9 动力电池高温报警指示灯
+    [Setup]    Start Capture Logs And Set System PowerMode On
+    Log    周期发送VCU_HVBattErr为0x0
+    ${message}=    Generate Can Message By Signal Name    BMS_Overtemp    0
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Log    检查仪表显示
+    Sleep    1s
+    ${res}    Find Target Image    ${Img_BatteryOverTemp}
+    Should Not Be True    ${res}
+
+    ${message}=    Generate Can Message By Signal Name    BMS_Overtemp    1
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Log    检查仪表显示
+    Sleep    1s
+    ${res}    Find Target Image    ${Img_BatteryOverTemp}
+    Should Be True    ${res}
+    ${res}=    get_element_text_and_match   ${Txt_ClusterWaringID}    动力电池温度过高
+    Should Be True    ${res}
+    [Teardown]    Stop All Signals And Stop Logcat
+
+5.4.10 12V蓄电池系统故障指示灯
+    [Setup]    Start Capture Logs And Set System PowerMode On
+    Log    周期发送VCU_12VChargingFailWarn 为0x1
+    ${message}=    Generate Can Message By Signal Name    VCU_12VChargingFailWarn    0
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Sleep    1s
+    Log    检查仪表显示
+    ${res}    Find Target Image    ${Img_12VBatLowVolSta}
+    Should Not Be True    ${res}
+    Log    周期发送VCU_12VChargingFailWarn为0x2
+    ${message}=    Generate Can Message By Signal Name    VCU_12VChargingFailWarn    1
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Sleep    1s
+    Log    检查仪表显示
+    ${res}    Find Target Image    ${Img_12VBatLowVolSta}
+    Should Be True    ${res}
+    ${res}=    get_element_text_and_match   ${Txt_ClusterWaringID}    请检查12V蓄电池系统
+    Should Be True    ${res}
+    [Teardown]    Stop All Signals And Stop Logcat
+
+5.4.11 电池包失效指示灯
+    [Setup]    Start Capture Logs And Set System PowerMode On
+    Log    周期发送VCU_HVBattErr为0x0
+    ${message}=    Generate Can Message By Signal Name    BMS_Batteryfaultstatus    0
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Log    检查仪表显示
+    Sleep    1s
+    ${res}    Find Target Image    ${Img_BatteryFault}
+    Should Not Be True    ${res}
+    Log    周期发送VCU_HVBattErr为0x0
+    ${message}=    Generate Can Message By Signal Name    BMS_Batteryfaultstatus    1
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Log    检查仪表显示
+    Sleep    1s
+    ${res}    Find Target Image    ${Img_BatteryFault}
+    Should Not Be True    ${res}
+    Log    周期发送VCU_HVBattErr为0x0
+    ${message}=    Generate Can Message By Signal Name    BMS_Batteryfaultstatus    2
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Log    检查仪表显示
+    Sleep    1s
+    ${res}    Find Target Image    ${Img_BatteryFault}
+    Should Not Be True    ${res}
+    Log    周期发送VCU_HVBattErr为0x0
+    ${message}=    Generate Can Message By Signal Name    BMS_Batteryfaultstatus    3
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Log    检查仪表显示
+    Sleep    1s
+    ${res}    Find Target Image    ${Img_BatteryFault}
+    Should Not Be True    ${res}
+    Log    周期发送VCU_HVBattErr为0x0
+    ${message}=    Generate Can Message By Signal Name    BMS_Batteryfaultstatus    4
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Log    检查仪表显示
+    Sleep    1s
+    ${res}    Find Target Image    ${Img_BatteryFault}
+    Should Not Be True    ${res}
+    Log    周期发送VCU_HVBattErr为0x0
+    ${message}=    Generate Can Message By Signal Name    BMS_Batteryfaultstatus    5
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Log    检查仪表显示
+    Sleep    1s
+    ${res}    Find Target Image    ${Img_BatteryFault}
+    Should Not Be True    ${res}
+    Log    周期发送VCU_HVBattErr为0x0
+    ${message}=    Generate Can Message By Signal Name    BMS_Batteryfaultstatus    6
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Log    检查仪表显示
+    Sleep    1s
+    ${res}    Find Target Image    ${Img_BatteryFault}
+    Should Be True    ${res}
+    Log    周期发送VCU_HVBattErr为0x0
+    ${message}=    Generate Can Message By Signal Name    BMS_Batteryfaultstatus    7
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Log    检查仪表显示
+    Sleep    1s
+    ${res}    Find Target Image    ${Img_BatteryFault}
+    Should Be True    ${res}
+    Log    周期发送VCU_HVBattErr为0x0
+    ${message}=    Generate Can Message By Signal Name    BMS_Batteryfaultstatus    8
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Log    检查仪表显示
+    Sleep    1s
+    ${res}    Find Target Image    ${Img_BatteryFault}
+    Should Be True    ${res}
+    [Teardown]    Stop All Signals And Stop Logcat
+
+5.5.3 电池加热状态文本提示
+    
+    [Setup]    Start Capture Logs And Set System PowerMode On
+    Log    周期发送BMS_Heatrelaystatus 0
+    ${message}=    Generate Can Message By Signal Name    BMS_Heatrelaystatus    0    BMS_ChgModBatHeatFlg    1        
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Log    检查仪表显示
+    Sleep    1s
+    ${res}=    get_element_text_and_match   ${Txt_ClusterWaringID}    动力电池充电加热中
+    Should Be True    ${res}
+    Log    周期发送BMS_Heatrelaystatus 0
+    ${message}=    Generate Can Message By Signal Name    BMS_Heatrelaystatus    2    BMS_ChgModBatHeatFlg    2        
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Log    检查仪表显示
+    Sleep    1s
+    ${res}=    get_element_text_and_match   ${Txt_ClusterWaringID}    动力电池边充电边加热中
+    Should Be True    ${res}
+    Log    周期发送BMS_Heatrelaystatus 0
+    ${message}=    Generate Can Message By Signal Name    BMS_Heatrelaystatus    3    BMS_ChgModBatHeatFlg    3        
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Log    检查仪表显示
+    Sleep    1s
+    ${res}=    get_element_text_and_match   ${Txt_ClusterWaringID}    动力电池充电加热异常
+    Should Be True    ${res}
+    Log    周期发送BMS_Heatrelaystatus 0
+    ${message}=    Generate Can Message By Signal Name    BMS_Heatrelaystatus    1    BMS_ChgModBatHeatFlg    3        
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Log    检查仪表显示
+    Sleep    1s
+    ${res}=    get_element_text_and_match   ${Txt_ClusterWaringID}    动力电池加热中
+    Should Be True    ${res}
+    Log    周期发送BMS_Heatrelaystatus 0
+    ${message}=    Generate Can Message By Signal Name    BMS_Heatrelaystatus    1    BMS_ChgModBatHeatFlg    1        
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Log    检查仪表显示
+    Sleep    1s
+    ${res}=    get_element_text_and_match   ${Txt_ClusterWaringID}    动力电池加热中
+    Should Be True    ${res}
+    [Teardown]    Stop All Signals And Stop Logcat
+
+5.5.7 挡位切换异常文本提示
+    
+    [Setup]    Start Capture Logs And Set System PowerMode On
+    Log    周期发送VCU_SwitchGearWarn 1
+    ${message}=    Generate Can Message By Signal Name    VCU_SwitchGearWarn    1       
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Log    检查仪表显示
+    Sleep    1s
+    ${res}=    get_element_text_and_match   ${Txt_ClusterWaringID}    当前车速不允许换挡
+    Should Be True    ${res}
+    Log    周期发送VCU_SwitchGearWarn 1
+    ${message}=    Generate Can Message By Signal Name    VCU_SwitchGearWarn    2       
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Log    检查仪表显示
+    Sleep    1s
+    ${res}=    get_element_text_and_match   ${Txt_ClusterWaringID}    请踩刹车换挡
+    Should Be True    ${res}
+    Log    周期发送VCU_SwitchGearWarn 1
+    ${message}=    Generate Can Message By Signal Name    VCU_SwitchGearWarn    3       
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Log    检查仪表显示
+    Sleep    1s
+    ${res}=    get_element_text_and_match   ${Txt_ClusterWaringID}    车辆未处于Ready状态，不允许换挡
+    Should Be True    ${res}
+    Log    周期发送VCU_SwitchGearWarn 1
+    ${message}=    Generate Can Message By Signal Name    VCU_SwitchGearWarn    4       
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Log    检查仪表显示
+    Sleep    1s
+    ${res}=    get_element_text_and_match   ${Txt_ClusterWaringID}    充电枪连接，不允许换挡
+    Should Be True    ${res}
+    [Teardown]    Stop All Signals And Stop Logcat
+
+5.5.8 分级限速文本提示
+    
+    [Setup]    Start Capture Logs And Set System PowerMode On
+    Log    周期发送VCU_LockVehWarn 1
+    ${message}=    Generate Can Message By Signal Name    VCU_LockVehWarn    1       
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Log    检查仪表显示
+    Sleep    1s
+    ${res}=    Get Element Text And Match   ${Txt_ClusterWaringID}    车已锁，请联系客服
+    Should Be True    ${res}
+    Log    周期发送VCU_LockVehWarn 1
+    ${message}=    Generate Can Message By Signal Name    VCU_LockVehWarn    0       
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Log    检查仪表显示
+    Sleep    1s
+    ${res}=    get_element_text_and_match   ${Txt_ClusterWaringID}    车已锁，请联系客服
+    Should Not Be True    ${res}
+    [Teardown]    Stop All Signals And Stop Logcat
+
+5.5.9 动力阻断文本提示
+    
+    [Setup]    Start Capture Logs And Set System PowerMode On
+    Log    周期发送VCU_LockVehWarn 1
+    ${message}=    Generate Can Message By Signal Name    VCU_StopPwrStaFd    1       
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Log    检查仪表显示
+    Sleep    1s
+    ${res}=    Get Element Text And Match   ${Txt_ClusterWaringID}    动力系统已切断，请安全停车
+    Should Be True    ${res}
+    Log    周期发送VCU_LockVehWarn 1
+    ${message}=    Generate Can Message By Signal Name    VCU_StopPwrStaFd    0       
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Log    检查仪表显示
+    Sleep    3s
+    ${res}=    get_element_text_and_match   ${Txt_ClusterWaringID}    动力系统已切断，请安全停车
+    Should Not Be True    ${res}
+    [Teardown]    Stop All Signals And Stop Logcat
+
+5.5.10 车辆热失控文本提示
+    
+    [Setup]    Start Capture Logs And Set System PowerMode On
+    Log    周期发送BMS_Thermalrunawayalarm 1
+    ${message}=    Generate Can Message By Signal Name    BMS_Thermalrunawayalarm    1       
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Log    检查仪表显示
+    Sleep    1s
+    ${res}=    Get Element Text And Match   ${Txt_ClusterWaringID}    车辆热失控，请尽快离开车辆
+    Should Be True    ${res}
+    Log    周期发送BMS_Thermalrunawayalarm 1
+    ${message}=    Generate Can Message By Signal Name    BMS_Thermalrunawayalarm    0       
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Log    检查仪表显示
+    Sleep    3s
+    ${res}=    get_element_text_and_match   ${Txt_ClusterWaringID}    车辆热失控，请尽快离开车辆
+    Should Not Be True    ${res}
+    [Teardown]    Stop All Signals And Stop Logcat
+
+5.5.12 AC充电异常文本提示
+    
+    [Setup]    Start Capture Logs And Set System PowerMode On
+    Log    周期发送VCU_ACChargingFailWarn 1
+    ${message}=    Generate Can Message By Signal Name    VCU_ACChargingFailWarn    1       
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Log    检查仪表显示
+    Sleep    1s
+    ${res}=    Get Element Text And Match   ${Txt_ClusterWaringID}    慢充系统故障
+    Should Be True    ${res}
+    Log    周期发送VCU_ACChargingFailWarn 0
+    ${message}=    Generate Can Message By Signal Name    VCU_ACChargingFailWarn    0       
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Log    检查仪表显示
+    Sleep    3s
+    ${res}=    get_element_text_and_match   ${Txt_ClusterWaringID}    慢充系统故障
+    Should Not Be True    ${res}
+    [Teardown]    Stop All Signals And Stop Logcat
+
+5.5.13 DC 充电异常文本提示
+    
+    [Setup]    Start Capture Logs And Set System PowerMode On
+    Log    周期发送VCU_ACChargingFailWarn 1
+    ${message}=    Generate Can Message By Signal Name    VCU_DCChargingFailWarn    1       
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Log    检查仪表显示
+    Sleep    1s
+    TAKE SCREENSHOT AND LOG TO REPORT
+    ${res}=    Get Element Text And Match   ${Txt_ClusterWaringID}    快充系统故障
+    Should Be True    ${res}
+    Log    周期发送VCU_ACChargingFailWarn 0
+    ${message}=    Generate Can Message By Signal Name    VCU_DCChargingFailWarn    0       
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Log    检查仪表显示
+    Sleep    3s
+    ${res}=    get_element_text_and_match   ${Txt_ClusterWaringID}    快充系统故障
+    Should Not Be True    ${res}
+    [Teardown]    Stop All Signals And Stop Logcat
+
+5.5.14 DC放电系统故障文本提示
+    
+    [Setup]    Start Capture Logs And Set System PowerMode On
+    Log    周期发送VCU_ACChargingFailWarn 1
+    ${message}=    Generate Can Message By Signal Name    VCU_DCDischargingFailWarn    1       
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Log    检查仪表显示
+    Sleep    1s
+    TAKE SCREENSHOT AND LOG TO REPORT
+    ${res}=    Get Element Text And Match   ${Txt_ClusterWaringID}    放电系统故障
+    Should Be True    ${res}
+    Log    周期发送VCU_ACChargingFailWarn 0
+    ${message}=    Generate Can Message By Signal Name    VCU_DCDischargingFailWarn    0       
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Log    检查仪表显示
+    Sleep    3s
+    ${res}=    get_element_text_and_match   ${Txt_ClusterWaringID}    放电系统故障
+    Should Not Be True    ${res}
+    [Teardown]    Stop All Signals And Stop Logcat
+
+5.5.15 冷却系统故障文本提示
+    
+    [Setup]    Start Capture Logs And Set System PowerMode On
+    Log    周期发送VCU_ACChargingFailWarn 1
+    ${message}=    Generate Can Message By Signal Name    VCU_CoolingFailWarn    1       
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Log    检查仪表显示
+    Sleep    1s
+    TAKE SCREENSHOT AND LOG TO REPORT
+    ${res}=    Get Element Text And Match   ${Txt_ClusterWaringID}    冷却系统故障
+    Should Be True    ${res}
+    Log    周期发送VCU_ACChargingFailWarn 0
+    ${message}=    Generate Can Message By Signal Name    VCU_CoolingFailWarn    0       
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Log    检查仪表显示
+    Sleep    3s
+    ${res}=    get_element_text_and_match   ${Txt_ClusterWaringID}    冷却系统故障
+    Should Not Be True    ${res}
+    [Teardown]    Stop All Signals And Stop Logcat
+
+5.5.16 智能补电状态文本提示
+    
+    [Setup]    Start Capture Logs And Set System PowerMode On
+    Log    周期发送VCU_ACChargingFailWarn 1
+    ${message}=    Generate Can Message By Signal Name    VCU_SmartDCReq    1       
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Log    检查仪表显示
+    Sleep    1s
+    TAKE SCREENSHOT AND LOG TO REPORT
+    ${res}=    Find Target Image   ${Img_SmartDCReq} 
+    Should Be True    ${res}
+    Log    周期发送VCU_ACChargingFailWarn 0
+    ${message}=    Generate Can Message By Signal Name    VCU_SmartDCReq    0       
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Log    检查仪表显示
+    Sleep    3s
+    ${res}=    Find Target Image   ${Img_SmartDCReq} 
+    Should Not Be True    ${res}
+    [Teardown]    Stop All Signals And Stop Logcat
+
+5.5.17 三合一系统故障文本提示
+    
+    [Setup]    Start Capture Logs And Set System PowerMode On
+    Log    周期发送信号值 1
+    ${message}=    Generate Can Message By Signal Name    VCU_IPUErr    1       
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Log    检查仪表显示
+    Sleep    1s
+    TAKE SCREENSHOT AND LOG TO REPORT
+    ${res}=    Get Element Text And Match   ${Txt_ClusterWaringID}    三合一系统故障
+    Should Be True    ${res}
+    Log    周期发送信号值 0
+    ${message}=    Generate Can Message By Signal Name    VCU_IPUErr    0       
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Log    检查仪表显示
+    Sleep    3s
+    ${res}=    get_element_text_and_match   ${Txt_ClusterWaringID}    三合一系统故障
+    Should Not Be True    ${res}
+    [Teardown]    Stop All Signals And Stop Logcat
+
+5.5.18 空调系统故障文本提示
+    
+    [Setup]    Start Capture Logs And Set System PowerMode On
+    Log    周期发送信号值 1
+    ${message}=    Generate Can Message By Signal Name    VCU_AC_HVSysERR    1       
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    ${value}=    Evaluate    random.randint(0,1)    random
+    Log    周期发送信号值 ${value}
+    ${message}=    Generate Can Message By Signal Name    AC_FaultStatus    ${value}       
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    
+    Log    检查仪表显示
+    Sleep    1s
+    TAKE SCREENSHOT AND LOG TO REPORT
+    ${res}=    Get Element Text And Match   ${Txt_ClusterWaringID}    空调系统故障
+    Should Be True    ${res}
+    Log    周期发送信号值 0
+    ${message}=    Generate Can Message By Signal Name    VCU_AC_HVSysERR    0       
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Log    周期发送信号值 0
+    ${message}=    Generate Can Message By Signal Name    AC_FaultStatus    0       
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Log    检查仪表显示
+    Sleep    3s
+    ${res}=    get_element_text_and_match   ${Txt_ClusterWaringID}    空调系统故障
+    Should Not Be True    ${res}
+
+    Log    周期发送信号值 0
+    ${message}=    Generate Can Message By Signal Name    AC_FaultStatus    1       
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Log    检查仪表显示
+    Sleep    3s
+    TAKE SCREENSHOT AND LOG TO REPORT
+    ${res}=    get_element_text_and_match   ${Txt_ClusterWaringID}    空调系统故障
+    Should Be True    ${res}
+    [Teardown]    Stop All Signals And Stop Logcat
+
+5.5.19 电子电器系统故障文本提示
+    
+    [Setup]    Start Capture Logs And Set System PowerMode On
+    Log    周期发送信号值 1
+    ${message}=    Generate Can Message By Signal Name    BCM_LossComWithVCU    0    BCM_LossComWithCCM    0    BCM_LossComWithACU    0    
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+        
+    ${message}=    Generate Can Message By Signal Name    ACU_GsensorFault    1   
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+        
+    ${message}=    Generate Can Message By Signal Name    VCU_LVElecSysErr    0   
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    
+    Log    检查仪表显示
+    Sleep    1s
+    TAKE SCREENSHOT AND LOG TO REPORT
+    ${res}=    Get Element Text And Match   ${Txt_ClusterWaringID}    电子电器系统故障
+    Should Be True    ${res}
+
+    
+    Log    周期发送信号值 1
+    ${message}=    Generate Can Message By Signal Name    BCM_LossComWithVCU    0    BCM_LossComWithCCM    0    BCM_LossComWithACU    0    
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+        
+    ${message}=    Generate Can Message By Signal Name    ACU_GsensorFault    0   
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+        
+    ${message}=    Generate Can Message By Signal Name    VCU_LVElecSysErr    0   
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    
+    Log    检查仪表显示
+    Sleep    3s
+    TAKE SCREENSHOT AND LOG TO REPORT
+    ${res}=    Get Element Text And Match   ${Txt_ClusterWaringID}    电子电器系统故障
+    Should Not Be True    ${res}
+
+    Log    周期发送信号值 1
+    ${message}=    Generate Can Message By Signal Name    BCM_LossComWithVCU    0    BCM_LossComWithCCM    0    BCM_LossComWithACU    0    
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+        
+    ${message}=    Generate Can Message By Signal Name    ACU_GsensorFault    0   
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+        
+    ${message}=    Generate Can Message By Signal Name    VCU_LVElecSysErr    1   
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    
+    Log    检查仪表显示
+    Sleep    3s
+    TAKE SCREENSHOT AND LOG TO REPORT
+    ${res}=    Get Element Text And Match   ${Txt_ClusterWaringID}    电子电器系统故障
+    Should Be True    ${res}
+
+    
+    Log    周期发送信号值 1
+    ${message}=    Generate Can Message By Signal Name    BCM_LossComWithVCU    0    BCM_LossComWithCCM    0    BCM_LossComWithACU    0    
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+        
+    ${message}=    Generate Can Message By Signal Name    ACU_GsensorFault    0   
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+        
+    ${message}=    Generate Can Message By Signal Name    VCU_LVElecSysErr    0   
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    
+    Log    检查仪表显示
+    Sleep    3s
+    TAKE SCREENSHOT AND LOG TO REPORT
+    ${res}=    Get Element Text And Match   ${Txt_ClusterWaringID}    电子电器系统故障
+    Should Not Be True    ${res}
+
+    Log    周期发送信号值 1
+    ${message}=    Generate Can Message By Signal Name    BCM_LossComWithVCU    1    BCM_LossComWithCCM    0    BCM_LossComWithACU    0    
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+        
+    ${message}=    Generate Can Message By Signal Name    ACU_GsensorFault    0   
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+        
+    ${message}=    Generate Can Message By Signal Name    VCU_LVElecSysErr    0   
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    
+    Log    检查仪表显示
+    Sleep    3s
+    TAKE SCREENSHOT AND LOG TO REPORT
+    ${res}=    Get Element Text And Match   ${Txt_ClusterWaringID}    电子电器系统故障
+    Should Be True    ${res}
+
+    
+    Log    周期发送信号值 1
+    ${message}=    Generate Can Message By Signal Name    BCM_LossComWithVCU    0    BCM_LossComWithCCM    0    BCM_LossComWithACU    0    
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+        
+    ${message}=    Generate Can Message By Signal Name    ACU_GsensorFault    0   
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+        
+    ${message}=    Generate Can Message By Signal Name    VCU_LVElecSysErr    0   
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    
+    Log    检查仪表显示
+    Sleep    3s
+    TAKE SCREENSHOT AND LOG TO REPORT
+    ${res}=    Get Element Text And Match   ${Txt_ClusterWaringID}    电子电器系统故障
+    Should Not Be True    ${res}
+
+    Log    周期发送信号值 1
+    ${message}=    Generate Can Message By Signal Name    BCM_LossComWithVCU    0    BCM_LossComWithCCM    1    BCM_LossComWithACU    0   
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+        
+    ${message}=    Generate Can Message By Signal Name    ACU_GsensorFault    0   
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+        
+    ${message}=    Generate Can Message By Signal Name    VCU_LVElecSysErr    0   
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    
+    Log    检查仪表显示
+    Sleep    3s
+    TAKE SCREENSHOT AND LOG TO REPORT
+    ${res}=    Get Element Text And Match   ${Txt_ClusterWaringID}    电子电器系统故障
+    Should Be True    ${res}
+
+    Log    周期发送信号值 1
+    ${message}=    Generate Can Message By Signal Name    BCM_LossComWithVCU    0    BCM_LossComWithCCM    0    BCM_LossComWithACU    1    
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+        
+    ${message}=    Generate Can Message By Signal Name    ACU_GsensorFault    0   
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+        
+    ${message}=    Generate Can Message By Signal Name    VCU_LVElecSysErr    0   
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    
+    Log    检查仪表显示
+    Sleep    3s
+    TAKE SCREENSHOT AND LOG TO REPORT
+    ${res}=    Get Element Text And Match   ${Txt_ClusterWaringID}    电子电器系统故障
+    Should Be True    ${res}
+    [Teardown]    Stop All Signals And Stop Logcat
+
+5.5.20 整车绝缘故障文本提示
+    
+    [Setup]    Start Capture Logs And Set System PowerMode On
+    Log    周期发送信号值 1
+    ${message}=    Generate Can Message By Signal Name    BMS_Lowinsres    1       
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Log    检查仪表显示
+    Sleep    1s
+    TAKE SCREENSHOT AND LOG TO REPORT
+    ${res}=    Get Element Text And Match   ${Txt_ClusterWaringID}    整车绝缘故障
+    Should Be True    ${res}
+
+    Log    周期发送信号值 1
+    ${message}=    Generate Can Message By Signal Name    BMS_Lowinsres    0       
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Log    检查仪表显示
+    Sleep    1s
+    TAKE SCREENSHOT AND LOG TO REPORT
+    ${res}=    Get Element Text And Match   ${Txt_ClusterWaringID}    整车绝缘故障
+    Should Not Be True    ${res}
+    [Teardown]    Stop All Signals And Stop Logcat
+
+5.5.21 后雾灯故障文本提示
+    
+    [Setup]    Start Capture Logs And Set System PowerMode On
+    Log    周期发送信号值 1
+    ${message}=    Generate Can Message By Signal Name    BCM_RearFogLightErr    1       
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Log    检查仪表显示
+    Sleep    1s
+    TAKE SCREENSHOT AND LOG TO REPORT
+    ${res}=    Get Element Text And Match   ${Txt_ClusterWaringID}    后雾灯故障
+    Should Be True    ${res}
+
+    Log    周期发送信号值 1
+    ${message}=    Generate Can Message By Signal Name    BCM_RearFogLightErr    0       
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Log    检查仪表显示
+    Sleep    1s
+    TAKE SCREENSHOT AND LOG TO REPORT
+    ${res}=    Get Element Text And Match   ${Txt_ClusterWaringID}    后雾灯故障
+    Should Not Be True    ${res}
+    [Teardown]    Stop All Signals And Stop Logcat
+
+
+5.5.22 倒车灯故障文本提示
+    
+    [Setup]    Start Capture Logs And Set System PowerMode On
+    Log    周期发送信号值 1
+    ${message}=    Generate Can Message By Signal Name    BCM_ReversinglightErr    1       
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Log    检查仪表显示
+    Sleep    1s
+    TAKE SCREENSHOT AND LOG TO REPORT
+    ${res}=    Get Element Text And Match   ${Txt_ClusterWaringID}    倒车灯故障
+    Should Be True    ${res}
+
+    Log    周期发送信号值 1
+    ${message}=    Generate Can Message By Signal Name    BCM_ReversinglightErr    0       
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Log    检查仪表显示
+    Sleep    1s
+    TAKE SCREENSHOT AND LOG TO REPORT
+    ${res}=    Get Element Text And Match   ${Txt_ClusterWaringID}    倒车灯故障
+    Should Not Be True    ${res}
+    [Teardown]    Stop All Signals And Stop Logcat
+
+
+5.5.23 制动灯故障文本提示
+    
+    [Setup]    Start Capture Logs And Set System PowerMode On
+    Log    周期发送信号值 1
+    ${message}=    Generate Can Message By Signal Name    BCM_BrakelightErr    1       
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Log    检查仪表显示
+    Sleep    1s
+    TAKE SCREENSHOT AND LOG TO REPORT
+    ${res}=    Get Element Text And Match   ${Txt_ClusterWaringID}    制动灯故障
+    Should Be True    ${res}
+
+    Log    周期发送信号值 1
+    ${message}=    Generate Can Message By Signal Name    BCM_BrakelightErr    0       
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Log    检查仪表显示
+    Sleep    1s
+    TAKE SCREENSHOT AND LOG TO REPORT
+    ${res}=    Get Element Text And Match   ${Txt_ClusterWaringID}    制动灯故障
+    Should Not Be True    ${res}
+    [Teardown]    Stop All Signals And Stop Logcat
+
+
+5.5.24 日行灯故障文本提示
+    
+    [Setup]    Start Capture Logs And Set System PowerMode On
+    Log    周期发送信号值 1
+    ${message}=    Generate Can Message By Signal Name    BCM_DaytimeRunningLightErr    1       
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Log    检查仪表显示
+    Sleep    1s
+    TAKE SCREENSHOT AND LOG TO REPORT
+    ${res}=    Get Element Text And Match   ${Txt_ClusterWaringID}    日行灯故障
+    Should Be True    ${res}
+
+    Log    周期发送信号值 1
+    ${message}=    Generate Can Message By Signal Name    BCM_DaytimeRunningLightErr    0       
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Log    检查仪表显示
+    Sleep    1s
+    TAKE SCREENSHOT AND LOG TO REPORT
+    ${res}=    Get Element Text And Match   ${Txt_ClusterWaringID}    日行灯故障
+    Should Not Be True    ${res}
+    [Teardown]    Stop All Signals And Stop Logcat
+
+
+5.5.25 位置灯故障文本提示
+    
+    [Setup]    Start Capture Logs And Set System PowerMode On
+    Log    周期发送信号值 1
+    ${message}=    Generate Can Message By Signal Name    BCM_PositionLightErr    1       
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Log    检查仪表显示
+    Sleep    1s
+    TAKE SCREENSHOT AND LOG TO REPORT
+    ${res}=    Get Element Text And Match   ${Txt_ClusterWaringID}    位置灯故障
+    Should Be True    ${res}
+
+    Log    周期发送信号值 1
+    ${message}=    Generate Can Message By Signal Name    BCM_PositionLightErr    0       
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Log    检查仪表显示
+    Sleep    1s
+    TAKE SCREENSHOT AND LOG TO REPORT
+    ${res}=    Get Element Text And Match   ${Txt_ClusterWaringID}    位置灯故障
+    Should Not Be True    ${res}
+    [Teardown]    Stop All Signals And Stop Logcat
+
+
+5.5.26 左转向灯故障文本提示
+    
+    [Setup]    Start Capture Logs And Set System PowerMode On
+    Log    周期发送信号值 1
+    ${message}=    Generate Can Message By Signal Name    BCM_TurnIndcrLeErr    1       
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Log    检查仪表显示
+    Sleep    1s
+    TAKE SCREENSHOT AND LOG TO REPORT
+    ${res}=    Get Element Text And Match   ${Txt_ClusterWaringID}    左转向灯故障
+    Should Be True    ${res}
+
+    Log    周期发送信号值 1
+    ${message}=    Generate Can Message By Signal Name    BCM_TurnIndcrLeErr    0       
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Log    检查仪表显示
+    Sleep    1s
+    TAKE SCREENSHOT AND LOG TO REPORT
+    ${res}=    Get Element Text And Match   ${Txt_ClusterWaringID}    左转向灯故障
+    Should Not Be True    ${res}
+    [Teardown]    Stop All Signals And Stop Logcat
+
+
+5.5.27 右转向灯故障文本提示
+    
+    [Setup]    Start Capture Logs And Set System PowerMode On
+    Log    周期发送信号值 1
+    ${message}=    Generate Can Message By Signal Name    BCM_TurnIndcrRiErr    1       
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Log    检查仪表显示
+    Sleep    1s
+    TAKE SCREENSHOT AND LOG TO REPORT
+    ${res}=    Get Element Text And Match   ${Txt_ClusterWaringID}    右转向灯故障
+    Should Be True    ${res}
+
+    Log    周期发送信号值 1
+    ${message}=    Generate Can Message By Signal Name    BCM_TurnIndcrRiErr    0       
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Log    检查仪表显示
+    Sleep    1s
+    TAKE SCREENSHOT AND LOG TO REPORT
+    ${res}=    Get Element Text And Match   ${Txt_ClusterWaringID}    右转向灯故障
+    Should Not Be True    ${res}
+    [Teardown]    Stop All Signals And Stop Logcat
+
+
+5.5.28 远光灯故障文本提示
+    
+    [Setup]    Start Capture Logs And Set System PowerMode On
+    Log    周期发送信号值 1
+    ${message}=    Generate Can Message By Signal Name    BCM_HighBeamRlyErr    1       
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Log    检查仪表显示
+    Sleep    1s
+    TAKE SCREENSHOT AND LOG TO REPORT
+    ${res}=    Get Element Text And Match   ${Txt_ClusterWaringID}    远光灯故障
+    Should Be True    ${res}
+
+    Log    周期发送信号值 1
+    ${message}=    Generate Can Message By Signal Name    BCM_HighBeamRlyErr    0       
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Log    检查仪表显示
+    Sleep    1s
+    TAKE SCREENSHOT AND LOG TO REPORT
+    ${res}=    Get Element Text And Match   ${Txt_ClusterWaringID}    远光灯故障
+    Should Not Be True    ${res}
+    [Teardown]    Stop All Signals And Stop Logcat
+
+
+5.5.29 近光灯故障文本提示
+    
+    [Setup]    Start Capture Logs And Set System PowerMode On
+    Log    周期发送信号值 1
+    ${message}=    Generate Can Message By Signal Name    BCM_LowBeamRlyErr    1       
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Log    检查仪表显示
+    Sleep    1s
+    TAKE SCREENSHOT AND LOG TO REPORT
+    ${res}=    Get Element Text And Match   ${Txt_ClusterWaringID}    近光灯故障
+    Should Be True    ${res}
+
+    Log    周期发送信号值 1
+    ${message}=    Generate Can Message By Signal Name    BCM_LowBeamRlyErr    0       
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Log    检查仪表显示
+    Sleep    1s
+    TAKE SCREENSHOT AND LOG TO REPORT
+    ${res}=    Get Element Text And Match   ${Txt_ClusterWaringID}    近光灯故障
+    Should Not Be True    ${res}
+    [Teardown]    Stop All Signals And Stop Logcat
+
+
+5.5.30 未踩驻车制动插枪文本提示
+    
+    [Setup]    Start Capture Logs And Set System PowerMode On
+    Log    周期发送信号值 1
+    ${message}=    Generate Can Message By Signal Name    VCU_ParkState    1       
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    ${message}=    Generate Can Message By Signal Name    VCU_ChrgCnctrSts    1       
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Log    检查仪表显示
+    Sleep    1s
+    TAKE SCREENSHOT AND LOG TO REPORT
+    ${res}=    Get Element Text And Match   ${Txt_ClusterWaringID}    充电请先踩下驻车制动
+    Should Not Be True    ${res}
+    Log    周期发送信号值 1
+    ${message}=    Generate Can Message By Signal Name    VCU_ParkState    0       
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    ${message}=    Generate Can Message By Signal Name    VCU_ChrgCnctrSts    1       
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Log    检查仪表显示
+    Sleep    1s
+    TAKE SCREENSHOT AND LOG TO REPORT
+    ${res}=    Get Element Text And Match   ${Txt_ClusterWaringID}    充电请先踩下驻车制动
+    Should Be True    ${res}
+
+    Log    周期发送信号值 1
+    ${message}=    Generate Can Message By Signal Name    VCU_ParkState    0       
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    ${message}=    Generate Can Message By Signal Name    VCU_ChrgCnctrSts    0       
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Log    检查仪表显示
+    Sleep    1s
+    TAKE SCREENSHOT AND LOG TO REPORT
+    ${res}=    Get Element Text And Match   ${Txt_ClusterWaringID}    充电请先踩下驻车制动
+    Should Not Be True    ${res}
+    [Teardown]    Stop All Signals And Stop Logcat
+
+
+
+5.5.31 预约充电开启中文本提示
+    
+    [Setup]    Start Capture Logs And Set System PowerMode On
+    Log    周期发送信号值 1
+    ${message}=    Generate Can Message By Signal Name    VCU_ParkState    1       
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    ${message}=    Generate Can Message By Signal Name    VCU_ChrgCnctrSts    1    VCU_ChragingModeSp    2   VCU_ChrgSts    0            
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Log    检查仪表显示
+    Sleep    1s
+    TAKE SCREENSHOT AND LOG TO REPORT
+    ${res}=    Get Element Text And Match   ${Txt_ClusterWaringID}    预约充电开启中
+    Should Be True    ${res}
+
+    Log    周期发送信号值 1
+    ${message}=    Generate Can Message By Signal Name    VCU_ChrgCnctrSts    0    VCU_ChragingModeSp    2   VCU_ChrgSts    0            
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Log    检查仪表显示
+    Sleep    1s
+    TAKE SCREENSHOT AND LOG TO REPORT
+    ${res}=    Get Element Text And Match   ${Txt_ClusterWaringID}    预约充电开启中
+    Should Not Be True    ${res}
+
+    Log    周期发送信号值 1
+    ${message}=    Generate Can Message By Signal Name    VCU_ChrgCnctrSts    2    VCU_ChragingModeSp    2   VCU_ChrgSts    0            
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Log    检查仪表显示
+    Sleep    1s
+    TAKE SCREENSHOT AND LOG TO REPORT
+    ${res}=    Get Element Text And Match   ${Txt_ClusterWaringID}    预约充电开启中
+    Should Be True    ${res}
+
+    Log    周期发送信号值 1
+    ${message}=    Generate Can Message By Signal Name    VCU_ChrgCnctrSts    2    VCU_ChragingModeSp    0   VCU_ChrgSts    0            
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Log    检查仪表显示
+    Sleep    1s
+    TAKE SCREENSHOT AND LOG TO REPORT
+    ${res}=    Get Element Text And Match   ${Txt_ClusterWaringID}    预约充电开启中
+    Should Not Be True    ${res}
+
+    Log    周期发送信号值 1
+    ${message}=    Generate Can Message By Signal Name    VCU_ChrgCnctrSts    1    VCU_ChragingModeSp    2   VCU_ChrgSts    1            
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Log    检查仪表显示
+    Sleep    1s
+    TAKE SCREENSHOT AND LOG TO REPORT
+    ${res}=    Get Element Text And Match   ${Txt_ClusterWaringID}    预约充电开启中
+    Should Be True    ${res}
+
+    Log    周期发送信号值 1
+    ${message}=    Generate Can Message By Signal Name    VCU_ChrgCnctrSts    1    VCU_ChragingModeSp    2   VCU_ChrgSts    2            
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Log    检查仪表显示
+    Sleep    1s
+    TAKE SCREENSHOT AND LOG TO REPORT
+    ${res}=    Get Element Text And Match   ${Txt_ClusterWaringID}    预约充电开启中
+    Should Not Be True    ${res}
+    [Teardown]    Stop All Signals And Stop Logcat
+
+
+5.8.1 ABS故障指示灯
+    
+    [Setup]    Start Capture Logs And Set System PowerMode On
+    Log    周期发送信号值 1
+    ${message}=    Generate Can Message By Signal Name    ABS_ABSFailStatus    1       
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Sleep    1s
+    TAKE SCREENSHOT AND LOG TO REPORT
+    ${res}=    Find Target Image   ${Img_ESC_ABSFailed}    
+    Should Be True    ${res}
+
+    ${message}=    Generate Can Message By Signal Name    ABS_ABSFailStatus    0       
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Sleep    1s
+    TAKE SCREENSHOT AND LOG TO REPORT
+    ${res}=    Find Target Image   ${Img_ESC_ABSFailed}    
+    Should Not Be True    ${res}
+    [Teardown]    Stop All Signals And Stop Logcat
+
+5.8.2 制动系统故障指示灯
+
+    [Setup]    Start Capture Logs And Set System PowerMode On
+    ${message}=    Generate Can Message By Signal Name    VCU_BrakSysWarn    1    
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Log    检查仪表显示
+    Sleep    1s
+    ${res}    Find Target Image    ${Img_ESC_HMI_WarningOnRed}
+    Should Be True    ${res}
+    ${message}=    Generate Can Message By Signal Name    VCU_BrakSysWarn    0    
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Log    检查仪表显示
+    Sleep    1s
+    ${res}    Find Target Image    ${Img_ESC_HMI_WarningOnRed}
+    Should Not Be True    ${res}
+    Delete Last Cyclic Can Message
+    ${message}=    Generate Can Message By Signal Name    iEHB_BrakeWarninglampReq    2    
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Log    检查仪表显示
+    Sleep    1s
+    ${res}    Find Target Image    ${Img_ESC_HMI_WarningOnYellow}
+    Should Be True    ${res}
+    ${message}=    Generate Can Message By Signal Name    iEHB_BrakeWarninglampReq    4    
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Log    检查仪表显示
+    Sleep    1s
+    ${res}    Find Target Image    ${Img_ESC_HMI_WarningOnRed}
+    Should Be True    ${res}
+    [Teardown]    Stop All Signals And Stop Logcat
+
+5.8.4 电子转向助力系统故障指示灯
+
+    [Setup]    Start Capture Logs And Set System PowerMode On
+    ${message}=    Generate Can Message By Signal Name    EPS_RunState    2    
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Log    检查仪表显示
+    Sleep    1s
+    ${res}    Find Target Image    ${Img_EPS_Fault}
+    Should Be True    ${res}
+    ${message}=    Generate Can Message By Signal Name    EPS_RunState    0    
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Log    检查仪表显示
+    Sleep    1s
+    ${res}    Find Target Image    ${Img_EPS_Fault}
+    Should Not Be True    ${res}
+    ${message}=    Generate Can Message By Signal Name    EPS_RunState    1    
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Log    检查仪表显示
+    Sleep    1s
+    ${res}    Find Target Image    ${Img_EPS_Fault}
+    Should Not Be True    ${res}
+    [Teardown]    Stop All Signals And Stop Logcat
+
+
+5.8.5 驻车状态指示灯
+
+    [Setup]    Start Capture Logs And Set System PowerMode On
+
+    ${message}=    Generate Can Message By Signal Name    VCU_ParkState    0    
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    ${message}=    Generate Can Message By Signal Name    VCU_VehicleSpd    3    
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Log    检查仪表显示
+    Sleep    1s
+    ${res}    Find Target Image    ${Img_EHB_EPB_ParkLampSta}
+    Should Not Be True    ${res}
+    ${message}=    Generate Can Message By Signal Name    VCU_ParkState    1    
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    ${message}=    Generate Can Message By Signal Name    VCU_VehicleSpd    3    
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Log    检查仪表显示
+    Sleep    1s
+    ${res}    Find Target Image    ${Img_EHB_EPB_ParkLampSta}
+    Should Be True    ${res}
+    [Teardown]    Stop All Signals And Stop Logcat
+
+5.8.6 ESC指示灯
+
+    [Setup]    Start Capture Logs And Set System PowerMode On
+    Log    周期发送ESC_TCSActiveSta,ESC_ESPActiveSta,ESC_ESCorTCSFailed为0x0
+    ${message}=    Generate Can Message By Signal Name    iEHB_ESCFail    0    iEHB_TCSFail    1    
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Log    检查仪表显示
+    Sleep    1s
+    ${res}    Find Target Image    ${Img_ESCFault}    
+    Should Be True    ${res}
+
+    ${message}=    Generate Can Message By Signal Name    iEHB_ESCFail    0    iEHB_TCSFail    0    
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Log    检查仪表显示
+    Sleep    1s
+    ${res}    Find Target Image    ${Img_ESCFault}    
+    Should Not Be True    ${res}
+
+    ${message}=    Generate Can Message By Signal Name    iEHB_ESCFail    1    iEHB_TCSFail    0    
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
+    Log    检查仪表显示
+    Sleep    1s
+    ${res}    Find Target Image    ${Img_ESCFault}    
+    Should Be True    ${res}
+    [Teardown]    Stop All Signals And Stop Logcat
+
+
+5.8.7 ESC 关闭指示灯
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 3.11.1 电流信息-仪表侧
     [Setup]    Start Capture Logs And Set System PowerMode On
@@ -724,29 +2190,6 @@ Library    String
 #     Should Be Equal    ${res}    0.0
 #     [Teardown]    Stop All Signals And Stop Logcat
 
-4.1 位置灯状态指示
-    [Setup]    Start Capture Logs And Set System PowerMode On
-    Log    周期发送BCM_PosLampSta为0x0
-    ${message}=    Generate Can Message By Signal Name    BCM_PosLampSta    0
-    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
-    Log    检查仪表显示
-    Sleep    1s
-    ${res}    Find Target Image    ${Img_PosLamp}
-    Should Not Be True    ${res}
-    Log    周期发送BCM_PosLampSta为0x1
-    ${message}=    Generate Can Message By Signal Name    BCM_PosLampSta    1
-    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
-    Log    检查仪表显示
-    Sleep    1s
-    ${res}    Find Target Image    ${Img_PosLamp}
-    Should Be True    ${res}
-
-    Log    信号丢失≥10倍周期500ms不显示（信号和BCM_SysPwrModemessage ID系统，由reverseLight验证信号丢失场景）
-    # Delete Last Cyclic Can Message
-    # Sleep    3
-    # ${res}    Find Target Image    ${Img_PosLamp}
-    # Should Not Be True    ${res}
-    [Teardown]    Stop All Signals And Stop Logcat
 
 4.2 近光灯状态指示
     [Setup]    Start Capture Logs And Set System PowerMode On
@@ -771,31 +2214,6 @@ Library    String
     ${res}    Find Target Image    ${Img_LowBeam}
     Should Not Be True    ${res}
     [Teardown]    Stop All Signals And Stop Logcat
-
-4.3 远光灯状态指示
-    [Setup]    Start Capture Logs And Set System PowerMode On
-    Log    周期发送BCM_HighBeamSta为0x0
-    ${message}=    Generate Can Message By Signal Name    BCM_HighBeamSta    0
-    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
-    Log    检查仪表显示
-    Sleep    1s
-    ${res}    Find Target Image    ${Img_HighBeam}
-    Should Not Be True    ${res}
-    Log    周期发送BCM_HighBeamSta为0x1
-    ${message}=    Generate Can Message By Signal Name    BCM_HighBeamSta    1
-    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
-    Log    检查仪表显示
-    Sleep    1s
-    ${res}    Find Target Image    ${Img_HighBeam}
-    Should Be True    ${res}
-
-    Log    信号丢失≥10倍周期500ms不显示
-    Delete Last Cyclic Can Message
-    Sleep    2
-    ${res}    Find Target Image    ${Img_HighBeam}
-    Should Not Be True    ${res}
-    [Teardown]    Stop All Signals And Stop Logcat
-
 4.4 自动远近光灯状态指示
     [Setup]    Start Capture Logs And Set System PowerMode On
     Log    周期发送FCM_HMASts为0x0
@@ -865,30 +2283,6 @@ Library    String
     Should Not Be True    ${res}
     [Teardown]    Stop All Signals And Stop Logcat
 
-4.6 后雾灯状态指示
-    [Setup]    Start Capture Logs And Set System PowerMode On
-    Log    周期发送BCM_FogLampSta_Rear为0x0
-    ${message}=    Generate Can Message By Signal Name    BCM_FogLampSta_Rear    0
-    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
-    Log    检查仪表显示
-    Sleep    1s
-    ${res}    Find Target Image    ${Img_RearFog}
-    Should Not Be True    ${res}
-    Log    周期发送BCM_FogLampSta_Rear为0x1
-    ${message}=    Generate Can Message By Signal Name    BCM_FogLampSta_Rear    1
-    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
-    Log    检查仪表显示
-    Sleep    1s
-    ${res}    Find Target Image    ${Img_RearFog}
-    Should Be True    ${res}
-
-    Log    FCM节点丢失(10个周期)指示灯熄灭
-    Delete Last Cyclic Can Message
-    Sleep    2
-    ${res}    Find Target Image    ${Img_FrontFog}
-    Should Not Be True    ${res}
-    [Teardown]    Stop All Signals And Stop Logcat
-
 4.6.1 制动灯
     [Setup]    Start Capture Logs And Set System PowerMode On
     Log    周期发送BCM_BrakeLampSta为0x0
@@ -917,53 +2311,6 @@ Library    String
     Should Not Be True    ${res}
     [Teardown]    Stop All Signals And Stop Logcat
 
-4.7.1 左转向灯状态指示
-    [Setup]    Start Capture Logs And Set System PowerMode On
-    Log    周期发送BCM_TurnLampSta_Left为0x0
-    ${message}=    Generate Can Message By Signal Name    BCM_TurnLampSta_Left    0
-    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
-    Log    检查仪表显示
-    Sleep    1s
-    ${res}    Find Target Image    ${Img_TurnLeft}
-    Should Not Be True    ${res}
-    Log    周期发送BCM_TurnLampSta_Left为0x1
-    ${message}=    Generate Can Message By Signal Name    BCM_TurnLampSta_Left    1
-    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
-    Log    检查仪表显示
-    Sleep    1s
-    ${res}    Find Target Image    ${Img_TurnLeft}
-    Should Be True    ${res}
-
-    Log    BCM节点丢失（500ms）指示灯熄灭
-    Delete Last Cyclic Can Message
-    Sleep    2
-    ${res}    Find Target Image    ${Img_TurnLeft}
-    Should Not Be True    ${res}
-    [Teardown]    Stop All Signals And Stop Logcat
-
-4.7.2 右转向灯状态指示
-    [Setup]    Start Capture Logs And Set System PowerMode On
-    Log    周期发送BCM_TurnLampSta_Right为0x0
-    ${message}=    Generate Can Message By Signal Name    BCM_TurnLampSta_Right    0
-    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
-    Log    检查仪表显示
-    Sleep    1s
-    ${res}    Find Target Image    ${Img_TurnRight}
-    Should Not Be True    ${res}
-    Log    周期发送BCM_TurnLampSta_Right为0x1
-    ${message}=    Generate Can Message By Signal Name    BCM_TurnLampSta_Right    1
-    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
-    Log    检查仪表显示
-    Sleep    1s
-    ${res}    Find Target Image    ${Img_TurnRight}
-    Should Be True    ${res}
-
-    Log    BCM节点丢失（500ms）指示灯熄灭
-    Delete Last Cyclic Can Message
-    Sleep    2
-    ${res}    Find Target Image    ${Img_TurnRight}
-    Should Not Be True    ${res}
-    [Teardown]    Stop All Signals And Stop Logcat
 
 4.7.3 危险报警灯状态指示
     [Setup]    Start Capture Logs And Set System PowerMode On
@@ -1663,35 +3010,6 @@ Library    String
     Should Be True    ${res}    
     [Teardown]    Stop All Signals And Stop Logcat
     
-4.19 蓄电池充电指示灯（低压电池放电）
-    [Setup]    Start Capture Logs And Set System PowerMode On
-    Log    周期发送VCU_12VBatLowVolSta 为0x1
-    ${message}=    Generate Can Message By Signal Name    VCU_12VBatLowVolSta    1
-    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
-    Sleep    1s
-    Log    检查仪表显示
-    ${res}    Find Target Image    ${Img_12VBatLowVolSta}
-    Should Be True    ${res}
-    ${res}=    Is Element Exist    ${Txt_12VBatLowVolSta0x1}
-    Should Not Be True    ${res}
-    Log    周期发送VCU_12VBatLowVolSta为0x2
-    ${message}=    Generate Can Message By Signal Name    VCU_12VBatLowVolSta    2
-    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
-    Sleep    1s
-    Log    检查仪表显示
-    ${res}    Find Target Image    ${Img_12VBatLowVolSta}
-    Should Be True    ${res}
-    ${res}=    Is Element Exist    ${Txt_12VBatLowVolSta0x2}
-    Should Be True    ${res}
-
-    Log    节点丢失指示灯熄灭（和系统电源模式在同一节点，不做验证）
-    # Delete Last Cyclic Can Message
-    # Sleep    2
-    # ${res}    Find Target Image    ${Img_12VBatLowVolSta}
-    # # Should Not Be True    ${res}
-    # ${res}=    Is Element Exist    ${Txt_12VBatLowVolSta0x2}
-    # Should Not Be True    ${res}
-    [Teardown]    Stop All Signals And Stop Logcat
    
 4.20 车辆动力系统故障指示灯
     [Setup]    Start Capture Logs And Set System PowerMode On
@@ -1750,43 +3068,6 @@ Library    String
     END
     [Teardown]    Stop All Signals And Stop Logcat
 
-4.22 电机故障指示灯
-    [Setup]    Start Capture Logs And Set System PowerMode On
-    FOR    ${var}    IN    1    2    3    4
-        Log    周期发送VCU_PTActlOprtMode为${var}
-        ${message}=    Generate Can Message By Signal Name    VCU_DrvMotorSta    ${var}
-        Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
-        Log    检查仪表显示
-        Sleep    1s
-        ${res}    Find Target Image    ${Img_VCU_DrvMotorSta}
-        Should Not Be True    ${res}
-        Log    周期发送VCU_DrvMotorSta为0xFF
-        ${message}=    Generate Can Message By Signal Name    VCU_DrvMotorSta    255
-        Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
-        Log    检查仪表显示
-        Sleep    1s
-        ${res}    Find Target Image    ${Img_VCU_DrvMotorSta}
-        Should Not Be True    ${res}
-        Log    周期发送VCU_DrvMotorSta为0xFE
-        ${message}=    Generate Can Message By Signal Name    VCU_DrvMotorSta    254
-        Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
-        Log    检查仪表显示
-        Sleep    1s
-        ${res}    Find Target Image    ${Img_VCU_DrvMotorSta}
-        Should Be True    ${res}
-        ${res}=    Is Element Exist    ${Txt_VCU_DrvMotorSta}
-        Should Be True    ${res}
-
-        Log    节点丢失指示灯熄灭
-        Delete Last Cyclic Can Message
-        Sleep    2
-        ${res}    Find Target Image    ${Img_VCU_DrvMotorSta}
-        Should Not Be True    ${res}
-        ${res}=    Is Element Exist    ${Txt_VCU_DrvMotorSta}
-        Should Not Be True    ${res}
-    END
-    [Teardown]    Stop All Signals And Stop Logcat
-
 4.23 定速巡航指示灯（低配）
     [Setup]    Start Capture Logs And Set System PowerMode On
     [Tags]    Stage2    ADAS
@@ -1842,36 +3123,6 @@ Library    String
     Sleep    2
     ${res}    Find Target Image    ${Img_VCU_CruiseCtrlStaGreen_104}
     Should Not Be True    ${res}
-    [Teardown]    Stop All Signals And Stop Logcat
-   
-4.25 跛行指示灯
-    [Setup]    Start Capture Logs And Set System PowerMode On
-    Log    周期发送VCU_LimpHomeSta 为0x0
-    ${message}=    Generate Can Message By Signal Name    VCU_LimpHomeSta    0
-    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
-    Sleep    1s
-    Log    检查仪表显示
-    ${res}    Find Target Image    ${Img_VCU_LimpHomeSta}
-    Should Not Be True    ${res}
-    ${res}=    Is Element Exist    ${Txt_VCU_LimpHomeSta}
-    Should Not Be True    ${res}
-    Log    周期发送VCU_LimpHomeSta 为0x1
-    ${message}=    Generate Can Message By Signal Name    VCU_LimpHomeSta    1
-    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
-    Sleep    1s
-    Log    检查仪表显示
-    ${res}    Find Target Image    ${Img_VCU_LimpHomeSta}
-    Should Be True    ${res}
-    ${res}=    Is Element Exist    ${Txt_VCU_LimpHomeSta}
-    Should Be True    ${res}
-
-    Log    节点丢失指示灯熄灭（和系统电源模式在同一节点，不做验证）
-    # Delete Last Cyclic Can Message
-    # Sleep    2
-    # ${res}    Find Target Image    ${Img_VCU_LimpHomeSta}
-    # Should Not Be True    ${res}
-    # ${res}=    Is Element Exist    ${Txt_VCU_LimpHomeSta}
-    # Should Not Be True    ${res}
     [Teardown]    Stop All Signals And Stop Logcat
    
 4.27 电机过热
@@ -2469,38 +3720,6 @@ Library    String
     Should Not Be True    ${res}
     [Teardown]    Stop All Signals And Stop Logcat
 
-4.35 动力电池故障指示灯
-    [Setup]    Start Capture Logs And Set System PowerMode On
-    Log    周期发送BMS_SysFailSta为0x2或者0x3
-    FOR    ${var}    IN    2    3
-        Log    周期发送BMS_SysFailSta为0x0
-        ${message}=    Generate Can Message By Signal Name    BMS_SysFailSta    0    BMS_PwrTrainConnectSta    1
-        Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
-        Log    检查仪表显示
-        Sleep    1s
-        ${res}    Find Target Image    ${Img_BatteryFault}
-        Should Not Be True    ${res}
-        ${res}=    Is Element Exist    ${Txt_PowerBattFault}
-        Should Not Be True    ${res}
-        ${message}=    Generate Can Message By Signal Name    BMS_SysFailSta    ${var}    BMS_PwrTrainConnectSta    1
-        Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
-        Log    检查仪表显示
-        Sleep    1s
-        ${res}    Find Target Image    ${Img_BatteryFault}
-        Should Be True    ${res}
-        ${res}=    Is Element Exist    ${Txt_PowerBattFault}
-        Should Be True    ${res}
-    END
-
-    Log    	BMS节点丢失(500ms)亮灯
-    Delete Last Cyclic Can Message
-    Sleep    2
-    ${res}    Find Target Image    ${Img_BatteryFault}
-    Should Be True    ${res}    	BMS节点丢失(500ms)未亮灯
-    ${res}=    Is Element Exist    ${Txt_PowerBattFault}
-    Should Not Be True    ${res}
-    [Teardown]    Stop All Signals And Stop Logcat
-
 4.36 热失控故障指示灯
     [Setup]    Start Capture Logs And Set System PowerMode On
     Log    该功能在KL15 OFF/ON条件下工作。
@@ -2617,45 +3836,6 @@ Library    String
     Sleep    2
     ${res}    Find Target Image    ${Img_BatteryLow}
     Should Be True    ${res}    	BMS节点丢失(500ms)未亮黄灯
-    [Teardown]    Stop All Signals And Stop Logcat
-
-4.39.1 制动系统故障指示灯-ESC_HMI_WarningOn
-    [Setup]    Start Capture Logs And Set System PowerMode On
-    ${message}=    Generate Can Message By Signal Name    EHB_EPB_WarnLampSta    0    EHB_BrakeLiquidLevelWarn    0
-    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
-    Log    周期发送ESC_HMI_WarningOn 为 0x0
-    ${message}=    Generate Can Message By Signal Name    ESC_HMI_WarningOn    0    ESC_EBDFailed    0
-    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
-    Sleep    1s
-    Log    检查仪表显示
-    ${res}    Find Target Image    ${Img_ESC_HMI_WarningOnRed}
-    Should Not Be True    ${res}
-    Log    周期发送ESC_HMI_WarningOn 为0x1
-    ${message}=    Generate Can Message By Signal Name    ESC_HMI_WarningOn    1    ESC_EBDFailed    0
-    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
-    Sleep    1s
-    Log    检查仪表显示
-    ${res}    Find Target Image    ${Img_ESC_HMI_WarningOnYellow}
-    Should Be True    ${res}
-    ${res}    Is Element Exist    ${Txt_ESC_HMI_WarningOn0x1}
-    Should Be True    ${res}
-    Log    周期发送ESC_HMI_WarningOn 为0x2
-    ${message}=    Generate Can Message By Signal Name    ESC_HMI_WarningOn    2    ESC_EBDFailed    0
-    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
-    Sleep    1s
-    Log    检查仪表显示
-    ${res}    Find Target Image    ${Img_ESC_HMI_WarningOnRed}
-    Should Be True    ${res}
-    ${res}    Is Element Exist    ${Txt_ESC_HMI_WarningOn0x2}
-    Should Be True    ${res}
-
-    Log    节点丢失(500ms)亮红灯
-    Delete Last Cyclic Can Message
-    Sleep    2
-    ${res}    Find Target Image    ${Img_ESC_HMI_WarningOnRed}
-    Should Be True    ${res}    	节点丢失(500ms)未亮红灯
-    ${res}    Is Element Exist    ${Txt_ESC_HMI_WarningOn0x2}
-    Should Not Be True    ${res}
     [Teardown]    Stop All Signals And Stop Logcat
 
 4.39.2 制动系统故障指示灯—ESC_EBDFailed
@@ -2897,69 +4077,6 @@ Library    String
     Should Be True    ${res}    	节点丢失(500ms)灯未常
     [Teardown]    Stop All Signals And Stop Logcat
 
-4.43 ABS故障灯
-    [Setup]    Start Capture Logs And Set System PowerMode On
-    Log    周期发送ESC_ABSFailed 为 0x0
-    ${message}=    Generate Can Message By Signal Name    ESC_ABSFailed    0
-    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
-    Sleep    1s
-    Log    检查仪表显示
-    ${res}    Find Target Image    ${Img_ESC_ABSFailed}
-    Should NOT Be True    ${res}
-    Log    周期发送ESC_ABSFailed 为0x0
-    ${message}=    Generate Can Message By Signal Name    ESC_ABSFailed    1
-    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
-    Sleep    1s
-    Log    检查仪表显示
-    ${res}    Find Target Image    ${Img_ESC_ABSFailed}
-    Should Be True    ${res}
-
-    Log    节点丢失(500ms)灯亮
-    Delete Last Cyclic Can Message
-    Sleep    2
-    ${res}    Find Target Image    ${Img_ESC_ABSFailed}
-    Should Be True    ${res}    	节点丢失(500ms)灯未常
-    [Teardown]    Stop All Signals And Stop Logcat
-
-
-4.44 ESC工作指示灯
-    [Setup]    Start Capture Logs And Set System PowerMode On
-    Log    周期发送ESC_TCSActiveSta,ESC_ESPActiveSta,ESC_ESCorTCSFailed为0x0
-    ${message}=    Generate Can Message By Signal Name    ESC_TCSActiveSta    0    ESC_ESPActiveSta    0    ESC_ESCorTCSFailed    0
-    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
-    Log    检查仪表显示
-    Sleep    1s
-    ${res}    Find Target Image    ${Img_ESCFault}    0.94
-    Should Not Be True    ${res}
-    #暂无法获取闪烁元素
-    # Log    周期发送ESC_TCSActiveSta,0x1,ESC_ESPActiveSta,ESC_ESCorTCSFailed为0x0
-    # ${message}=    Generate Can Message By Signal Name    ESC_TCSActiveSta    1    ESC_ESPActiveSta    0    ESC_ESCorTCSFailed    0
-    # Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
-    # Log    检查仪表显示
-    # Sleep    1s
-    # ${res}    WAIT FOR ELEMENT APPER    ${BLK_ESCFault}
-    # Should Be True    ${res}
-    # Log    周期发送ESC_TCSActiveSta,ESC_ESPActiveSta,0x1,ESC_ESCorTCSFailed为0x0
-    # ${message}=    Generate Can Message By Signal Name    ESC_TCSActiveSta    0    ESC_ESPActiveSta    1    ESC_ESCorTCSFailed    0
-    # Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
-    # Log    检查仪表显示
-    # Sleep    1s
-    # ${res}    WAIT FOR ELEMENT APPER    ${BLK_ESCFault}
-    # Should Be True    ${res}
-    Log    周期发送ESC_TCSActiveSta,ESC_ESPActiveSta,0x0,ESC_ESCorTCSFailed,0x1
-    ${message}=    Generate Can Message By Signal Name    ESC_TCSActiveSta    0    ESC_ESPActiveSta    0    ESC_ESCorTCSFailed    1
-    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    ${message[3]}
-    Log    检查仪表显示
-    Sleep    1s
-    ${res}    Find Target Image    ${Img_ESCFault}
-    Should Be True    ${res}
-
-    Log    	信号丢失(500ms)灯灭
-    Delete Last Cyclic Can Message
-    Sleep    2
-    ${res}    Find Target Image    ${Img_ESCFault}
-    Should Not Be True    ${res}    	节点丢失(500ms)灯未灭
-    [Teardown]    Stop All Signals And Stop Logcat
 
 4.45 ESC关闭指示灯
     [Setup]    Start Capture Logs And Set System PowerMode On

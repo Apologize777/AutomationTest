@@ -379,3 +379,14 @@ Img_FCW_FrontMotoWhite = "FCW_FrontMotoWhite.png"
 Img_FCW_FrontMotoRed = "FCW_FrontMotoRed.png"
 Img_FCM_SLIF_Cancel = "FCM_SLIF_Cancel.png"
 Img_LDW_Status_0xe = "LDW_Status_0xe.png"
+Img_Cluster_Ready = "Cluster_Ready.png"
+Img_EV48_StartUp_Animation = "EV48_StartUp_Animation.png"
+
+#Cluster
+Img_VCU_FAULTLEVEL_0x1 = "VCU_FAULTLEVEL_0x1.png"
+Img_VCU_FAULTLEVEL_0x2 = "VCU_FAULTLEVEL_0x2.png"
+Img_VCU_ChrgCnctrSts_Connected = "VCU_ChrgCnctrSts_Connected.png"
+
+Img_Charging = "Charging.png"
+Img_BatteryOverTemp = "BatteryOverTemp.png"
+Img_SmartDCReq = "SmartDCReq.png"

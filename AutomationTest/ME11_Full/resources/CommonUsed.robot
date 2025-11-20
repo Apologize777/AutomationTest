@@ -97,6 +97,10 @@ Take Screenshot And Log To Report
     ${srcimage}    Take Screenshot    ${ScreenshotPath}
     Log Image As Base64 With Style    ${srcimage}
 
+Take Screencap And Log To Report
+    ${srcimage}    capture_image    ${ScreenshotPath}
+    Log Image As Base64 With Style    ${srcimage}
+
 Find Target Image
     [Arguments]    ${imgname}    ${tolerance}=0.94    # 目标图片名称和查找容忍度
     ${srcimage}    Take Screenshot    ${ScreenshotPath}
@@ -193,6 +197,38 @@ Click Coordinate New
     ${x}=    Set Variable    ${corlist}[0]
     ${y}=    Set Variable    ${corlist}[1]
     Click Coordinate     ${x}    ${y}
+
+Open AC Main View
+    ${res}=    Get Element Text    ${Txt_GearPosResId}
+    # ${gearposition}    Set Variable    R
+    IF     $res == 'R'
+        Log    发送N档
+        ${message}=    Generate Can Message By Signal Name    VCU_VhclActlGearPos    1    VCU_VhclActlGearPosV    1
+        send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+        Sleep    1
+    END
+    ${res}=    Is Element Exist    ${Btn_ACBlowIconResId}
+    IF     not ${res}
+        Log    点击'HOME'以保证按钮存在
+        Click Element    ${Btn_HomeResId}
+        Sleep    1s
+    END
+    ${res}=    Is Element Exist    ${Btn_ACBlowIconResId}
+    IF     not ${res}
+        Log    ERROR
+        Fail    主界面不存在空调按钮，请确认
+    END
+    Click Element    ${Btn_ACBlowIconResId}
+    Sleep    1s
+Get LongTermMemory ODO
+    Click Element    ${Btn_CarCtlResId}
+    sleep    1s
+    Click Coordinate    481    522    #点击旅行信息
+    Sleep    1s
+    Click Element    ${Btn_LongMemoryResId}    #点击长期记忆
+    ${res_odo}=    Get Element Text    ${Txt_MileLongResId}    #获取长期记忆ODO值
+    Log    当前长期记忆ODO为：${res_odo}km
+    Return From Keyword    ${res_odo}
 *** Settings ***
 Variables         ../variables/common.py
 Variables         ../variables/element_locators.py
