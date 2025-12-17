@@ -384,12 +384,14 @@ class SerialMonitor:
 # 使用示例
 if __name__ == "__main__":
     monitor = SerialMonitor()
-    monitor.connect_serial(7)
+    monitor.connect_serial(3,115200)
     # while (1):
-    monitor.switch_kl15_on()
-    time.sleep(3)
-    monitor.switch_kl15_off()
-    time.sleep(3)
+    # monitor.switch_kl15_on()
+    # time.sleep(3)
+    # monitor.switch_kl15_off()
+    # time.sleep(3)
+    monitor.switch_relay_on(1)
+    #monitor.switch_relay_off(1)
     # try:
     #     monitor.start()  # 立即开始记录日志
         
