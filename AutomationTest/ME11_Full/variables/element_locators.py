@@ -1,5 +1,7 @@
 '''元素的resourceId'''
 # 按钮
+Btn_realname = "com.android.car.carlauncher:id/btn_not_to_identify"
+
 Btn_HomeResId = "com.android.systemui:id/btn_home"
 Btn_AppResId = "com.android.systemui:id/btn_app_list"
 Btn_CarCtlResId = "com.android.systemui:id/btn_car_control"
@@ -21,9 +23,8 @@ Btn_ACAutoId = "com.android.car.carlauncher:id/tv_auto"
 Btn_CarCtrlResId = "com.android.systemui:id/btn_car_control"
 Btn_CarCtrlCloseResId = "com.bihu.carcontrol:id/iv_exit"
 Btn_SmartHighBeamResId = "com.bihu.carcontrol:id/ll_smart_high_beam"
-Btn_CLTCResId = "com.bihu.carcontrol:id/tv_cltc"
-Btn_CHTCResId = "com.bihu.carcontrol:id/tv_chtc"
-Btn_WLTPResId = "com.bihu.carcontrol:id/tv_wltp"
+Btn_CLTCResId = "com.bihu.carcontrol:id/tv_driving_1"
+Btn_DynamicResId = "com.bihu.carcontrol:id/tv_driving_2"
 Btn_ImmediateChargeResId = "com.bihu.carcontrol:id/tv_immediate_charge"
 Btn_ReserveChargeResId = "com.bihu.carcontrol:id/tv_reservation_charging"
 Btn_SingleResId = "com.bihu.carcontrol:id/tv_single"
@@ -58,7 +59,7 @@ Btn_Id_Veh_Settings_tv_key_4 = "com.bihu.carcontrol:id/tv_key_4"
 Btn_Id_Veh_Settings_tv_key_5 = "com.bihu.carcontrol:id/tv_key_5"
 Btn_Id_Veh_Settings_PwrOFF_Fail_See = "com.bihu.carcontrol:id/tv_i_see"
 
-# 如下几个等级设置变量需要拼接最后的数字
+# 如下几个等级设置变量需要拼接最后的数字,用来对应 “不同等级 / 选项” 的控件
 Btn_WiprIntlTimeLvResId = "com.bihu.carcontrol:id/tv_wiper_"
 Btn_FollowMeHomeLvResId = "com.bihu.carcontrol:id/tv_accompany_"
 Btn_KeyBackLadLvResId = "com.bihu.carcontrol:id/tv_key_"
@@ -68,15 +69,15 @@ Btn_ElecSteerModeResId = "com.bihu.carcontrol:id/tv_power_"
 # 开关
 Swt_WiFiResId = "com.ub.settings:id/switch_wifi"
 Swt_BtResId = "com.ub.settings:id/img_bluetooth"
+Swt_ParkAutoUnlockResId = "com.bihu.carcontrol:id/switch_parking_unlock"
 
 Swt_MuteResId = "com.ub.settings:id/switch_mute"
 Swt_AutoBrightnessResId = "com.ub.settings:id/switch_brightness"
 Swt_BrakeDiscWipResId = "com.bihu.carcontrol:id/iv_brake_disc_wiping"
-Swt_ParkAutoUnlockResId = "com.bihu.carcontrol:id/iv_unlock_when_parking"
 Swt_WelcomeUnlockResId = "com.bihu.carcontrol:id/iv_welcome_to_unlock"
 Swt_AwayLockResId = "com.bihu.carcontrol:id/iv_away_from_blocking"
 Swt_LockHornResId = "com.bihu.carcontrol:id/iv_blocking_horn"
-Swt_LowSpeedWarnResId = "com.bihu.carcontrol:id/iv_low_speed"
+Swt_LowSpeedWarnResId = "com.bihu.carcontrol:id/switch_low_speed"
 Swt_UnlockAutoVentResId = "com.bihu.carcontrol:id/iv_active_ventilation"
 Swt_WormModeResId = "com.bihu.carcontrol:id/iv_worm_mode"
 Swt_AutoParkResId = "com.bihu.carcontrol:id/iv_automatic_parking"
@@ -90,7 +91,6 @@ Tip_ChargeStartTimeResId = "com.bihu.carcontrol:id/ll_time"
 
 # 文本
 Txt_OperatorResId = "com.ub.settings:id/tv_operator"
-
 Txt_RemChrgHourResId = "com.android.systemui:id/tv_hour"
 Txt_RemChrgMinResId = "com.android.systemui:id/tv_min"
 Txt_BattCurResId = "com.android.systemui:id/tv_power_battery_current"
@@ -177,7 +177,7 @@ Btn_ACtv_saveId = "com.android.car.carlauncher:id/tv_save"
 Btn_AC_AC_Id = "com.android.car.carlauncher:id/btn_ac"
 
 # RVC背景
-Bkg_RVCLineResId = "com.gecko.car.dvr:id/rvc_line"
+Bkg_RVCLineResId = "com.android.car.carsdk:id/rvc_line"
 
 # 滑动条
 Slide_AutoBrightnessResId = "com.ub.settings:id/seekBar"
@@ -295,7 +295,10 @@ Txt_MusicBTPairNewDevId = "com.bihu.bhmusic:id/tv_connect_bt_btn1"  #连接设�
 Txt_SysSettings = "系统设置"
 Txt_DispSettings = "显示设置"
 Txt_VolumeSettings = "声音"
-
+Txt_ParkingUnlock = "驻车时解锁"
+Txt_LowSpeed = "低速行人报警"
+Txt_HeadlightSet = "大灯高度调节"
+Txt_DoorOpenLight = "开门警示"
 Txt_NetConnection = "网络连接"
 Txt_Bluetooth = "蓝牙"
 Txt_BluetoothEN = "Bluetooth"
@@ -401,11 +404,14 @@ Txt_CarSettings = "车辆设置"
 Txt_LightControl = "灯光控制"
 Txt_WelcomeUnlock = "迎宾解锁"
 Txt_DrivingSettings = "驾驶设置"
-Txt_DrivingMode = "驾驶模式"
+Txt_DrivingMode = "驾驶模式设置"
 Txt_EnergyMgmt = "能量管理"
-Txt_EnduMileDisp = "续航里程显示"
+Txt_EnduMileDisp = "续航里程展示"
+Txt_OnePedal = "单踏板模式"
+Txt_WormMode = "蠕行模式"
 Txt_ReserveInfo = "预约信息"
 Txt_VehiclePowerOff = "车辆下电"
+Txt_SIMname = "SIM卡未实名"
 
 Txt_Edit = "编辑"
 Txt_Save = "保存"

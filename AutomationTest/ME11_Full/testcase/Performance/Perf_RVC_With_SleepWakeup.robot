@@ -12,11 +12,10 @@ Library    DateTime
 
 *** Test Cases ***
 睡眠-唤醒-倒车压力测试
-
     [Setup]    Start Capture Logs
     Start Capture Serial Logs
     RelaySerial.Connect Serial    ${RelaySerialPort}    ${RelaySerialBoundrate}
-    Open Webcamera    1
+    Open Webcamera    0
     ${35seconds_SleepCount}=    Set Variable    0
     FOR    ${I}    IN RANGE    1200
         Log    >>>>>>>>>>>>>>执行第${I}次唤醒<<<<<<<<<<<<
@@ -130,7 +129,7 @@ Library    DateTime
         Sleep    1s
         #停止发送全部信号
         Stop Tsmaster Cyclic Can Message
-        Log    已发送无工作请求信号，并停止所有信号发送，车机应在25s内sleep
+        Log    已发送无工作请求信号，并停止所有信号发送，车机应在35s内sleep
         ${res} =     SOCSerial.read_serial_and_find_target     abcdeghINFO    35
         IF    not ${res}
             # Start Screen Recording

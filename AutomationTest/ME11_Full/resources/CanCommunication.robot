@@ -74,10 +74,10 @@ Close Doors Set Gear Position To N And Stop LogCat
     Sleep    1
     Set Gear Position To N And Stop Logcat
 Clear ACC System Fault
-    Log    Clear ACC System Fault by send frame 0x175 FCM_A_Chksum1 and 0x193 CRRR_A_Chksum1    console=yes
-    ${message}=    Generate Can Message By Signal Name    FCM_A_Chksum1    0
+    Log    Clear ACC System Fault by send frame 0x250 VCU_Checksum and 0x325 VCU_Checksum    console=yes
+    ${message}=    Generate Can Message By Signal Name    VCU_Checksum_0x250    0
     send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
-    ${message}=    Generate Can Message By Signal Name    CRRR_A_Chksum1    0
+    ${message}=    Generate Can Message By Signal Name    VCU_Checksum_0x325    0
     send_tsmaster_can_message_cyclic    ${message[0]}    ${message[1]}    ${message[2]}
     Sleep    1s
     

@@ -23,7 +23,7 @@ ${REPEAT_COUNT}    10
 *** Test Cases ***
 2.1 空调行为-电源状态
     [Setup]    Start Capture Logs
-    Log    从主页面打开空调页面
+    Log    从主页面打开空调页面A
     Open AC Main View
     ${message}=    Generate Can Message By Signal Name    AC_ACPowerFb    1
     Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}

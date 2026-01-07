@@ -8,9 +8,15 @@ class TSMasterController:
     ROBOT_LIBRARY_SCOPE = 'GLOBAL'
     
     def __init__(self):
+        self.dev = None
         self.appname = b'TSMaster'
         self.message = None
-        # self.dev = UiAutomatorLib2()
+        try:
+            self.dev = UiAutomatorLib2()
+            print("UI设备初始化成功")
+        except Exception as e:
+            print(f"UI设备初始化失败: {e}")
+            self.dev = None
         self.filtered_msg_data = []
         self.raw_msg_buffer = Queue()
         self.stop_event = threading.Event()
@@ -19,11 +25,7 @@ class TSMasterController:
         # CAN Interface
         self.msg_buffer = (TLIBCANFD * 500)()
         self.msg_count = c_int32(500)
-    # class   Uiautomator2_Dev:
-    #     def __init__(self,collecting_event=None) -> None:
-    #         self.collecting_event = collecting_event or threading.Event()
-    #     def 
-    # 枚举当前插在电脑上的能够使用的CAN设备数量
+
 
     def can_capture_thread(self, canchn: int=0, canfd: bool=True):
         """High-speed thread to capture ALL CAN messages"""
@@ -206,7 +208,7 @@ class TSMasterController:
             #             print(f"通道{i+1}can波特率成功")
             #         else:
             #             print(f"通道{i+1}can波特率失败")
-        
+
             # 连接设备
             if 0 == tsapp_connect():
                 print("can工具连接成功")
@@ -332,25 +334,22 @@ class TSMasterController:
         tsapp_transmit_canfd_async.restype = s32
         tsapp_transmit_canfd_async.argtypes = [PLIBCANFD]
         '''
-    
+
     def stop_tsmaster_cyclic_can_message(self):
         """
-        停止TSMaster循环发送的CAN消息
+        停止所有TSMaster循环发送的CAN消息
         """
-##        if canfd:
-##            tsapp_delete_cyclic_msg_canfd(self.message)
-##        else:
-##            tsapp_delete_cyclic_msg_can(self.message)
         for i in range(3):
-            ret= tsapp_delete_cyclic_msgs()
-            if ret ==0:
-                print("delete_cyclic_msgs Succeed!")
-                self.message = None
+            ret = tsapp_delete_cyclic_msgs()
+            if ret == 0:
+                print("[info] 所有循环消息已停止")
+                self.message = None  # 可选：如果这个对象也管理一个消息
                 break
             else:
-                if i ==2:
-                    print(f"delete_cyclic_msgs Failed {i+1} times, giving up!")
-                print(f"delete_cyclic_msgs Failed {i+1} times, retrying...")
+                if i == 2:
+                    print(f"[error] 停止所有循环消息失败 {i + 1} 次")
+                    raise Exception(f"无法停止循环消息，错误码: {ret}")
+                print(f"[warning] 停止所有循环消息失败 {i + 1} 次，重试...")
                 time.sleep(1)
     
     def delete_last_cyclic_can_message(self):
@@ -398,49 +397,47 @@ class TSMasterController:
             tsfifo_receive_can_msgs(listcanmsg, canfdsize, canchn, 1)
             
             return listcanmsg
-    
-    def filter_received_message_by_id(self, frameid: str, canchn: int=0, canfd: bool=True):
+
+    def filter_received_message_by_id(self, frameid: str, canfd: bool = True):
         """
-        通过报文ID来过滤TSMaster收到的CAN消息
+        通过报文ID来过滤TSMaster收到的CAN消息，自动从多个通道查找
 
-        :param frameid: 要过滤出来的消息id, 16进制字符串形式，0x不用写，比如：1A0  
-
-        :param canchn: 消息要送入的CAN硬件通道所对应的应用程序通道，序号默认从0开始
-        
+        :param frameid: 要过滤出来的消息id, 16进制字符串形式，0x不用写，比如：1A0
         :param canfd: 是否是CANFD报文, 默认是True, 即CANFD
         """
         self.filtered_msg_data = []
-        
-        msgs = self.receive_tsmaster_can_message(canchn, canfd)
-
         msgid = eval('0x' + frameid)
+        channels = range(4)
+        for canchn in channels:
+            msgs = self.receive_tsmaster_can_message(canchn, canfd)
+            for i in range(len(msgs)):
+                if msgs[i].FIdentifier == msgid:
+                    # 找到第一条匹配的消息就添加到列表并立即返回
+                    self.filtered_msg_data.append(bytearray(msgs[i].FData))
+                    return self.filtered_msg_data
+        return self.filtered_msg_data
 
-        for i in range(len(msgs)):
-            if msgs[i].FIdentifier == msgid:
-                # print(msgs[i])
-                self.filtered_msg_data.append(bytearray(msgs[i].FData))
-            else:
-                continue
-
-    def capture_can_messages_and_click_element_parallel(self, filtered_id, element_locator, operation_type:str="click", *args):
+    def capture_can_messages_and_click_element_parallel(self, filtered_id, element_locator,
+                                                        operation_type: str = "click", *args):
         """
         并行执行关键字函数
         使用自定义函数filter_received_message_by_id抓取日志的同时，点击界面上的元素，然后检查下发信号
-        
+
         :param filtered_id: 用来过滤CAN信号的ID
-        
+
         :param element_locator: 要点击元素的定位器
-        
+
         :param operation_type: 对于元素执行的动作，可以选择click或者slide，默认click。
         click：对应的函数是UiAutomatorLib中的click_element
         slide：对应的函数是UiAutomatorLib中的slide_seekbar_to_position
 
         :param *args: 如果operation_type是slide，该参数用来给函数slide_seekbar_to_position传参
-        """        
+        """
         # 创建并启动线程
         can_thread = threading.Thread(target=self.filter_received_message_by_id, args=(filtered_id,))
         if operation_type == "slide":
-            click_thread = threading.Thread(target=self.dev.slide_seekbar_to_position, args=(element_locator, args[0], args[1], args[2]))
+            click_thread = threading.Thread(target=self.dev.slide_seekbar_to_position,
+                                            args=(element_locator, args[0], args[1], args[2]))
         else:
             click_thread = threading.Thread(target=self.dev.click_element, args=(element_locator,))
 
@@ -450,6 +447,15 @@ class TSMasterController:
         # 等待两个线程结束
         click_thread.join()
         can_thread.join()
+        max_retries = 5
+        retry_delay = 0.5
+        for _ in range(max_retries):
+            can_messages = self.get_filtered_message_datas()
+            if can_messages:
+                return can_messages
+            time.sleep(retry_delay)
+        raise Exception("Failed to capture CAN messages after multiple retries")
+
 
     def capture_can_messages_and_swipe_coordinates_parallel(self, filtered_id, *args):
         """

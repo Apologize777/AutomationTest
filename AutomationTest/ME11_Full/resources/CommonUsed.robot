@@ -1,3 +1,4 @@
+
 *** Keywords ***
 Back To Home
     Log    检查系统是否回到主界面
@@ -11,11 +12,11 @@ Open BT Settings
     Log    点击系统设置（文本点击无效，使用坐标）
     Click Coordinate    755    357
     Sleep    1s
-    Wait For Element    ${Txt_BluetoothEN}    timeout=3
-    Click Element    ${Txt_BluetoothEN}
+    Wait For Element    ${Txt_Bluetooth}    timeout=3
+    Click Element    ${Txt_Bluetooth}
     Sleep    0.5s
     Log     swipe down to ensure BT switch button appear
-    Swipe Coordinates    1251    199    1251    500
+    #Swipe Coordinates    1251    199    1251    500
 Stop Capture Logs and Back To Home
     Log    停止记录日志并返回桌面
     Stop Logcat
@@ -50,14 +51,18 @@ Soft Reboot
     Wait For Element    ${Btn_AppResId}    timeout=10
     Log    打开应用列表并进入系统设置-系统
     Click Element    ${Btn_AppResId}
-    Sleep    0.5s
+    Sleep    1s
+    #点击系统设置
     Click Element    ${Txt_SysSettings}
     Sleep    1s
+    #点击系统
     Click Element    ${Txt_SysSettingsSys}
-    Sleep    0.5s
+    Sleep    1s
+    #滑动到最低部
     swipe_coordinates    1248    560    1248    350
+    #点击系统重启
     Click Element    ${Img_btn_reboot}
-    Sleep    0.5s
+    Sleep    1s
     Click Element    ${Img_AffirmId}
     
 Close SIM Card Tip
@@ -112,12 +117,20 @@ Find Target Image
     Run Keyword And Return    Match Image    ${srcimage}    ${tarimage}    ${tolerance}
 
 Find Target Image Via Camera
-    [Arguments]    ${imgname}    ${tolerance}=0.88    # 
+    # 定义常用精度常量
+    ${High}=    Set Variable    0.95
+    ${Centre}=    Set Variable    0.88
+    ${Low}=    Set Variable    0.75
+    [Arguments]    ${imgname}    ${Centre}=0.88
+    # 捕获当前屏幕
     ${srcimage}    Capture Image    ${ScreenshotPath}
+    # 构建存储路径，SEPARATOR=：不使用分隔符（直接拼接）
     ${tarimage}    Catenate    SEPARATOR=    ${TarImagePath}    ${imgname}
+    # HTML格式日志记录
     Log    <img src=${srcimage} heigth=80% width=80%>    HTML
     Log    <img src=${tarimage}>    HTML
-    Run Keyword And Return    Is image_contained     ${srcimage}    ${tarimage}    ${tolerance}
+    # 执行图像匹配并返回结果
+    Run Keyword And Return    Is image_contained     ${srcimage}    ${tarimage}    ${Centre}
 Get Target Image And Compare
     [Arguments]    ${locator}    ${imgname}    ${tolerance}=0.97    # 目标图片名称和查找容忍度
     ${srcimage}    Get Image By Id    ${locator}    ${ScreenshotPath}

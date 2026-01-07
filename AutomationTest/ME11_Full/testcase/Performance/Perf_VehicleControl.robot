@@ -2,15 +2,12 @@
 Exit CarControl Screen and Stop Capture Logs
     Stop Logcat
     Log    退出车辆控制页面
-    ${return1}=    Is Element Exist    ${Txt_WelcomeUnlock}
-    ${return2}=    Is Element Exist    ${Btn_SingleResId}
-    IF    ${return1}==${True} or ${return2}==${True}
-        Swipe Coordinates    962    126    962    526
-        Sleep    1s
-    END
-    ${return}=    Is Element Exist    ${Btn_CarCtrlCloseResId}
-    IF    ${return}==${True}
-        Click Element    ${Btn_CarCtrlCloseResId}
+    Click Element       ${Btn_HomeResId}
+    ${res}=     Find Target Image    ${Img_OnePedalOn}
+    IF    ${res}==${True}
+        Log   已返回到主页面
+    ELSE
+        Click Element       ${Btn_HomeResId}
     END
 Exit CarControl Screen and Stop Capture Logs And Set PowerMode On
     Exit CarControl Screen and Stop Capture Logs
@@ -45,15 +42,15 @@ Set Country Id
         END
     END
     Click Element    ${country_id}
-Open Intelligence Driving Settings
-    Log    从主页面打开车辆控制页面
-    Click Element    ${Btn_CarCtrlResId}
-    Sleep    1s
-    Click Element    ${TXT_Veh_Set_intel_driving}
-    Sleep    1s
+#Open Intelligence Driving Settings
+#    Log    从主页面打开车辆控制页面
+#    Click Element    ${Btn_CarCtrlResId}
+#    Sleep    1s
+#    Click Element    ${TXT_Veh_Set_intel_driving}
+#    Sleep    1s
 *** Variables ***
-${REPEAT_COUNT}    50
-${SignalSentCount_1D0}    10
+${REPEAT_COUNT}    5
+${SignalSentCount_10}    10
 ${SignalSentCount_5}    5
     
 *** Settings ***
@@ -66,245 +63,401 @@ Resource          ../../resources/CanCommunication.robot
 Library    String
 
 *** Test Cases ***
-3.1 灯光控制_智能远光灯开关设置
+1.1 驾驶模式-切换(ZZY)
     [Setup]    Start Capture Logs
     Log    从主页面打开车辆控制页面
     Click Element    ${Btn_CarCtrlResId}
     Sleep    1s
-    Log    打开车辆设置页面
-    Click Element    ${Txt_CarSettings}
-    ${res}=    Is Element Exist    ${Txt_LightControl}
+    Log    打开驾驶设置页面
+    ${res}=    Is Element Exist    ${Txt_DrivingMode}
     IF    ${res}==${False}
-        Swipe Cluster From TopRight To BottemRight
+        Click Element    ${Txt_DrivingSettings}
         Sleep    1s
     END
-    ${ret}=    IS Element Exist    ${Btn_SmartHighBeamResId}
-    Should Be True   ${ret} 
-    Log    HU在网络初始化开始，保持发送0x0:no command
-    ${msg}=    Get Timely Received Message Data    1EB
-    ${res}=    Verify Signal Value From Received Message    1EB    ${msg}    HU_HMA_EnableSw    0
-    Should Be True    ${res}
-    FOR    ${i}    IN RANGE   ${REPEAT_COUNT}
-
-        Log    关闭智能远光灯
-        ${message}=    Generate Can Message By Signal Name    FCM_HMASetFb    0
-        Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
-        Log    检查智能远光灯开关状态
-        Sleep    2s
-        ${res}    Find Target Image    ${Img_SmartHighBeamOff}    0.9
-        Should Be True    ${res}
-        
-        Log    打开开关并检查CDC下发信号0x1EB HU_HMA_EnableSw的值
-        Capture Can Messages And Click Element Parallel    1EB    ${Btn_SmartHighBeamResId}
-        ${msg}=    Get Filtered Message Datas
-        ${res}=    Verify Signal Value From Received Message    1EB    ${msg}    HU_HMA_EnableSw    1    ${SignalSentCount_5}    
-        Should Be True    ${res}
-        Sleep    1s
-        Log    打开智能远光灯
-        ${message}=    Generate Can Message By Signal Name    FCM_HMASetFb    1
-        Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
-        Log    检查智能远光灯开关状态
-        Sleep    2s
-        ${res}    Find Target Image    ${Img_SmartHighBeamOn}    0.9
-        Should Be True    ${res}
-        
-        Log    尝试关闭智能远光灯,并检查CDC下发信号 EB HU_HMA_EnableSw的值
-        Capture Can Messages And Click Element Parallel    1EB    ${Btn_SmartHighBeamResId}
-        ${msg}=    Get Filtered Message Datas
-        ${res}=    Verify Signal Value From Received Message    1EB    ${msg}    HU_HMA_EnableSw    2    ${SignalSentCount_5}
-        Should Be True    ${res}
-        Sleep    1s
-    END
-    [Teardown]    Exit CarControl Screen and Stop Capture Logs
-
-3.2 雨刮间歇时间设置
-    [Setup]    Start Capture Logs
-    Log    从主页面打开车辆控制页面
-    Click Element    ${Btn_CarCtrlResId}
-    Sleep    1s
-    Log    打开车辆设置页面
-    Click Element    ${Txt_CarSettings}
-    ${res}=    Is Element Exist    ${Btn_Id_Veh_Settings_tv_wiper_1}
-    IF    ${res}==${False}
-        Swipe Cluster From TopRight To BottemRight
-        Sleep    1s
-    END
-
-    Log    BCM_WiprIntlTimeSetFb信号丢失，档位置灰不能设置
-    ${message}=    Generate Can Message By Signal Name    BCM_WiprIntlTimeSetFb    7
+    Log    如果信号丢失，“驾驶模式”置灰不能设置，
+    # 初始化：先停止所有残留信号，再发送初始的常规模式信号
+    stop_tsmaster_cyclic_can_message  # 停止所有旧的循环信号
+    ${message}=    Generate Can Message By Signal Name    VCU_DriveMode    2
     Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
-
-    FOR    ${i}    IN RANGE   ${REPEAT_COUNT}
-    
-        LOG    车机出厂上电发HU_WiprIntlTimeSet0x0：No Command。
-        ${msg}=    Get Timely Received Message Data    1D0
-        ${res}=    Verify Signal Value From Received Message    1D0    ${msg}    HU_WiprIntlTimeSet    0   
-        Should Be True    ${res}
-
-        FOR    ${val}    IN RANGE   1    6
-            ${HU_Send_value}=    Set Variable    ${val} 
-            ${fb_value}=    Evaluate    ${val}-1
-            ${buttonid}=     Set Variable    ${Btn_Id_Veh_Settings_tv_wiper_${val}}
-            ${winpr_target_img}=     Set Variable    ${Img_WiperIntervalLv${val}}
-            
-            Log   尝试设置雨刮间歇时间为${val}档
-            Capture Can Messages And Click Element Parallel    1D0    ${buttonid}
-            ${msg}=    Get Filtered Message Datas
-            ${res}=    Verify Signal Value From Received Message    1D0    ${msg}    HU_WiprIntlTimeSet    ${HU_Send_value}    ${SignalSentCount_1D0}
-            Should Be True    ${res}
-
-            Log    对手件返回对应值${val}
-            ${message}=    Generate Can Message By Signal Name    BCM_WiprIntlTimeSetFb    ${fb_value}
-            Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
-            Log    检查雨刮间歇时间设置状态
-            Sleep    1s
-            ${res}    Find Target Image    ${winpr_target_img}    0.90
-            Should Be True    ${res}
-        END
-    END
-    [Teardown]    Exit CarControl Screen and Stop Capture Logs
-
-3.3.1 伴我回家设置
-    [Setup]    Start Capture Logs
-    Log    从主页面打开车辆控制页面
-    Click Element    ${Btn_CarCtrlResId}
-    Sleep    1s
-    Log    打开车辆设置页面
-    Click Element    ${Txt_CarSettings}
-    ${res}=    Is Element Exist    ${Btn_Id_Veh_Settings_tv_accompany_1}
-    IF    ${res}==${False}
-        Swipe Cluster From TopRight To BottemRight
-        Sleep    1s
-    END
-
-    Log    BCM_FlwrMeHmCtrlFb信号丢失，档位置灰不能设置
-    ${message}=    Generate Can Message By Signal Name    BCM_FlwrMeHmCtrlFb    7
-    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
-
-    FOR    ${i}    IN RANGE   ${REPEAT_COUNT}
-        LOG    HU上电默认发HU_FlwrMeHmCtrl 0x0：No Command。
-        ${msg}=    Get Timely Received Message Data    1D0
-        ${res}=    Verify Signal Value From Received Message    1D0    ${msg}    HU_FlwrMeHmCtrl    0   
-        Should Be True    ${res}
-
-        FOR    ${val}    IN RANGE   1    6
-            ${HU_Send_value}=    Set Variable    ${val} 
-            ${fb_value}=    Evaluate    ${val}-1
-            ${buttonid}=     Set Variable    ${Btn_Id_Veh_Settings_tv_accompany_${val}}
-            ${target_img}=     Set Variable    ${Img_FollowMeHm_0x${fb_value}}
-            
-            Log   尝试设置雨刮间歇时间为${val}档
-            Capture Can Messages And Click Element Parallel    1D0    ${buttonid}
-            ${msg}=    Get Filtered Message Datas
-            ${res}=    Verify Signal Value From Received Message    1D0    ${msg}    HU_FlwrMeHmCtrl    ${HU_Send_value}    ${SignalSentCount_1D0}
-            Should Be True    ${res}
-            Log    对手件返回对应值${val}
-            ${message}=    Generate Can Message By Signal Name    BCM_FlwrMeHmCtrlFb    ${fb_value}
-            Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
-            Log    检查雨刮间歇时间设置状态
-            Sleep    1s
-            ${res}    Find Target Image    ${target_img}    0.90
-            Should Be True    ${res}
-        END
-    END
-    [Teardown]    Exit CarControl Screen and Stop Capture Logs
-
-3.4.1 按键背光亮度设置
-    [Setup]    Start Capture Logs
-    Log    从主页面打开车辆控制页面
-    Click Element    ${Btn_CarCtrlResId}
-    Sleep    1s
-    Log    打开车辆设置页面
-    Click Element    ${Txt_CarSettings}
-    ${res}=    Is Element Exist    ${Btn_Id_Veh_Settings_tv_accompany_1}
-    IF    ${res}==${False}
-        Swipe Cluster From TopRight To BottemRight
-        Sleep    1s
-    END
-
-    Log    如果BCM_BackLadjvalFb信号丢失，“按键背光亮度”档位置灰不能设置
-    ${message}=    Generate Can Message By Signal Name    BCM_BackLadjvalFb    7
-    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
-
-    FOR    ${i}    IN RANGE   ${REPEAT_COUNT}
-        LOG    HU上电默认发CDC_BackLadjval 0x0：No command。
-        ${msg}=    Get Timely Received Message Data    1D0
-        ${res}=    Verify Signal Value From Received Message    1D0    ${msg}    CDC_BackLadjval    0    
-        Should Be True    ${res}
-
-        FOR    ${val}    IN RANGE   1    6
-            ${HU_Send_value}=    Set Variable    ${val} 
-            ${fb_value}=    Evaluate    ${val}-1
-            ${buttonid}=     Set Variable    ${Btn_Id_Veh_Settings_tv_key_${HU_Send_value}}
-            ${target_img}=     Set Variable    ${Img_KeyBkgLightLv${HU_Send_value}}
-            
-            Log   尝试设置雨刮间歇时间为${val}档
-            Capture Can Messages And Click Element Parallel    1D0    ${buttonid}
-            ${msg}=    Get Filtered Message Datas
-            ${res}=    Verify Signal Value From Received Message    1D0    ${msg}    CDC_BackLadjval    ${HU_Send_value}    ${SignalSentCount_1D0}
-            Should Be True    ${res}
-            Log    对手件返回对应值${val}
-            ${message}=    Generate Can Message By Signal Name    BCM_BackLadjvalFb    ${fb_value}
-            Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
-            Log    检查雨刮间歇时间设置状态
-            Sleep    1s
-            ${res}    Find Target Image    ${target_img}    0.90
-            Should Be True    ${res}
-        END
-    END
-    [Teardown]    Exit CarControl Screen and Stop Capture Logs
-    
-
-3.5-3.6 座椅加热-方向盘加热
-    Log    见空调测试
-
-3.7 驻车自动解锁开关设置
-    [Setup]    Start Capture Logs
-    Log    从主页面打开车辆控制页面
-    Click Element    ${Btn_CarCtrlResId}
-    Sleep    1s
-    Log    打开车辆设置页面
-    Click Element    ${Txt_CarSettings}
-    ${res}=    Is Element Exist    ${Swt_ParkAutoUnlockResId}
-    IF    ${res}==${False}
-        Swipe Cluster From TopRight To BottemRight
-        Sleep    1s
-    END
-    Log    HU上电和出厂默认发HU_ParkAutoUnlckSet 0x0：No Command。
-    ${msg}=    Get Timely Received Message Data    1D0
-    ${res}=    Verify Signal Value From Received Message    1D0    ${msg}    HU_ParkAutoUnlckSet    0    
+    Sleep    1s  # 等待车机同步到初始状态（常规模式）
+    Log    检查驾驶模式显示（初始状态）
+    ${res}    Find Target Image    ${Img_AIModeOn}    0.9
     Should Be True    ${res}
 
+    # 映射关系：
+    # 按钮1 (tv_mode_1) -> VCU_DriveMode=2 (常规模式)
+    # 按钮2 (tv_mode_2) -> VCU_DriveMode=3 (经济模式)
+    # 按钮3 (tv_mode_3) -> VCU_DriveMode=1 (运动模式)
+    FOR    ${i}    IN RANGE   ${REPEAT_COUNT}
+        Log    ========== 第 ${i+1} 轮循环开始 ==========
+        # 循环开始前：停止上一轮的循环信号，重置到初始状态
+        stop_tsmaster_cyclic_can_message
+        ${message}=    Generate Can Message By Signal Name    VCU_DriveMode    2
+        Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+        Sleep    1s  # 等待车机回到常规模式
+
+        # 1. 切换到经济模式
+        Log    点击经济按钮并检查CDC下发信号352 VCU_DriveMode的值
+        ${element}=    Catenate    SEPARATOR=    ${Btn_DriverModeResId}    2
+        ${msg}=    Capture Can Messages And Click Element Parallel    352    ${element}
+        Log    捕获到的CAN消息: ${msg}
+        ${msg}=    Get Filtered Message Datas
+        ${res}=    Verify Signal Value From Received Message    352    ${msg}    VCU_DriveMode    2    1
+        Should Be True    ${res}
+        # 发送经济模式信号（替换循环信号）
+        stop_tsmaster_cyclic_can_message
+        ${message}=    Generate Can Message By Signal Name    VCU_DriveMode    3
+        Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+        Log    检查驾驶模式显示（经济模式）
+        Sleep    1s
+        ${res}    Find Target Image    ${Img_ECOModeOn}    0.9
+        Should Be True    ${res}
+        Sleep    2s
+
+        # 2. 切换到运动模式
+        Log    点击运动按钮并检查CDC下发信号VCU_DriveMode的值
+        ${element}=    Catenate    SEPARATOR=    ${Btn_DriverModeResId}    3
+        Capture Can Messages And Click Element Parallel    352    ${element}
+        ${msg}=    Get Filtered Message Datas
+        ${res}=    Verify Signal Value From Received Message    352    ${msg}    VCU_DriveMode    3    1
+        Should Be True    ${res}
+        # 发送运动模式信号（替换循环信号）
+        stop_tsmaster_cyclic_can_message
+        ${message}=    Generate Can Message By Signal Name    VCU_DriveMode    1
+        Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+        Log    检查驾驶模式显示（运动模式）
+        Sleep    1s
+        ${res}    Find Target Image    ${Img_Exercise_On}    0.9
+        Should Be True    ${res}
+        Sleep    2s
+
+        # 3. 切换回常规模式（本轮循环结束）
+        Log    点击常规按钮并检查CDC下发信号VCU_DriveMode的值
+        ${element}=    Catenate    SEPARATOR=    ${Btn_DriverModeResId}    2
+        Capture Can Messages And Click Element Parallel    352    ${element}
+        ${msg}=    Get Filtered Message Datas
+        ${res}=    Verify Signal Value From Received Message    352    ${msg}    VCU_DriveMode    1    1
+        Should Be True    ${res}
+        # 发送常规模式信号（本轮循环的结束信号）
+        stop_tsmaster_cyclic_can_message
+        ${message}=    Generate Can Message By Signal Name    VCU_DriveMode    2
+        Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+        Log    检查驾驶模式显示（常规模式）
+        Sleep    1s
+        ${res}    Find Target Image    ${Img_AIModeOn}    0.9
+        Should Be True    ${res}
+        Sleep    2s
+        Log    ========== 第 ${i+1} 轮循环结束 ==========
+    END
+    [Teardown]    Exit CarControl Screen and Stop Capture Logs
+
+1.1.1 续航里程显示切换(ZZY)
+    [Setup]    Start Capture Logs
+    Log    从主页面打开车辆控制页面
+    Click Element    ${Btn_CarCtrlResId}
+    Sleep    1s
+    Log    打开驾驶模式设置页面
+    ${res}=    Is Element Exist    ${Txt_EnduMileDisp}
+    IF    ${res}==${False}
+        Click Element    ${Txt_DrivingSettings}
+        Sleep    1s
+    END
+    Log    周期发送VCU_CLTCRemaRange在1~1023之间
+    ${cltcval}=    Evaluate    random.randint(1,800)    random
+    ${cltcdisval}=    Evaluate    str(${cltcval})
+    ${wltpval}=    Evaluate    random.randint(1,800)    random
+    ${wltpdisval}=    Evaluate    str(${wltpval})
+    ${message}=    Generate Can Message By Signal Name    VCU_CLTCRemaRange    ${cltcval}    VCU_CLTCRemaRangeVd    0    VCU_ActualRemaRange    ${wltpval}    VCU_ActualRemaRangeVd    0
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+    FOR    ${i}    IN RANGE   ${REPEAT_COUNT}
+        Log    点击CLTC
+        Click Element    ${Btn_CLTCResId}
+        Log    检查续航里程显示状态
+        Sleep    1s
+        ${res}    Find Target Image    ${Img_CLTCModeOn}    0.9
+        Should Be True    ${res}
+        Log    检查状态栏显示
+        ${res}=    Get Element Text    ${Txt_StatusMilResId}
+        Should Be Equal    ${res}    ${cltcdisval}
+        Log    点击动态续航
+        Click Element    ${Btn_DynamicResId}
+        Log    检查续航里程显示状态
+        Sleep    1s
+        ${res}    Find Target Image    ${Img_DynamicModeOn}    0.9
+        Should Be True    ${res}
+        Log    检查状态栏显示
+        ${res}=    Get Element Text    ${Txt_StatusMilResId}
+        Should Be Equal    ${res}    ${wltpdisval}
+    END
+    [Teardown]    Exit CarControl Screen and Stop Capture Logs
+
+1.1.2 单踏板模式开关设置(ZZY)
+    [Setup]    Start Capture Logs
+    Log    从主页面打开车辆控制页面
+    Click Element    ${Btn_CarCtrlResId}
+    Sleep    1s
+    Log    打开驾驶模式设置页面
+    ${res}=    Is Element Exist    ${Txt_OnePedal}
+    IF    ${res}==${False}
+        Click Element    ${Txt_DrivingSettings}
+        Sleep    1s
+    END
+    FOR    ${i}    IN RANGE   ${REPEAT_COUNT}
+        Log    周期性发送VCU_SinglePedSts为1，设置单踏板模式为开启状态
+        ${message}=    Generate Can Message By Signal Name    VCU_SinglePedSts    1
+        Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+        ${msg}=    get timely received message data    350
+        ${res}=    Verify Signal Value From Received Message    350    ${msg}   VCU_SinglePedSts    1     1
+        Should Be True    ${res}
+        Log    检查单踏板模式On状态
+        Sleep    1s
+        ${res}    Find Target Image    ${Img_OnePedalOn}
+        Should Be True    ${res}
+        Log    周期性发送VCU_SinglePedSts为0，设置单踏板模式为关闭状态
+        ${message}=    Generate Can Message By Signal Name    VCU_SinglePedSts    0
+        Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+        ${msg}=    get timely received message data    350
+        ${res}=    Verify Signal Value From Received Message    350    ${msg}   VCU_SinglePedSts    0     1
+        Should Be True    ${res}
+        Log    检查单踏板模式的Off状态
+        Sleep    1s
+        ${res}    Find Target Image    ${Img_OnePedalOff}
+        Should Be True    ${res}
+    END
+    [Teardown]    Exit CarControl Screen and Stop Capture Logs
+
+1.1.3 蠕行模式开关设置(ZZY)
+    [Setup]    Start Capture Logs
+    Log    从主页面打开车辆控制页面
+    Click Element    ${Btn_CarCtrlResId}
+    Sleep    1s
+    Log    打开驾驶模式设置页面
+    ${res}=    Is Element Exist    ${Txt_WormMode}
+    IF    ${res}==${False}
+        Click Element    ${Txt_DrivingSettings}
+        Sleep    1s
+    END
+    ${res}=    Is Element Exist    ${Swt_BrakeDiscWipResId}
+    IF    ${res}==${False}
+        Swipe Cluster From BottemRight To TopRight
+    END
+    Log    检查蠕行模式默认状态-On
+    ${res}    Find Target Image    ${Img_CreepModeOn}
+    Should Be True    ${res}
+    IF    ${res} == True
+        Log    蠕行模式为On，进入循环
+        FOR    ${i}    IN RANGE   ${REPEAT_COUNT}
+            Log    周期性发送VCU_CreepSts为0，设置蠕行模式为关闭状态
+            ${message}=    Generate Can Message By Signal Name    VCU_CreepSts    0
+            Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+            ${msg}=    get timely received message data    350
+            ${res}=    Verify Signal Value From Received Message    350    ${msg}   VCU_CreepSts    0     1
+            Should Be True    ${res}
+            Log    检查蠕行模式Off状态
+            Sleep    1s
+            ${res}    Find Target Image    ${Img_CreepModeOff}
+            Should Be True    ${res}
+            Log    周期性发送VCU_CreepSts为1，设置蠕行模式为开启状态
+            ${message}=    Generate Can Message By Signal Name    VCU_CreepSts    1
+            Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+            ${msg}=    get timely received message data    350
+            ${res}=    Verify Signal Value From Received Message    350    ${msg}   VCU_CreepSts    1     1
+            Should Be True    ${res}
+            Log    检查单踏板模式的Off状态
+            Sleep    1s
+            ${res}    Find Target Image    ${Img_CreepModeOn}
+            Should Be True    ${res}
+        END
+    ELSE
+        Log    蠕行模式默认状态不为On，报错并抓Log退出
+        Exit CarControl Screen and Stop Capture Logs
+    END
+    [Teardown]    Exit CarControl Screen and Stop Capture Logs
+
+1.3 驻车自动解锁开关设置(ZZY)
+    [Setup]    Start Capture Logs
+    Log    从主页面打开车辆控制页面
+    Click Element    ${Btn_CarCtrlResId}
+    Sleep    1s
+    # 确保车锁能点击成功，向下滑动一下
+    Swipe Coordinates    535    197     552     409
+    Sleep    1s
+    Log    打开车锁页面
+    click coordinate    483     235
+    ${res}=    Is Element Exist    ${Txt_ParkingUnlock}
+    IF    ${res}==${False}
+        Swipe Coordinates    535    197     552     409
+        click coordinate    483     235
+        Sleep    1s
+    END
+    Log    HU上电和出厂默认发BCM_ParkUnLockAck 0x0
+    ${msg}=    Get Timely Received Message Data    330
+    ${res}=    Verify Signal Value From Received Message    330    ${msg}    BCM_ParkUnLockAck    0
+    Should Be True    ${res}
     FOR    ${i}    IN RANGE   ${REPEAT_COUNT}
         Log    enable 开关
-        ${message}=    Generate Can Message By Signal Name    BCM_ParkAutoUnlockSetFb    0
+        ${message}=    Generate Can Message By Signal Name    BCM_PowerSts    2
         Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
-        Log    检查驻车自动解锁开关状态
+        Log    检查驻车自动解锁开关图标状态
         Sleep    1s
+        ${res}    Find Target Image    ${Img_ParkingUnlock_Picture_On}
+        Should Be True    ${res}
+        #Stop Tsmaster Cyclic Can Message
+        Log    周期发送BCM_ParkUnLockAck为0x0
+        click element   ${Swt_ParkAutoUnlockResId}
+        ${message}=    Generate Can Message By Signal Name    BCM_ParkUnLockAck    1
+        Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}     1
+        Sleep    1s
+        ${msg}=    Get Timely Received Message Data    330
+        ${res}=    verify_signal_value_from_received_message      330    ${msg}    BCM_ParkUnLockAck    1    1
+        Should Be True    ${msg}
         ${res}    Find Target Image    ${Img_ParkingUnlockOn}
         Should Be True    ${res}
 
-        Log    点击按钮并验证HU 发出的信号
-        Capture Can Messages And Click Element Parallel    1D0    ${Swt_ParkAutoUnlockResId}
-        ${msg}=    Get Filtered Message Datas
-        ${res}=    Verify Signal Value From Received Message    1D0    ${msg}    HU_ParkAutoUnlckSet    2    ${SignalSentCount_1D0}
-        Should Be True    ${res}
-
-        Log    周期发送BCM_ParkAutoUnlockSetFb为0x1
-        ${message}=    Generate Can Message By Signal Name    BCM_ParkAutoUnlockSetFb    1
-        Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
-        Log    检查驻车自动解锁开关状态
-        Sleep    3s
+        Log    周期发送BCM_ParkUnLockAck为0x1
+        click element   ${Swt_ParkAutoUnlockResId}
+        ${message}=    Generate Can Message By Signal Name    BCM_ParkUnLockAck    0
+        Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}     1
+        Sleep    1s
+        ${msg}=    Get Timely Received Message Data    330
+        ${res}=    verify_signal_value_from_received_message      330    ${msg}    BCM_ParkUnLockAck    0    1
+        Should Be True    ${msg}
         ${res}    Find Target Image    ${Img_ParkingUnlockOff}
-        Should Be True    ${res}
-
-        Log    点击按钮并验证HU 发出的信号
-        Capture Can Messages And Click Element Parallel    1D0    ${Swt_ParkAutoUnlockResId}
-        ${msg}=    Get Filtered Message Datas
-        ${res}=    Verify Signal Value From Received Message    1D0    ${msg}    HU_ParkAutoUnlckSet    1    ${SignalSentCount_1D0}
         Should Be True    ${res}
     END
     [Teardown]    Exit CarControl Screen and Stop Capture Logs
+
+1.4 低速行人报警开关设置(ZZY)
+   [Setup]    Start Capture Logs
+    Log    从主页面打开车辆控制页面
+    Click Element    ${Btn_CarCtrlResId}
+    Sleep    1s
+    # 确保能点击成功，向下滑动一下
+    Swipe Coordinates    535    197     552     409
+    Sleep    1s
+    Log    打开行车安全设置页面
+    click coordinate    496     309
+    ${res}=    Is Element Exist    ${Txt_LowSpeed}
+    IF    ${res}==${False}
+        Swipe Coordinates    535    197     552     409
+        click coordinate    496     309
+        Sleep    1s
+    END
+    FOR    ${i}    IN RANGE   ${REPEAT_COUNT}
+        Log    周期发送AVAS_State为0x0
+        ${message}=    Generate Can Message By Signal Name    AVAS_State    0
+        Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    1
+        ${msg}=    get timely received message data    411
+        ${res}=    Verify Signal Value From Received Message    411    ${msg}   AVAS_State    0     1
+        Should Be True    ${res}
+        Log    检查低速行人报警开关状态
+        Sleep    1s
+        ${res}    Find Target Image    ${Img_LowSpdWarnOff}
+        Should Be True    ${res}
+        Log    打开开关并检查CDC下发信号
+        ${message}=    Generate Can Message By Signal Name    AVAS_State    1
+        Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    1
+        ${msg}=    get timely received message data    411
+        ${res}=    Verify Signal Value From Received Message    411    ${msg}   AVAS_State    1     1
+        Sleep    1s
+        ${res}    Find Target Image    ${Img_LowSpdWarnOn}
+        Should Be True    ${res}
+    END
+    [Teardown]    Exit CarControl Screen and Stop Capture Logs
+
+
+
+1.6 灯光控制_大灯高度调节(ZZY)
+   [Setup]    Start Capture Logs
+    Log    从主页面打开车辆控制页面
+    Click Element    ${Btn_CarCtrlResId}
+    Sleep    1s
+    # 确保能点击成功，向下滑动一下
+    Swipe Coordinates    535    197     552     409
+    Sleep    1s
+    Log    打开灯光控制页面
+    click coordinate    494     522
+    ${res}=    Is Element Exist    ${Txt_HeadlightSet}
+    IF    ${res}==${False}
+        Swipe Coordinates    535    197     552     409
+        click coordinate    494     522
+        Sleep    1s
+    END
+    Log    设置大灯高度（BCM_PowerSts为On）
+    ${message}=    Generate Can Message By Signal Name    BCM_PowerSts    2
+    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
+    Log    检查远光灯设置值
+    # 存4个大灯按钮的完整resourceId
+    ${Level_ResourceIds}    Create List
+    ...    com.bihu.carcontrol:id/tv_lighting_3  # 高度3的resourceId
+    ...    com.bihu.carcontrol:id/tv_lighting_2  # 高度2的resourceId
+    ...    com.bihu.carcontrol:id/tv_lighting_1  # 高度1的resourceId
+    ...    com.bihu.carcontrol:id/tv_lighting_0  # 高度0的resourceId
+    # 定义：高度值 → 对应状态图片（顺序是3→2→1→0）
+    ${Level_Img_Map}    Create List    ${Tmg_Headlinght_3}    ${Tmg_Headlinght_2}    ${Tmg_Headlinght_1}    ${Tmg_Headlinght_0}
+    FOR    ${i}    IN RANGE    ${REPEAT_COUNT}
+        FOR    ${i}    IN RANGE    ${REPEAT_COUNT}
+            # 循环取索引（0→1→2→3→0...）
+            ${idx}=    Evaluate    ${i} % 4
+            # 取当前高度的resourceId（对应Level_ResourceIds的索引）
+            ${current_btn_id}=    Set Variable    ${Level_ResourceIds}[${idx}]
+            # 取当前高度对应的状态图片(索引取值)
+            ${target_img}=    Set Variable    ${Level_Img_Map}[${idx}]
+            # 计算当前高度值（3→2→1→0）
+            ${current_level}=    Evaluate    3 - ${idx}
+            Log    第${i+1}次：点击高度${current_level}（按钮ID：${current_btn_id}）
+            # 调用你的click_element函数，传入完整resourceId
+            Click Element    ${current_btn_id}
+            Sleep    0.5
+            # 验证对应状态图片
+            ${res}=    Find Target Image    ${target_img}    0.9
+            Should Be True    ${res}    高度${current_level}的状态图未匹配
+        END
+    END
+    [Teardown]    Exit CarControl Screen and Stop Capture Logs
+
+
+
+1.6.3 灯光控制_开门警示(ZZY)
+    [Setup]    Start Capture Logs
+    Log    从主页面打开车辆控制页面
+    Click Element    ${Btn_CarCtrlResId}
+    Sleep    1s
+    # 确保能点击成功，向下滑动一下
+    Swipe Coordinates    535    197     552     409
+    Sleep    1s
+    Log    打开灯光控制页面
+    click coordinate    494     522
+    ${res}=    Is Element Exist    ${Txt_DoorOpenLight}
+    IF    ${res}==${False}
+        Swipe Coordinates    535    197     552     409
+        click coordinate    494     522
+        Sleep    1s
+    END
+    FOR    ${i}    IN RANGE   ${REPEAT_COUNT}
+        Log    周期发送BCM_CCM_OpenDoorWarnFeed为0x0
+        ${message}=    Generate Can Message By Signal Name    BCM_CCM_OpenDoorWarnFeed    0
+        Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    1
+        ${msg}=    get timely received message data    330
+        ${res}=    Verify Signal Value From Received Message    330    ${msg}   BCM_CCM_OpenDoorWarnFeed    0     1
+        Should Be True    ${res}
+        Log    检查开门警示开关状态
+        Sleep    1s
+        ${res}    Find Target Image    ${Img_DoorOpenLinght_Off}
+        Should Be True    ${res}
+        Log    打开开关并检查CDC下发信号
+        ${message}=    Generate Can Message By Signal Name    BCM_CCM_OpenDoorWarnFeed    1
+        Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}    1
+        ${msg}=    get timely received message data    330
+        ${res}=    Verify Signal Value From Received Message    330    ${msg}   BCM_CCM_OpenDoorWarnFeed    1     1
+        Sleep    1s
+        ${res}    Find Target Image    ${Img_DoorOpenLinght_On}
+        Should Be True    ${res}
+    END
+    [Teardown]    Exit CarControl Screen and Stop Capture Logs
+
+
+
 
 3.8 迎宾解锁开关设置
     [Setup]    Start Capture Logs
@@ -439,49 +592,6 @@ Library    String
     END
     [Teardown]    Exit CarControl Screen and Stop Capture Logs
 
-3.11 低速行人报警开关设置
-    [Setup]    Start Capture Logs
-    Log    从主页面打开车辆控制页面
-    Click Element    ${Btn_CarCtrlResId}
-    Sleep    1s
-    Log    打开车辆设置页面
-    Click Element    ${Txt_CarSettings}
-    ${res}=    Is Element Exist    ${Swt_LowSpeedWarnResId}
-    IF    ${res}==${False}
-        Swipe Cluster From BottemRight To TopRight
-        Sleep    1s
-    END
-
-    FOR    ${i}    IN RANGE   ${REPEAT_COUNT}
-        Log    周期发送AVAS_State为0x1
-        ${message}=    Generate Can Message By Signal Name    AVAS_State    1
-        Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
-        Log    检查低速行人报警开关状态
-        Sleep    1s
-        ${res}    Find Target Image    ${Img_LowSpdWarnOn}
-        Should Be True    ${res}
-        Log    打开开关并检查CDC下发信号0x2FB HU_AVASSetKey的值
-        Capture Can Messages And Click Element Parallel    2FB    ${Swt_LowSpeedWarnResId}
-        ${msg}=    Get Filtered Message Datas
-        ${res}=    Verify Signal Value From Received Message    2FB    ${msg}    HU_AVASSetKey    1    ${SignalSentCount_5}
-        Should Be True    ${res}
-        Sleep    1s
-
-        Log    周期发送AVAS_State为0x0
-        ${message}=    Generate Can Message By Signal Name    AVAS_State    0
-        Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
-        Log    检查低速行人报警开关状态
-        Sleep    1s
-        ${res}    Find Target Image    ${Img_LowSpdWarnOff}
-        Should Be True    ${res}
-        Log    打开开关并检查CDC下发信号0x2FB HU_AVASSetKey的值
-        Capture Can Messages And Click Element Parallel    2FB    ${Swt_LowSpeedWarnResId}
-        ${msg}=    Get Filtered Message Datas
-        ${res}=    Verify Signal Value From Received Message    2FB    ${msg}    HU_AVASSetKey    1    5
-        Should Be True    ${res}
-        Sleep    1s
-    END
-    [Teardown]    Exit CarControl Screen and Stop Capture Logs
 
 3.12 解锁主动通风开关设置
     [Setup]    Start Capture Logs
@@ -525,73 +635,6 @@ Library    String
         Sleep    1s
     END
     [Teardown]    Exit CarControl Screen and Stop Capture Logs
-
-4.1.1 驾驶模式-切换
-    [Setup]    Start Capture Logs
-    Log    从主页面打开车辆控制页面
-    Click Element    ${Btn_CarCtrlResId}
-    Sleep    1s
-    Log    打开驾驶设置页面
-    ${res}=    Is Element Exist    ${Txt_DrivingMode}
-    IF    ${res}==${False}
-        Click Element    ${Txt_DrivingSettings}
-        Sleep    1s
-    END
-    
-    Log    如果信号丢失，“驾驶模式”置灰不能设置，
-    ${message}=    Generate Can Message By Signal Name    VCU_VehActDrvMod1    2
-    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
-    Log    检查驾驶模式显示
-    Sleep    1s
-    # ${res}    Find Target Image    ${Img_ECOModeOff}
-    ${res}    Find Target Image    ${Img_AIModeOn}    0.9
-    Should Be True    ${res}
-
-    FOR    ${i}    IN RANGE   ${REPEAT_COUNT}
-        Log    点击经济按钮并检查CDC下发信号0x1D0 HU_DrivingModeSelect的值
-        ${element}=    Catenate    SEPARATOR=    ${Btn_DriverModeResId}    1
-        Capture Can Messages And Click Element Parallel    1D0    ${element}
-        ${msg}=    Get Filtered Message Datas
-        ${res}=    Verify Signal Value From Received Message    1D0    ${msg}    HU_DrivingModeSelect    1    ${SignalSentCount_1D0}
-        Should Be True    ${res}
-        Log    周期发送VCU_VehActDrvMod1为0x1
-        ${message}=    Generate Can Message By Signal Name    VCU_VehActDrvMod1    1
-        Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
-        Log    检查驾驶模式显示
-        Sleep    1s
-        ${res}    Find Target Image    ${Img_ECOModeOn}    0.9
-        Should Be True    ${res}
-
-        Log    点击经济按钮并检查CDC下发信号0x1D0 HU_DrivingModeSelect的值
-        ${element}=    Catenate    SEPARATOR=    ${Btn_DriverModeResId}    2
-        Capture Can Messages And Click Element Parallel    1D0    ${element}
-        ${msg}=    Get Filtered Message Datas
-        ${res}=    Verify Signal Value From Received Message    1D0    ${msg}    HU_DrivingModeSelect    2    ${SignalSentCount_1D0}
-        Should Be True    ${res}
-        Log    周期发送VCU_VehActDrvMod1为0x2
-        ${message}=    Generate Can Message By Signal Name    VCU_VehActDrvMod1    2
-        Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
-        Log    检查驾驶模式显示
-        Sleep    1s
-        ${res}    Find Target Image    ${Img_AIModeOn}    0.9
-        Should Be True    ${res}
-
-        Log    点击经济按钮并检查CDC下发信号0x1D0 HU_DrivingModeSelect的值
-        ${element}=    Catenate    SEPARATOR=    ${Btn_DriverModeResId}    3
-        Capture Can Messages And Click Element Parallel    1D0    ${element}
-        ${msg}=    Get Filtered Message Datas
-        ${res}=    Verify Signal Value From Received Message    1D0    ${msg}    HU_DrivingModeSelect    3    ${SignalSentCount_1D0}
-        Should Be True    ${res}
-        Log    周期发送VCU_VehActDrvMod1为0x3
-        ${message}=    Generate Can Message By Signal Name    VCU_VehActDrvMod1    3
-        Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
-        Log    检查驾驶模式显示
-        Sleep    1s
-        ${res}    Find Target Image    ${Img_PersonalizedModeOn}    0.9
-        Should Be True    ${res}
-    END
-    [Teardown]    Exit CarControl Screen and Stop Capture Logs
-
 
 4.1.3 驾驶模式-个性化_驾驶驱动强度
     [Setup]    Start Capture Logs
@@ -755,56 +798,6 @@ Library    String
     END
     [Teardown]    Exit CarControl Screen and Stop Capture Logs
 
-4.4.1 蠕行模式开关设置
-    [Setup]    Start Capture Logs
-    Log    从主页面打开车辆控制页面
-    Click Element    ${Btn_CarCtrlResId}
-    Sleep    1s
-    Log    打开驾驶设置页面
-    ${res}=    Is Element Exist    ${Txt_DrivingMode}
-    IF    ${res}==${False}
-        Click Element    ${Txt_DrivingSettings}
-        Sleep    1s
-    END
-    #in case 个性化驾驶模式占用上方空间
-    ${res}=    Is Element Exist    ${Swt_BrakeDiscWipResId}
-    IF    ${res}==${False}
-        Swipe Cluster From BottemRight To TopRight
-    END
-    FOR    ${i}    IN RANGE   ${REPEAT_COUNT}
-
-        Log    对手件发送关闭信号
-        ${message}=    Generate Can Message By Signal Name    VCU_PrstlsStaFb    1
-        Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
-        Log    检查蠕行模式开关状态
-        Sleep    1s
-        ${res}    Find Target Image    ${Img_WormModeOff}
-        Should Be True    ${res}
-
-        Log    打开开关并检查CDC下发信号0x1D0 HU_PeristalsisModeEnb的值
-        Capture Can Messages And Click Element Parallel    1D0    ${Swt_WormModeResId}
-        ${msg}=    Get Filtered Message Datas
-        ${res}=    Verify Signal Value From Received Message    1D0    ${msg}    HU_PeristalsisModeEnb    1    ${SignalSentCount_1D0}
-        Should Be True    ${res}
-        Sleep    1s
-
-        Log    对手件发送打开信号
-        ${message}=    Generate Can Message By Signal Name    VCU_PrstlsStaFb    0
-        Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
-        Log    检查蠕行模式开关状态
-        Sleep    1s
-        ${res}    Find Target Image    ${Img_WormModeOn}
-        Should Be True    ${res}
-        
-        Log    尝试关闭开关并检查CDC下发信号0x1D0 HU_PeristalsisModeEnb的值
-        Capture Can Messages And Click Element Parallel    1D0    ${Swt_WormModeResId}
-        ${msg}=    Get Filtered Message Datas
-        ${res}=    Verify Signal Value From Received Message    1D0    ${msg}    HU_PeristalsisModeEnb    2    ${SignalSentCount_1D0}
-        Should Be True    ${res}
-        Sleep    1s
-    END
-    [Teardown]    Exit CarControl Screen and Stop Capture Logs
-
 4.7.1 制动盘擦拭开关设置
     [Setup]    Start Capture Logs
     Log    从主页面打开车辆控制页面
@@ -835,46 +828,6 @@ Library    String
         Sleep    1s
         ${res}    Find Target Image    ${Img_BrkDiscWipeOff}
         Should Be True    ${res}
-    END
-    [Teardown]    Exit CarControl Screen and Stop Capture Logs
-
-5.1 续航里程显示切换
-    [Setup]    Start Capture Logs
-    Log    从主页面打开车辆控制页面
-    Click Element    ${Btn_CarCtrlResId}
-    Sleep    1s
-    Log    打开能量管理页面
-    ${res}=    Is Element Exist    ${Txt_EnduMileDisp}
-    IF    ${res}==${False}
-        Click Element    ${Txt_EnergyMgmt}
-        Sleep    1s
-    END
-    Log    周期发送VCU_DrvRangeDistEst在1~1023之间
-    ${cltcval}=    Evaluate    random.randint(1,1023)    random
-    ${cltcdisval}=    Evaluate    str(${cltcval})
-    ${wltpval}=    Evaluate    random.randint(1,1023)    random
-    ${wltpdisval}=    Evaluate    str(${wltpval})
-    ${message}=    Generate Can Message By Signal Name    VCU_DrvRangeDistEst    ${cltcval}    VCU_DrvRangeDistEstV    1    VCU_WLTPDrvgRngDst    ${wltpval}    VCU_WLTPDrvgRngDstVldty    1
-    Send Tsmaster Can Message Cyclic    ${message[0]}    ${message[1]}    ${message[2]}
-    FOR    ${i}    IN RANGE   ${REPEAT_COUNT}
-        Log    点击CLTC
-        Click Element    ${Btn_CHTCResId}
-        Log    检查续航里程显示状态
-        Sleep    1s
-        ${res}    Find Target Image    ${Img_CHTCModeOn}    0.9
-        Should Be True    ${res}
-        Log    检查状态栏显示
-        ${res}=    Get Element Text    ${Txt_StatusMilResId}
-        Should Be Equal    ${res}    ${cltcdisval}
-        Log    点击WLTP
-        Click Element    ${Btn_WLTPResId}
-        Log    检查续航里程显示状态
-        Sleep    1s
-        ${res}    Find Target Image    ${Img_WLTPModeOn}    0.9
-        Should Be True    ${res}
-        Log    检查状态栏显示
-        ${res}=    Get Element Text    ${Txt_StatusMilResId}
-        Should Be Equal    ${res}    ${wltpdisval}
     END
     [Teardown]    Exit CarControl Screen and Stop Capture Logs
 

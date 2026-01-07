@@ -3,9 +3,8 @@ setlocal enabledelayedexpansion
 
 chcp 65001 > nul
 
-set TESTCASE=testcase\Performance\Perf_SleepWakeup.robot
+set TESTCASE=D:\work_auto\UI_AutomationTest_48\AutomationTest\ME11_Full\testcase\Performance\Perf_RVC_With_SleepWakeup.robot
 set MAX_RUNS=3
-set LOG_DIR=results
 
 echo #############################################
 echo #  开始执行性能测试循环运行（共%MAX_RUNS%次）  #
@@ -13,9 +12,10 @@ echo #############################################
 set PYTHONUNBUFFERED=1
 
 :: 创建结果目录
-if not exist "%LOG_DIR%" (
-    mkdir "%LOG_DIR%"
-    echo [INFO] 创建结果目录: %LOG_DIR%
+set NEW_LOG_DIR=F:\UI_AutomationTest_48\UI_AutomationTest_48\AutomationTest\ME11_Full\log
+if not exist "%NEW_LOG_DIR%" (
+    mkdir "%NEW_LOG_DIR%"
+    echo [INFO] 创建结果目录: %NEW_LOG_DIR%
 )
 
 for /l %%x in (1, 1, %MAX_RUNS%) do (
@@ -31,11 +31,11 @@ for /l %%x in (1, 1, %MAX_RUNS%) do (
     :: 执行测试
     echo [执行中] 正在运行测试用例...
     set "TEMP=run_%%x_!datetime!"
-    robot --console verbose --outputdir "%LOG_DIR%\!TEMP!" "%TESTCASE%"
+    robot --console verbose --outputdir "%NEW_LOG_DIR%\!TEMP!" "%TESTCASE%"
 
     :: 打包日志
     echo [打包中] 正在压缩第 %%x 次测试日志...
-    7z a -t7z "%LOG_DIR%\!TEMP!\AutoTestReport_!TEMP!.7z" "%LOG_DIR%\!TEMP!\*.html" > nul
+    7z a -t7z "%NEW_LOG_DIR%\!TEMP!\AutoTestReport_!TEMP!.7z" "%NEW_LOG_DIR%\!TEMP!\*.html" > nul
     
     if errorlevel 1 (
         echo [错误] 第 %%x 次日志打包失败！
@@ -55,7 +55,7 @@ echo #############################################
 echo #  所有测试执行完成！                        #
 echo #                                           #
 echo #  各次执行结果已保存在:                     #
-echo #  %CD%\%LOG_DIR%\run_* 目录下              #
+echo # %CD%\%NEW_LOG_DIR%\run_* 目录下               #
 echo #                                           #
 echo #  按任意键退出...                          #
 echo #############################################

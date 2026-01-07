@@ -1,3 +1,4 @@
+
 *** Keywords ***
 Open BT Settings and Close BT Switch
     Open BT Settings

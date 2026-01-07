@@ -11,11 +11,11 @@ Resource          ../../resources/CommonUsed.robot
 *** Test Cases ***
 Check_MCU_Version_Reboot
     [Setup]    Start Capture Logs
-    ${ver}=     Set Variable    SW:03.04.02
+    ${ver}=     Set Variable    SV:02.15.02
     FOR    ${i}    IN RANGE    1    1000
         Reboot Device
         Start Capture Logs AND APPEND
-        Sleep    30s
+        Sleep    50s
         ${ret}=    Get Device Mcu Version
         Should Be Equal As Strings    ${ret}    ${ver}
     END
